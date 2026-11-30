@@ -1,4 +1,5 @@
 name: Daily Factor Update
+# trigger: re-run data update after dependency change
 
 on:
   schedule:
