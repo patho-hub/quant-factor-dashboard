@@ -1,0 +1,8 @@
+{
+  "regime": "Pending first update",
+  "factor_weights": { "value": 0.30, "quality": 0.30, "momentum": 0.20, "low_vol": 0.20 },
+  "update_time": "Pending first GitHub Actions run",
+  "stocks": { "us": [], "ca": [], "eu": [], "gold": [] },
+  "events": [],
+  "disclaimer": "For quantitative research only. Does not constitute investment advice."
+}
