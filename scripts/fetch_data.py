@@ -1,15 +1,23 @@
 # -*- coding: utf-8 -*-
 """
-Multi-Factor Quant Dashboard — data loader & factor scorer.
+Multi-Factor Quant Dashboard — data loader, sector-neutral scoring & rotation.
 
 Data source:
   - Primary: Yahoo Finance via yfinance (price, PE, PB, dividend yield, momentum, volatility)
-  - Cross-check: Finviz snapshot (optional extension; see README)
   - Fallback: if a ticker fails, it is skipped with a logged reason; missing fields stay null.
     No numbers are fabricated.
 
 Markets: US equities, Canada TSX, Europe (EUR/GBP/CHF/NO/AS), Gold ETFs & miners.
-Factor families: Value, Quality, Momentum, Low Volatility (0-10, standardized within market).
+
+Scoring model:
+  - Factor raw: Value (PE/PB/EV-EBITDA/yield), Quality (ROE/ROA/margin), Momentum, Low Vol.
+  - Sector-neutral: each factor is standardized WITHIN its sector first (group n<3 falls back
+    to the market cross-section), so a sector's overall valuation/growth level does not drag
+    every member up or down.
+  - Industry-specific weights: each sector applies its own factor weight profile.
+  - Rotation: sector-level aggregated momentum/value/quality/low-vol with Lead/Improving/
+    Lagging/Weakening signals.
+  - Validation: cross-sectional factor correlation + coverage (lightweight, single snapshot).
 
 This script is for quantitative research only; it does not constitute investment advice.
 """
@@ -22,14 +30,12 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+import backtest
+
 warnings.filterwarnings("ignore")
 
 # ---------------------------------------------------------------------------
 # Universe (yfinance tickers) — validated against live Yahoo history before inclusion.
-#   US: plain symbol
-#   CA: .TO
-#   EU: .PA / .MC / .DE / .SW / .L / .AS / .MI / .OL / .LS / .CO
-#   Gold: ETFs + North American miners / royalty
 # ---------------------------------------------------------------------------
 UNIVERSE = {
     "us": [
@@ -206,8 +212,7 @@ UNIVERSE = {
     ],
 }
 
-# Current macro regime and factor weights (sum = 1.00).
-# Switch these when the regime changes; the script only reads the active set.
+# Macro regime factor weights (cross-market fallback / reference).
 REGIME_WEIGHTS = {
     "recovery":   {"value": 0.20, "quality": 0.20, "momentum": 0.40, "low_vol": 0.20},
     "expansion":  {"value": 0.35, "quality": 0.20, "momentum": 0.30, "low_vol": 0.15},
@@ -217,7 +222,47 @@ REGIME_WEIGHTS = {
 CURRENT_REGIME = "Late Expansion / Defensive Tilt"
 ACTIVE_WEIGHTS = REGIME_WEIGHTS["expansion"]
 
-# Static event placeholders. Wire Jin10 calendar / StockTitan public feeds here later.
+# Sector normalization: Yahoo sector -> broad sector bucket.
+SECTOR_MAP = {
+    "Financial Services": "Financials",
+    "Technology": "Technology",
+    "Energy": "Energy",
+    "Utilities": "Utilities",
+    "Healthcare": "Healthcare",
+    "Industrials": "Industrials",
+    "Consumer Cyclical": "Consumer",
+    "Consumer Defensive": "Consumer",
+    "Consumer Durables": "Consumer",
+    "Basic Materials": "Materials",
+    "Communication Services": "Communication",
+    "Real Estate": "Real Estate",
+}
+
+# Miners / precious-metal names Yahoo sometimes mis-files under Financial Services;
+# force them into Materials so sector-neutral scoring groups them correctly.
+MINER_TICKERS = {
+    "GOLD", "NEM", "AU", "KGC", "HMY", "PAAS", "FNV", "FM.TO", "RIO.L",
+    "SVM.TO", "WPM.TO", "AEM.TO", "GDX", "GDXJ",
+}
+
+# Industry-specific factor weight profiles (sum = 1.00). Applied on top of
+# sector-neutral factor scores.
+SECTOR_PROFILES = {
+    "Financials":    {"value": 0.35, "quality": 0.30, "momentum": 0.20, "low_vol": 0.15},
+    "Technology":   {"value": 0.10, "quality": 0.35, "momentum": 0.40, "low_vol": 0.15},
+    "Energy":       {"value": 0.30, "quality": 0.15, "momentum": 0.30, "low_vol": 0.25},
+    "Materials":    {"value": 0.30, "quality": 0.20, "momentum": 0.30, "low_vol": 0.20},
+    "Utilities":    {"value": 0.25, "quality": 0.25, "momentum": 0.10, "low_vol": 0.40},
+    "Healthcare":   {"value": 0.25, "quality": 0.35, "momentum": 0.25, "low_vol": 0.15},
+    "Industrials":  {"value": 0.25, "quality": 0.25, "momentum": 0.30, "low_vol": 0.20},
+    "Consumer":     {"value": 0.25, "quality": 0.25, "momentum": 0.30, "low_vol": 0.20},
+    "Communication":{"value": 0.25, "quality": 0.25, "momentum": 0.25, "low_vol": 0.25},
+    "Real Estate":  {"value": 0.30, "quality": 0.20, "momentum": 0.20, "low_vol": 0.30},
+}
+
+# Benchmark per market for backtest comparison.
+BENCHMARK = {"us": "SPY", "ca": "XIC.TO", "eu": "IEUR", "gold": "GLD"}
+
 EVENTS = [
     {"title": "Fed FOMC meeting & dot-plot", "date": "Scheduled", "impact": "neutral",
      "source": "Jin10 calendar", "note": "Watch dot-plot and statement wording; real rates drive gold ETFs."},
@@ -228,24 +273,10 @@ EVENTS = [
 ]
 
 FACTOR_KEYS = ["value", "quality", "momentum", "low_vol"]
+ETF_TICKERS = {"GLD", "IAU", "GLDM", "GDX", "GDXJ"}
 
-# Sanity guards: reject implausible fundamentals rather than feed dirty numbers to the factors.
-PE_MIN, PE_MAX = 0.0, 300.0          # PE must be positive and below an extreme cap
-DIV_YIELD_MAX = 0.20                  # dividend yield above 20% is treated as invalid
-
-
-def zscore_to_score(series: pd.Series) -> pd.Series:
-    """Cross-sectional z-score, winsorized, mapped to 0-10 (mean 5, std 2.5).
-    Missing inputs fall back to the neutral 5.0 rather than leaking NaN."""
-    s = pd.to_numeric(series, errors="coerce")
-    if s.dropna().empty:
-        return pd.Series([5.0] * len(s), index=s.index)
-    mu, sd = s.mean(), s.std()
-    if sd == 0 or np.isnan(sd):
-        return pd.Series([5.0] * len(s), index=s.index)
-    z = ((s - mu) / sd).clip(-3, 3)
-    score = (z * 2.5 + 5).clip(0, 10)
-    return score.fillna(5.0)
+PE_MIN, PE_MAX = 0.0, 300.0
+DIV_YIELD_MAX = 0.20
 
 
 def safe_float(v):
@@ -257,11 +288,38 @@ def safe_float(v):
         return None
 
 
-def fetch_one(stock: dict, is_etf: bool) -> dict:
-    """Pull fundamentals + price history for one ticker; return raw factor inputs."""
+def normalize_sector(ticker, yahoo_sector):
+    if ticker in ETF_TICKERS:
+        return "Gold ETF"
+    if ticker in MINER_TICKERS:
+        return "Materials"
+    return SECTOR_MAP.get(yahoo_sector, "Other")
+
+
+def _z_to_score(z):
+    return (z.clip(-3, 3) * 2.5 + 5).clip(0, 10)
+
+
+def sector_neutral_score(df: pd.DataFrame, col: str, group: str = "sector") -> pd.Series:
+    """Standardize a factor within each sector; groups with <3 names fall back to market."""
+    out = pd.Series(index=df.index, dtype=float)
+    market = pd.to_numeric(df[col], errors="coerce")
+    m_mu, m_sd = market.mean(), market.std()
+    for _, idx in df.groupby(group).groups.items():
+        sub = market.loc[idx]
+        if sub.dropna().shape[0] >= 3 and sub.std() and not np.isnan(sub.std()):
+            mu, sd = sub.mean(), sub.std()
+            z = (sub - mu) / sd
+        else:
+            mu, sd = m_mu, m_sd
+            z = (sub - mu) / sd if sd and not np.isnan(sd) else pd.Series(0.0, index=sub.index)
+        out.loc[idx] = _z_to_score(z)
+    return out.fillna(5.0)
+
+
+def fetch_one(stock: dict) -> dict:
     t = yf.Ticker(stock["ticker"])
-    info = {}
-    hist = pd.DataFrame()
+    info, hist = {}, pd.DataFrame()
     try:
         info = t.info or {}
     except Exception as e:  # noqa: BLE001
@@ -271,21 +329,17 @@ def fetch_one(stock: dict, is_etf: bool) -> dict:
     except Exception as e:  # noqa: BLE001
         print(f"[warn] history failed {stock['ticker']}: {e}")
 
-    # PE: guard against negative, missing, or absurd multiples.
     pe = safe_float(info.get("trailingPE"))
     if pe is not None and (pe <= PE_MIN or pe > PE_MAX):
         pe = None
     pb = safe_float(info.get("priceToBook"))
     ev_ebitda = safe_float(info.get("enterpriseToEbitda"))
 
-    # Dividend yield: primary dividendYield, fallback trailingAnnualDividendYield.
-    # yfinance may return a fraction (0.005) or an already-percent value; normalize to fraction,
-    # then reject anything implausibly high.
     div_yield = safe_float(info.get("dividendYield"))
     if div_yield is None:
         div_yield = safe_float(info.get("trailingAnnualDividendYield"))
     if div_yield is not None:
-        if div_yield > 1:  # already expressed in percent
+        if div_yield > 1:
             div_yield = div_yield / 100.0
         if div_yield < 0 or div_yield > DIV_YIELD_MAX:
             div_yield = None
@@ -294,16 +348,17 @@ def fetch_one(stock: dict, is_etf: bool) -> dict:
     roa = safe_float(info.get("returnOnAssets"))
     margin = safe_float(info.get("profitMargins"))
 
-    # Momentum: 12-month return minus last 1 month (reversal adjustment)
-    mom = None
+    mom_12m = mom_6m = mom_1m = None
     if len(hist) >= 252:
         mom_12m = hist["Close"].iloc[-1] / hist["Close"].iloc[-252] - 1
         mom_1m = hist["Close"].pct_change().tail(21).sum()
-        mom = mom_12m - 0.3 * mom_1m
     elif len(hist) >= 60:
-        mom = hist["Close"].iloc[-1] / hist["Close"].iloc[-60] - 1
+        mom_12m = hist["Close"].iloc[-1] / hist["Close"].iloc[-60] - 1
+    if len(hist) >= 126:
+        mom_6m = hist["Close"].iloc[-1] / hist["Close"].iloc[-126] - 1
+    elif len(hist) >= 60:
+        mom_6m = mom_12m
 
-    # Low vol: annualized 60d return volatility
     vol = None
     if len(hist) >= 60:
         vol = hist["Close"].pct_change().tail(60).std() * np.sqrt(252)
@@ -312,103 +367,153 @@ def fetch_one(stock: dict, is_etf: bool) -> dict:
     if price is None and not hist.empty:
         price = safe_float(hist["Close"].iloc[-1])
 
-    raw = {
+    yahoo_sector = info.get("sector") or ""
+    sector = normalize_sector(stock["ticker"], yahoo_sector)
+
+    return {
         "ticker": stock["ticker"],
         "name": stock["name"],
+        "sector": sector,
+        "industry": info.get("industry") or "",
         "price": price,
         "pe": pe,
         "pb": pb,
         "ev_ebitda": ev_ebitda,
         "div_yield": div_yield,
-        "roe": roe,
-        "roa": roa,
-        "margin": margin,
-        "mom": mom,
+        "roe": roe, "roa": roa, "margin": margin,
+        "mom_12m": mom_12m, "mom_6m": mom_6m, "mom_1m": mom_1m,
         "vol": vol,
-        "is_etf": is_etf,
+        "is_etf": stock["ticker"] in ETF_TICKERS,
     }
-    return raw
 
 
-def build_market(market: str, stocks: list) -> list:
+def build_market(market: str, stocks: list) -> dict:
     rows = []
     for s in stocks:
         try:
-            rows.append(fetch_one(s, is_etf=(market == "gold" and s["ticker"] in ("GLD", "IAU", "GLDM", "GDX", "GDXJ"))))
+            rows.append(fetch_one(s))
         except Exception as e:  # noqa: BLE001
             print(f"[warn] skipped {s['ticker']}: {e}")
-
     if not rows:
-        return []
+        return {"stocks": [], "sectors": [], "validation": {}}
 
     df = pd.DataFrame(rows)
 
-    # --- Value: lower PE / PB / EV-EBITDA better; higher dividend yield better ---
+    # Raw factor inputs.
     def inv(col):
         return -pd.to_numeric(df[col], errors="coerce")
 
-    value_raw = pd.concat([inv("pe"), inv("pb"), inv("ev_ebitda")], axis=1).mean(axis=1)
-    df["value_raw"] = value_raw
-
-    # --- Quality: ROE, ROA, margin (ETF neutral 5) ---
-    quality_raw = pd.concat([
+    df["value_raw"] = pd.concat([inv("pe"), inv("pb"), inv("ev_ebitda")], axis=1).mean(axis=1)
+    df["quality_raw"] = pd.concat([
         pd.to_numeric(df["roe"], errors="coerce"),
         pd.to_numeric(df["roa"], errors="coerce"),
         pd.to_numeric(df["margin"], errors="coerce"),
     ], axis=1).mean(axis=1)
-    df["quality_raw"] = quality_raw
+    df["momentum_raw"] = pd.to_numeric(df["mom_12m"], errors="coerce")
+    if df["momentum_raw"].notna().any() and df["mom_1m"].notna().any():
+        df["momentum_raw"] = df["momentum_raw"] - 0.3 * pd.to_numeric(df["mom_1m"], errors="coerce")
+    df["lowvol_raw"] = -pd.to_numeric(df["vol"], errors="coerce")
 
-    # --- Momentum / Low vol raw ---
-    df["momentum_raw"] = pd.to_numeric(df["mom"], errors="coerce")
-    df["lowvol_raw"] = -pd.to_numeric(df["vol"], errors="coerce")  # lower vol -> higher score
+    # Sector-neutral standardized factor scores (0-10).
+    for f, raw in [("value", "value_raw"), ("quality", "quality_raw"),
+                   ("momentum", "momentum_raw"), ("low_vol", "lowvol_raw")]:
+        df[f] = sector_neutral_score(df, raw)
 
-    # Standardize within market
-    df["value"] = zscore_to_score(df["value_raw"])
-    df["quality"] = zscore_to_score(df["quality_raw"])
-    df["momentum"] = zscore_to_score(df["momentum_raw"])
-    df["low_vol"] = zscore_to_score(df["lowvol_raw"])
-
-    # ETFs: neutralize value & quality
+    # ETFs: neutralize value & quality.
     df.loc[df["is_etf"], ["value", "quality"]] = 5.0
 
-    out = []
+    # Per-stock scores: sector-profile weighted (primary) + regime weighted (reference).
+    def profile_for(sector):
+        return SECTOR_PROFILES.get(sector, ACTIVE_WEIGHTS)
+
+    records = []
     for _, r in df.iterrows():
-        factors = {
-            "value": round(float(r["value"]), 2),
-            "quality": round(float(r["quality"]), 2),
-            "momentum": round(float(r["momentum"]), 2),
-            "low_vol": round(float(r["low_vol"]), 2),
-        }
-        # Neutralize any residual NaN in a factor to the mid score before weighting.
+        factors = {k: round(float(r[k]), 2) for k in FACTOR_KEYS}
         factors = {k: (5.0 if (v is None or (isinstance(v, float) and np.isnan(v))) else v)
                    for k, v in factors.items()}
-        total = sum(factors[k] * ACTIVE_WEIGHTS[k] for k in FACTOR_KEYS)
-        if total is None or np.isnan(total):
-            total = 5.0
-        total = round(total, 2)
-        if total >= 6.5:
-            rating = "Core"
-        elif total >= 5.0:
-            rating = "Watch"
-        else:
-            rating = "Exclude"
+        prof = profile_for(r["sector"])
+        total_sector = round(sum(factors[k] * prof[k] for k in FACTOR_KEYS), 2)
+        total_regime = round(sum(factors[k] * ACTIVE_WEIGHTS[k] for k in FACTOR_KEYS), 2)
+        total = total_sector
+        rating = "Core" if total >= 6.5 else "Watch" if total >= 5.0 else "Exclude"
         dy = safe_float(r["div_yield"])
-        out.append({
+        records.append({
             "ticker": r["ticker"],
             "name": r["name"],
+            "sector": r["sector"],
+            "industry": r["industry"],
             "price": safe_float(r["price"]),
             "pe": safe_float(r["pe"]),
             "div_yield": None if dy is None else round(dy * 100, 2),
             "factors": factors,
             "total_score": total,
+            "total_regime": total_regime,
             "rating": rating,
         })
-    out.sort(key=lambda x: x["total_score"], reverse=True)
-    return out
+
+    records.sort(key=lambda x: x["total_score"], reverse=True)
+
+    # --- Sector rotation aggregation ---
+    rot = []
+    if df["sector"].nunique() > 0:
+        agg = df.groupby("sector").agg(
+            n=("ticker", "count"),
+            mom12=("mom_12m", "mean"),
+            mom6=("mom_6m", "mean"),
+            value=("value", "mean"),
+            quality=("quality", "mean"),
+            lowvol=("low_vol", "mean"),
+            score=("value", "mean"),
+        )
+        agg["score"] = pd.Series({
+            sec: float(sum(row[k] * profile_for(sec)[k] for k in FACTOR_KEYS))
+            for sec, row in df.groupby("sector")[FACTOR_KEYS].mean().iterrows()
+        })
+        # Market-wide z for sector momentum to rank leaders/laggards.
+        def mz(s):
+            mu, sd = s.mean(), s.std()
+            return (s - mu) / sd if sd and not np.isnan(sd) else s * 0
+        agg["mom12_z"] = mz(agg["mom12"])
+        agg["mom6_z"] = mz(agg["mom6"])
+        for sec, row in agg.iterrows():
+            lead = row["mom12_z"]
+            accel = row["mom6_z"] - row["mom12_z"]
+            if lead >= 0.3 and accel >= -0.1:
+                signal = "Lead"
+            elif accel > 0.15 and row["value"] >= 5:
+                signal = "Improving"
+            elif lead <= -0.3:
+                signal = "Lagging"
+            elif accel < -0.15:
+                signal = "Weakening"
+            else:
+                signal = "Neutral"
+            rot.append({
+                "sector": sec,
+                "n": int(row["n"]),
+                "mom_12m": None if np.isnan(row["mom12"]) else round(float(row["mom12"]) * 100, 2),
+                "mom_6m": None if np.isnan(row["mom6"]) else round(float(row["mom6"]) * 100, 2),
+                "value": round(float(row["value"]), 2),
+                "quality": round(float(row["quality"]), 2),
+                "low_vol": round(float(row["lowvol"]), 2),
+                "sector_score": round(float(row["score"]), 2),
+                "signal": signal,
+            })
+        rot.sort(key=lambda x: x["sector_score"], reverse=True)
+
+    # --- Lightweight validation: factor correlation + coverage ---
+    corr = df[FACTOR_KEYS].corr(method="pearson")
+    validation = {
+        "factor_corr": {a: {b: None if np.isnan(corr.loc[a, b]) else round(float(corr.loc[a, b]), 2)
+                            for b in FACTOR_KEYS} for a in FACTOR_KEYS},
+        "coverage": {k: round(float(df[k].notna().mean()), 2) for k in FACTOR_KEYS},
+        "n_names": int(len(df)),
+    }
+
+    return {"stocks": records, "sectors": rot, "validation": validation}
 
 
 def sanitize(obj):
-    """Recursively replace any NaN/Inf with None so the JSON is browser-safe."""
     if isinstance(obj, dict):
         return {k: sanitize(v) for k, v in obj.items()}
     if isinstance(obj, list):
@@ -422,14 +527,26 @@ def main():
     result = {
         "regime": CURRENT_REGIME,
         "factor_weights": ACTIVE_WEIGHTS,
+        "benchmark": BENCHMARK,
         "update_time": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "stocks": {},
+        "sectors": {},
+        "validation": {},
+        "backtest": {},
         "events": EVENTS,
         "disclaimer": "For quantitative research only. Does not constitute investment advice.",
     }
     for market, stocks in UNIVERSE.items():
-        result["stocks"][market] = build_market(market, stocks)
-        print(f"[{market}] {len(result['stocks'][market])} stocks scored")
+        out = build_market(market, stocks)
+        result["stocks"][market] = out["stocks"]
+        result["sectors"][market] = out["sectors"]
+        result["validation"][market] = out["validation"]
+        tickers = [s["ticker"] for s in stocks]
+        bt = backtest.run_backtest(market, tickers, BENCHMARK[market])
+        result["backtest"][market] = bt
+        result["validation"][market]["ic"] = bt.get("ic", {})
+        print(f"[{market}] {len(out['stocks'])} stocks / {len(out['sectors'])} sectors / "
+              f"bt periods={bt['metrics'].get('periods', 0)}")
 
     result = sanitize(result)
     with open("data/market_data.json", "w", encoding="utf-8") as f:
