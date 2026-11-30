@@ -27,14 +27,21 @@ Scoring model:
   - Spot-check: finvizfinance P/B and P/E vs yfinance for 5 tickers (never fails the run).
   - Gold guidance table by regime; sector rows carry raw-input medians; each stock
     record carries its currency.
+  - Reddit hot stocks (ApeWisdom mentions, top 10): display only, never a factor input.
+  - Hot-money flows (estimated): daily shares-outstanding snapshots per region ETF
+    (Yahoo serves no ETF shares history — get_shares_full returns None for ETFs),
+    accumulated inside market_data.json; flow = share change x average close.
+    Estimated proxy only, display only, never a factor input.
 
 This script is for quantitative research only; it does not constitute investment advice.
 """
 
 import hashlib
 import json
+import time
+import urllib.request
 import warnings
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 import numpy as np
 import pandas as pd
@@ -46,7 +53,9 @@ warnings.filterwarnings("ignore")
 
 # ---------------------------------------------------------------------------
 # Universe (yfinance tickers) — validated against live Yahoo history before inclusion.
-# 162 names: PAAS removed from gold (silver, not gold) and SVM.TO removed from ca.
+# 171 rows (170 unique: WPM.TO is duplicated in ca and gold — known, left as is).
+# PAAS removed from gold (silver, not gold) and SVM.TO removed from ca.
+# C batch: US 50 -> 59 (AAPL, MSFT, TSLA, NFLX, MA, LRCX, AMAT, MU, CRWV).
 # ---------------------------------------------------------------------------
 UNIVERSE = {
     "us": [
@@ -100,6 +109,16 @@ UNIVERSE = {
         {"ticker": "SHW",  "name": "Sherwin-Williams"},
         {"ticker": "PLD",  "name": "Prologis"},
         {"ticker": "AMT",  "name": "American Tower"},
+        # --- C batch expansion (2026-11-30): mega-cap growth + semis + CRWV ---
+        {"ticker": "AAPL", "name": "Apple Inc."},
+        {"ticker": "MSFT", "name": "Microsoft"},
+        {"ticker": "TSLA", "name": "Tesla"},
+        {"ticker": "NFLX", "name": "Netflix"},
+        {"ticker": "MA",   "name": "Mastercard"},
+        {"ticker": "LRCX", "name": "Lam Research"},
+        {"ticker": "AMAT", "name": "Applied Materials"},
+        {"ticker": "MU",   "name": "Micron Technology"},
+        {"ticker": "CRWV", "name": "CoreWeave"},
     ],
     "ca": [
         {"ticker": "CM.TO",  "name": "CIBC"},
@@ -710,6 +729,225 @@ def build_finviz_check():
         return {"status": "failed", "rows": [],
                 "note": f"finviz check failed: {e}"}
 
+
+# ---------------------------------------------------------------------------
+# Reddit hot stocks (ApeWisdom) + hot-money flows (shares-outstanding proxy).
+#
+# Reddit: free ApeWisdom endpoint, no key. Top 10 by 24h mentions; 24h change %
+# is (mentions - mentions_24h_ago) / mentions_24h_ago, guarded against a zero
+# base (a tiny base makes the % noisy — the raw counts are shown alongside).
+# Mentions only — the endpoint returns no sentiment, and none is inferred.
+# Display only: heat never enters factor scores.
+#
+# Flows: Yahoo's fundamentals-timeseries endpoint does NOT serve shares history
+# for ETFs — Ticker.get_shares_full() returns None for SPY/GLD/EEM (verified
+# 2026-11-30; it works for stocks such as AAPL). So the loader builds its own
+# history: every run records today's sharesOutstanding (yfinance info) per
+# region ETF into flows.history inside market_data.json (the file the workflow
+# already commits, so no workflow change is needed). Shares come from
+# info["sharesOutstanding"], falling back to totalAssets / navPrice for ETFs
+# where Yahoo omits it (IEUR, INDA — verified 2026-11-30). Flow over a window =
+# (shares_now - shares_then) x average close over the window (5d uses the mean
+# close of the last 5 trading days; 30d uses the mean close of the last 21
+# trading days, ~30 calendar days). 5d uses the latest snapshot dated <= 7
+# calendar days ago (~5 trading days); 30d uses the latest snapshot dated
+# <= 30 days ago. Until enough snapshots exist the window is null with a
+# "collecting" status — nothing is fabricated. A 0.5s pause between the 7 ETF
+# info calls keeps the extra load gentle.
+# ORTEX ETF Fund Data would give true daily flows by region, but it is a paid
+# enterprise API (a restricted trial key TEST exists); not wired — see README.
+# ---------------------------------------------------------------------------
+REDDIT_API_URL = "https://apewisdom.io/api/v1.0/filter/all-stocks"
+REDDIT_TOP_N = 10
+REDDIT_TIMEOUT_S = 20
+
+FLOW_REGIONS = [
+    {"region": "US", "etf": "SPY", "name": "US equities"},
+    {"region": "Europe", "etf": "IEUR", "name": "Europe equities"},
+    {"region": "Emerging / Asia-Pacific", "etf": "EEM", "name": "Emerging / Asia-Pacific equities"},
+    {"region": "Japan", "etf": "EWJ", "name": "Japan equities"},
+    {"region": "India", "etf": "INDA", "name": "India equities"},
+    {"region": "Latin America", "etf": "EWZ", "name": "Latin America equities"},
+    {"region": "Gold", "etf": "GLD", "name": "Gold ETF"},
+]
+FLOW_HISTORY_DAYS = 45
+FLOW_5D_OFFSET_DAYS = 7
+FLOW_30D_OFFSET_DAYS = 30
+FLOW_SLEEP_S = 0.5
+FLOW_METHOD = ("Estimated from daily shares-outstanding snapshots (yfinance) x average close; "
+               "NOT official flow data. Region signal sits alongside the regime call; "
+               "it does not change individual stock scores.")
+
+
+def fetch_reddit_hot(universe_tickers):
+    """Top-10 Reddit-mentioned tickers from ApeWisdom. Display only; never raises."""
+    try:
+        req = urllib.request.Request(REDDIT_API_URL, headers={"User-Agent": "quant-dashboard/1.0"})
+        with urllib.request.urlopen(req, timeout=REDDIT_TIMEOUT_S) as r:
+            payload = json.load(r)
+        results = payload.get("results") or []
+        scored = []
+        for item in results:
+            if not isinstance(item, dict):
+                continue
+            ticker = item.get("ticker")
+            mentions = item.get("mentions")
+            if not ticker or mentions is None:
+                continue
+            try:
+                mentions = int(mentions)
+            except (TypeError, ValueError):
+                continue
+            m24 = item.get("mentions_24h_ago")
+            m24 = m24 if isinstance(m24, (int, float)) else None
+            chg = None
+            if m24:
+                chg = round((mentions - m24) / m24 * 100, 1)
+            upvotes = item.get("upvotes")
+            upvotes = upvotes if isinstance(upvotes, (int, float)) else None
+            scored.append({
+                "ticker": str(ticker),
+                "mentions": mentions,
+                "mentions_24h_ago": m24,
+                "change_24h_pct": chg,
+                "upvotes": upvotes,
+                "in_universe": str(ticker) in universe_tickers,
+            })
+        scored.sort(key=lambda x: x["mentions"], reverse=True)
+        return {
+            "status": "ok",
+            "rows": scored[:REDDIT_TOP_N],
+            "note": "Mentions only — no sentiment. Display only; not a factor input.",
+            "source": "ApeWisdom (reddit mentions, 24h)",
+            "as_of": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        }
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] reddit hot failed: {e}")
+        return {"status": "unavailable", "rows": [],
+                "note": f"Reddit data unavailable: {e}",
+                "source": "ApeWisdom (reddit mentions, 24h)", "as_of": None}
+
+
+def _flows_base_snapshot(hist_list, snap_date, offset_days):
+    """Latest [date, shares] snapshot dated <= snap_date - offset_days, or None."""
+    try:
+        target = (datetime.strptime(snap_date, "%Y-%m-%d") - timedelta(days=offset_days)).strftime("%Y-%m-%d")
+    except (TypeError, ValueError):
+        return None
+    base = None
+    for entry in hist_list:
+        if not isinstance(entry, (list, tuple)) or len(entry) != 2:
+            continue
+        if entry[0] <= target:
+            base = entry
+        else:
+            break
+    return base
+
+
+def _flows_signal(flow_usd):
+    if flow_usd is None:
+        return None
+    if flow_usd > 0:
+        return "inflow"
+    if flow_usd < 0:
+        return "outflow"
+    return "flat"
+
+
+def build_flows(as_of):
+    """Estimate region ETF flows from shares-outstanding snapshots. Never raises."""
+    snap_date = as_of or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # Previous history (accumulated inside the last committed market_data.json).
+    prev = {}
+    try:
+        with open("data/market_data.json", encoding="utf-8") as f:
+            prev = (json.load(f).get("flows") or {}).get("history") or {}
+    except Exception:  # noqa: BLE001
+        prev = {}
+    if not isinstance(prev, dict):
+        prev = {}
+
+    rows = []
+    history = {}
+    for reg in FLOW_REGIONS:
+        etf = reg["etf"]
+        shares = None
+        closes = None
+        try:
+            info = yf.Ticker(etf).info or {}
+            shares = safe_float(info.get("sharesOutstanding"))
+            if shares is None:
+                # Yahoo omits sharesOutstanding for some ETFs (IEUR, INDA);
+                # derive it from total assets / NAV per share (documented
+                # approximation — AUM / NAV ~= shares outstanding for an ETF).
+                nav = safe_float(info.get("navPrice"))
+                assets = safe_float(info.get("totalAssets"))
+                if nav and assets:
+                    shares = assets / nav
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] flows info failed {etf}: {e}")
+        time.sleep(FLOW_SLEEP_S)
+        try:
+            hist = yf.Ticker(etf).history(period="3mo")
+            if hist is not None and not hist.empty:
+                closes = pd.to_numeric(hist["Close"], errors="coerce").dropna()
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] flows history failed {etf}: {e}")
+
+        hist_list = [list(x) for x in (prev.get(etf) or [])
+                     if isinstance(x, (list, tuple)) and len(x) == 2]
+        if shares is not None:
+            if not hist_list or hist_list[-1][0] != snap_date:
+                hist_list.append([snap_date, shares])
+        try:
+            cutoff = (datetime.strptime(snap_date, "%Y-%m-%d") - timedelta(days=FLOW_HISTORY_DAYS)).strftime("%Y-%m-%d")
+            hist_list = [x for x in hist_list if x[0] >= cutoff]
+        except (TypeError, ValueError):
+            hist_list = hist_list[-FLOW_HISTORY_DAYS:]
+        history[etf] = hist_list
+
+        row = {"region": reg["region"], "etf": etf, "name": reg["name"],
+               "shares": shares,
+               "flow_5d_usd": None, "flow_30d_usd": None,
+               "signal_5d": None, "signal_30d": None,
+               "shares_5d_ago": None, "shares_30d_ago": None}
+        if shares is not None and closes is not None and not closes.empty:
+            for offset, n_tail, flow_key, sig_key, sh_key in (
+                    (FLOW_5D_OFFSET_DAYS, 5, "flow_5d_usd", "signal_5d", "shares_5d_ago"),
+                    (FLOW_30D_OFFSET_DAYS, 21, "flow_30d_usd", "signal_30d", "shares_30d_ago")):
+                base = _flows_base_snapshot(hist_list, snap_date, offset)
+                if base is None:
+                    continue
+                base_shares = safe_float(base[1])
+                if base_shares is None:
+                    continue
+                avg_close = safe_float(closes.tail(n_tail).mean())
+                if avg_close is None:
+                    continue
+                flow = round((shares - base_shares) * avg_close, 2)
+                row[flow_key] = flow
+                row[sig_key] = _flows_signal(flow)
+                row[sh_key] = base_shares
+        rows.append(row)
+
+    any_flow = any(r["flow_5d_usd"] is not None or r["flow_30d_usd"] is not None for r in rows)
+    any_shares = any(r["shares"] is not None for r in rows)
+    if any_flow:
+        status = "ok"
+        note = ("Flows are estimated from shares-outstanding snapshots; "
+                "5d needs ~5 trading days of snapshots, 30d needs ~30 days.")
+    elif any_shares:
+        status = "collecting"
+        note = ("Collecting shares-outstanding snapshots — 5d flows appear after "
+                "~5 trading days of daily runs, 30d flows after ~30 days.")
+    else:
+        status = "unavailable"
+        note = "No shares-outstanding data for any region ETF this run."
+    return {"status": status, "note": note, "method": FLOW_METHOD,
+            "as_of": snap_date, "regions": rows, "history": history}
+
+
 def fetch_one(stock: dict, market: str = None) -> dict:
     t = yf.Ticker(stock["ticker"])
     info, hist = {}, pd.DataFrame()
@@ -992,6 +1230,11 @@ def main():
         "events": {"news": [], "calendar": [dict(e) for e in EVENTS]},
         "finviz_check": {"status": "failed", "rows": [],
                          "note": "finviz check not run"},
+        "reddit_hot": {"status": "unavailable", "rows": [],
+                       "note": "reddit hot not run",
+                       "source": "ApeWisdom (reddit mentions, 24h)", "as_of": None},
+        "flows": {"status": "unavailable", "regions": [], "history": {},
+                  "note": "flows not run", "method": FLOW_METHOD, "as_of": None},
         "disclaimer": "For quantitative research only. Does not constitute investment advice.",
     }
     for market, stocks in UNIVERSE.items():
@@ -1021,6 +1264,27 @@ def main():
         print(f"[warn] finviz check failed: {e}")
         result["finviz_check"] = {"status": "failed", "rows": [],
                                   "note": f"finviz check failed: {e}"}
+
+    # Reddit hot stocks (ApeWisdom mentions; display only); never fails the run.
+    try:
+        universe_tickers = {s["ticker"] for lst in UNIVERSE.values() for s in lst}
+        result["reddit_hot"] = fetch_reddit_hot(universe_tickers)
+        print(f"[reddit] status={result['reddit_hot']['status']} rows={len(result['reddit_hot']['rows'])}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] reddit hot failed: {e}")
+        result["reddit_hot"] = {"status": "unavailable", "rows": [],
+                                "note": f"Reddit data unavailable: {e}",
+                                "source": "ApeWisdom (reddit mentions, 24h)", "as_of": None}
+
+    # Hot-money flows (shares-outstanding snapshots; display only); never fails the run.
+    try:
+        result["flows"] = build_flows(regime_info["as_of"])
+        print(f"[flows] status={result['flows']['status']}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] flows build failed: {e}")
+        result["flows"] = {"status": "unavailable", "regions": [], "history": {},
+                           "note": f"Flows unavailable: {e}",
+                           "method": FLOW_METHOD, "as_of": regime_info["as_of"]}
 
     result = sanitize(result)
     # Data version: first 12 hex chars of sha256 of the canonical JSON bytes
