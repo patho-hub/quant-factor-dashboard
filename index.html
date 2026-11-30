@@ -13,6 +13,7 @@
     .tab-active { border-bottom:2px solid #3b82f6; color:#fff; }
     .g-core { color:#10b981; } .g-watch { color:#f59e0b; } .g-exclude { color:#ef4444; }
     .num { font-family:Consolas,Monaco,monospace; }
+    .corr-cell { display:flex; align-items:center; justify-content:center; border-radius:.375rem; padding:.5rem 0; font-size:.8rem; }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-6">
@@ -21,7 +22,7 @@
     <header class="mb-6 flex flex-wrap justify-between items-center gap-4">
       <div>
         <h1 class="text-2xl font-bold">Multi-Factor Quant Dashboard</h1>
-        <p class="text-gray-400 text-sm mt-1">US Equities · TSX · Europe &amp; Infrastructure · Gold ETF / Miners</p>
+        <p class="text-gray-400 text-sm mt-1">US Equities · TSX · Europe &amp; Infrastructure · Gold ETF / Miners · Sector-Neutral</p>
       </div>
       <div class="flex items-center gap-3 text-sm">
         <div class="card px-3 py-2"><span class="text-gray-400">Regime: </span><span id="regime" class="text-blue-400 font-semibold">—</span></div>
@@ -41,6 +42,7 @@
       <button class="tab pb-2 px-1 text-gray-400 whitespace-nowrap" data-m="gold">Gold &amp; Miners</button>
     </div>
 
+    <!-- Stock table -->
     <section class="card overflow-hidden mb-6">
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
@@ -48,6 +50,7 @@
             <tr>
               <th class="text-left px-4 py-3 font-medium">Ticker</th>
               <th class="text-left px-4 py-3 font-medium">Name</th>
+              <th class="text-left px-4 py-3 font-medium">Sector</th>
               <th class="text-right px-4 py-3 font-medium">Price</th>
               <th class="text-right px-4 py-3 font-medium">PE(TTM)</th>
               <th class="text-right px-4 py-3 font-medium">Yield</th>
@@ -64,13 +67,74 @@
       </div>
     </section>
 
+    <!-- Sector rotation -->
+    <section class="card overflow-hidden mb-6">
+      <div class="flex items-center justify-between px-4 pt-4 pb-2">
+        <h2 class="text-lg font-semibold">Sector Rotation</h2>
+        <span class="text-xs text-gray-500">Sector-neutral relative strength · Lead / Improving / Lagging / Weakening</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-900 text-gray-400 border-b border-gray-800">
+            <tr>
+              <th class="text-left px-4 py-2 font-medium">Sector</th>
+              <th class="text-right px-4 py-2 font-medium">Names</th>
+              <th class="text-right px-4 py-2 font-medium">Mom 12M</th>
+              <th class="text-right px-4 py-2 font-medium">Mom 6M</th>
+              <th class="text-right px-4 py-2 font-medium">Value</th>
+              <th class="text-right px-4 py-2 font-medium">Quality</th>
+              <th class="text-right px-4 py-2 font-medium">LowVol</th>
+              <th class="text-right px-4 py-2 font-medium">Score</th>
+              <th class="text-center px-4 py-2 font-medium">Signal</th>
+            </tr>
+          </thead>
+          <tbody id="sectors"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Factor validation -->
+    <section class="card p-4 mb-6">
+      <h2 class="text-lg font-semibold mb-3">Factor Validation</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="text-gray-400 text-xs mb-2 uppercase">Cross-section factor correlation</h3>
+          <div id="corr"></div>
+          <h3 class="text-gray-400 text-xs mt-4 mb-2 uppercase">Factor coverage (non-null share)</h3>
+          <div id="coverage" class="text-sm"></div>
+        </div>
+        <div>
+          <h3 class="text-gray-400 text-xs mb-2 uppercase">Historical IC (vs next-month return, Spearman)</h3>
+          <div id="ic"></div>
+          <p class="text-xs text-gray-500 mt-2">Value / Quality have no historical fundamentals in this data source, so historical IC is reported for Momentum &amp; Low-Vol only.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Backtest vs benchmark -->
+    <section class="card p-4 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-lg font-semibold">Backtest · Portfolio vs Benchmark</h2>
+        <span id="bt-bench" class="text-xs text-gray-400"></span>
+      </div>
+      <div id="bt-metrics" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-4"></div>
+      <div class="card bg-gray-900/40 p-3">
+        <svg id="bt-nav" viewBox="0 0 600 220" class="w-full h-56" preserveAspectRatio="none"></svg>
+        <div class="flex gap-4 text-xs text-gray-400 mt-2">
+          <span><span class="inline-block w-3 h-2 bg-blue-500 rounded mr-1"></span>Portfolio</span>
+          <span><span class="inline-block w-3 h-2 bg-gray-500 rounded mr-1"></span>Benchmark</span>
+        </div>
+      </div>
+      <p id="bt-note" class="text-xs text-gray-500 mt-3"></p>
+    </section>
+
     <section class="card p-4 mb-6">
       <h2 class="text-lg font-semibold mb-3">Market Event Radar</h2>
       <div id="events" class="space-y-2 text-sm"></div>
     </section>
 
     <footer class="text-xs text-gray-500 text-center mt-8 pb-4">
-      <p id="disclaimer">For quantitative research only. Does not constitute investment advice. Data: Yahoo Finance via yfinance; Finviz cross-check planned.</p>
+      <p id="disclaimer">For quantitative research only. Does not constitute investment advice.</p>
     </footer>
   </div>
 
@@ -78,6 +142,10 @@
     let data = null;
     let market = 'us';
     const FNAME = { value:'Value', quality:'Quality', momentum:'Momentum', low_vol:'Low Vol' };
+    const SIGNAL = {
+      'Lead': 'g-core', 'Improving': 'text-blue-400', 'Lagging': 'g-exclude',
+      'Weakening': 'g-watch', 'Neutral': 'text-gray-400'
+    };
 
     async function load() {
       try {
@@ -86,11 +154,13 @@
         render();
       } catch (e) {
         document.getElementById('rows').innerHTML =
-          '<tr><td colspan="11" class="text-center py-8 text-gray-400">Failed to load data. Run scripts/fetch_data.py first, or wait for the GitHub Actions update.</td></tr>';
+          '<tr><td colspan="12" class="text-center py-8 text-gray-400">Failed to load data. Run scripts/fetch_data.py first.</td></tr>';
       }
     }
 
     function fmt(v, d=2) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(d); }
+    function pct(v, d=2) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(d) + '%'; }
+    function sign(v) { return v === null || v === undefined ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%'; }
 
     function render() {
       document.getElementById('regime').textContent = data.regime;
@@ -104,14 +174,13 @@
           <div class="text-xl font-semibold">${Math.round((w[k]||0)*100)}%</div>
         </div>`).join('');
 
-      renderRows();
-      renderEvents();
+      renderRows(); renderSectors(); renderValidation(); renderBacktest(); renderEvents();
     }
 
     function renderRows() {
       const list = (data.stocks[market] || []).slice().sort((a,b) => b.total_score - a.total_score);
       const tb = document.getElementById('rows');
-      if (!list.length) { tb.innerHTML = '<tr><td colspan="11" class="text-center py-8 text-gray-400">No data.</td></tr>'; return; }
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="12" class="text-center py-8 text-gray-400">No data.</td></tr>'; return; }
       tb.innerHTML = list.map(s => {
         const f = s.factors;
         const rc = s.rating === 'Core' ? 'g-core' : s.rating === 'Watch' ? 'g-watch' : 'g-exclude';
@@ -119,6 +188,7 @@
         return `<tr class="border-b border-gray-800/60 hover:bg-gray-900/40">
           <td class="px-4 py-3 num font-semibold">${s.ticker}</td>
           <td class="px-4 py-3 text-gray-300">${s.name}</td>
+          <td class="px-4 py-3 text-gray-400 text-xs">${s.sector || '—'}</td>
           <td class="px-4 py-3 text-right num">${fmt(s.price)}</td>
           <td class="px-4 py-3 text-right num">${fmt(s.pe,1)}</td>
           <td class="px-4 py-3 text-right num">${s.div_yield == null ? '—' : s.div_yield.toFixed(2)+'%'}</td>
@@ -130,6 +200,101 @@
           <td class="px-4 py-3 text-center font-medium ${rc}">${s.rating}</td>
         </tr>`;
       }).join('');
+    }
+
+    function renderSectors() {
+      const rot = data.sectors[market] || [];
+      const tb = document.getElementById('sectors');
+      if (!rot.length) { tb.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-gray-400">No sector data.</td></tr>'; return; }
+      tb.innerHTML = rot.map(s => `
+        <tr class="border-b border-gray-800/60">
+          <td class="px-4 py-2.5 text-gray-200">${s.sector}</td>
+          <td class="px-4 py-2.5 text-right num text-gray-400">${s.n}</td>
+          <td class="px-4 py-2.5 text-right num">${pct(s.mom_12m,1)}</td>
+          <td class="px-4 py-2.5 text-right num">${pct(s.mom_6m,1)}</td>
+          <td class="px-4 py-2.5 text-right num">${fmt(s.value)}</td>
+          <td class="px-4 py-2.5 text-right num">${fmt(s.quality)}</td>
+          <td class="px-4 py-2.5 text-right num">${fmt(s.low_vol)}</td>
+          <td class="px-4 py-2.5 text-right num font-semibold">${fmt(s.sector_score)}</td>
+          <td class="px-4 py-2.5 text-center font-medium ${SIGNAL[s.signal] || 'text-gray-400'}">${s.signal}</td>
+        </tr>`).join('');
+    }
+
+    function corrColor(v) {
+      if (v === null || v === undefined) return '#1f2937';
+      const a = Math.abs(v);
+      const bg = v >= 0 ? `rgba(16,185,129,${0.15 + a*0.55})` : `rgba(239,68,68,${0.15 + a*0.55})`;
+      return bg;
+    }
+
+    function renderValidation() {
+      const v = (data.validation && data.validation[market]) || {};
+      const corr = v.factor_corr || {};
+      const keys = Object.keys(FNAME);
+      document.getElementById('corr').innerHTML =
+        `<table class="w-full text-xs"><thead><tr><th></th>${keys.map(k=>`<th class="py-1 text-gray-400">${FNAME[k]}</th>`).join('')}</tr></thead><tbody>` +
+        keys.map(a => `<tr><td class="text-gray-400 pr-2">${FNAME[a]}</td>` +
+          keys.map(b => `<td class="p-1"><div class="corr-cell num" style="background:${corrColor(corr[a] && corr[a][b])}">${corr[a] && corr[a][b] !== null ? corr[a][b].toFixed(2) : '—'}</div></td>`).join('') +
+          `</tr>`).join('') + `</tbody></table>`;
+
+      const cov = v.coverage || {};
+      document.getElementById('coverage').innerHTML = keys.map(k =>
+        `<div class="flex items-center gap-2 py-1"><span class="w-20 text-gray-400">${FNAME[k]}</span>
+         <div class="bar flex-1"><div class="fill" style="width:${(cov[k]||0)*100}%;background:#3b82f6"></div></div>
+         <span class="num text-xs text-gray-400 w-10 text-right">${Math.round((cov[k]||0)*100)}%</span></div>`).join('');
+
+      const ic = v.ic || {};
+      const icRows = ['momentum','low_vol'].map(k => {
+        const r = ic[k] || {};
+        return `<tr class="border-b border-gray-800/60">
+          <td class="px-2 py-2 text-gray-300">${FNAME[k]}</td>
+          <td class="px-2 py-2 text-right num">${r.ic_mean === null ? '—' : r.ic_mean.toFixed(3)}</td>
+          <td class="px-2 py-2 text-right num">${r.icir === null ? '—' : r.icir.toFixed(3)}</td>
+          <td class="px-2 py-2 text-right num">${r.hit_rate === null ? '—' : r.hit_rate + '%'}</td>
+          <td class="px-2 py-2 text-right num text-gray-400">${r.n || 0}</td>
+        </tr>`;
+      }).join('');
+      document.getElementById('ic').innerHTML =
+        `<table class="w-full text-sm"><thead><tr>
+          <th class="text-left text-gray-400 font-medium py-1">Factor</th>
+          <th class="text-right text-gray-400 font-medium py-1">IC mean</th>
+          <th class="text-right text-gray-400 font-medium py-1">ICIR</th>
+          <th class="text-right text-gray-400 font-medium py-1">Hit%</th>
+          <th class="text-right text-gray-400 font-medium py-1">N</th>
+        </tr></thead><tbody>${icRows}</tbody></table>`;
+    }
+
+    function renderBacktest() {
+      const bt = (data.backtest && data.backtest[market]) || {};
+      const m = bt.metrics || {};
+      document.getElementById('bt-bench').textContent = bt.benchmark ? `Benchmark: ${bt.benchmark}` : '';
+      const cards = [
+        ['Ann. return', pct(m.ann_return)], ['Bench ann.', pct(m.bench_ann_return)],
+        ['Ann. vol', pct(m.ann_vol)], ['Sharpe', fmt(m.sharpe)],
+        ['Max DD', pct(m.max_drawdown)], ['Excess ann.', sign(m.ann_excess)],
+        ['Win rate', pct(m.monthly_winrate,1)],
+      ];
+      document.getElementById('bt-metrics').innerHTML = cards.map(([k,val]) =>
+        `<div class="bg-gray-900 rounded p-3 border border-gray-800">
+          <div class="text-gray-400 text-xs mb-1">${k}</div>
+          <div class="text-lg font-semibold num">${val}</div></div>`).join('');
+      document.getElementById('bt-note').textContent = bt.note || '';
+
+      const nav = bt.nav || [];
+      const svg = document.getElementById('bt-nav');
+      if (nav.length < 2) { svg.innerHTML = '<text x="300" y="110" fill="#6b7280" text-anchor="middle">Not enough history</text>'; return; }
+      const vals = nav.flatMap(d => [d.port, d.bench]);
+      const min = Math.min(...vals), max = Math.max(...vals);
+      const span = (max - min) || 1;
+      const X = i => 20 + (i / (nav.length - 1)) * 560;
+      const Y = v => 200 - ((v - min) / span) * 170;
+      const line = key => nav.map((d,i) => `${X(i).toFixed(1)},${Y(d[key]).toFixed(1)}`).join(' ');
+      svg.innerHTML = `
+        <line x1="20" y1="200" x2="580" y2="200" stroke="#1f2937" stroke-width="1"/>
+        <polyline fill="none" stroke="#6b7280" stroke-width="1.5" points="${line('bench')}"/>
+        <polyline fill="none" stroke="#3b82f6" stroke-width="2" points="${line('port')}"/>
+        <text x="20" y="18" fill="#6b7280" font-size="10">${nav[0].date}</text>
+        <text x="580" y="18" fill="#6b7280" font-size="10" text-anchor="end">${nav[nav.length-1].date}</text>`;
     }
 
     function renderEvents() {
@@ -150,7 +315,7 @@
     document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-gray-400'); });
       btn.classList.add('tab-active'); btn.classList.remove('text-gray-400');
-      market = btn.dataset.m; renderRows();
+      market = btn.dataset.m; render();
     }));
 
     load();
