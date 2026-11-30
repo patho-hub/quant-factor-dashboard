@@ -6,52 +6,292 @@
     "momentum": 0.3,
     "low_vol": 0.15
   },
-  "update_time": "2026-11-30 05:35 UTC",
+  "update_time": "2026-11-30 06:06 UTC",
   "stocks": {
     "us": [
       {
-        "ticker": "PG",
-        "name": "Procter & Gamble",
-        "price": 172.86,
-        "pe": 26.072397,
-        "div_yield": 2.52,
+        "ticker": "MCD",
+        "name": "McDonald's",
+        "price": 282.62,
+        "pe": 22.430159,
+        "div_yield": 2.73,
         "factors": {
-          "value": 5.41,
-          "quality": 4.73,
-          "momentum": 9.31,
-          "low_vol": 7.31
+          "value": 10.0,
+          "quality": 5.62,
+          "momentum": 7.06,
+          "low_vol": 6.4
         },
-        "total_score": 6.73,
+        "total_score": 7.7,
         "rating": "Core"
       },
       {
-        "ticker": "KO",
-        "name": "Coca-Cola Co.",
-        "price": 97.4,
-        "pe": 28.731564,
-        "div_yield": 2.18,
+        "ticker": "ABBV",
+        "name": "AbbVie",
+        "price": 291.88,
+        "pe": 50.151203,
+        "div_yield": 2.37,
         "factors": {
-          "value": 4.57,
-          "quality": 5.79,
-          "momentum": 7.43,
-          "low_vol": 9.22
+          "value": 7.22,
+          "quality": 3.79,
+          "momentum": 7.79,
+          "low_vol": 6.9
         },
-        "total_score": 6.37,
+        "total_score": 6.66,
+        "rating": "Core"
+      },
+      {
+        "ticker": "V",
+        "name": "Visa Inc.",
+        "price": 429.56,
+        "pe": 34.866882,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.69,
+          "quality": 9.82,
+          "momentum": 7.93,
+          "low_vol": 6.76
+        },
+        "total_score": 6.65,
+        "rating": "Core"
+      },
+      {
+        "ticker": "LLY",
+        "name": "Eli Lilly",
+        "price": 1392.38,
+        "pe": 45.19247,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.09,
+          "quality": 10.0,
+          "momentum": 9.13,
+          "low_vol": 5.5
+        },
+        "total_score": 6.65,
+        "rating": "Core"
+      },
+      {
+        "ticker": "HD",
+        "name": "Home Depot",
+        "price": 362.15,
+        "pe": 25.149305,
+        "div_yield": 2.57,
+        "factors": {
+          "value": 4.25,
+          "quality": 8.59,
+          "momentum": 7.97,
+          "low_vol": 5.49
+        },
+        "total_score": 6.42,
         "rating": "Watch"
       },
       {
-        "ticker": "AAPL",
-        "name": "Apple Inc.",
-        "price": 358.54,
-        "pe": 39.61768,
-        "div_yield": 30.0,
+        "ticker": "HON",
+        "name": "Honeywell",
+        "price": 228.48,
+        "pe": 11.1617,
+        "div_yield": 1.23,
         "factors": {
-          "value": 1.75,
-          "quality": 10.0,
-          "momentum": 7.2,
-          "low_vol": 6.83
+          "value": 5.32,
+          "quality": 5.74,
+          "momentum": 7.34,
+          "low_vol": 6.32
         },
-        "total_score": 5.8,
+        "total_score": 6.16,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "DIS",
+        "name": "Walt Disney",
+        "price": 127.24,
+        "pe": 22.322807,
+        "div_yield": 1.57,
+        "factors": {
+          "value": 4.98,
+          "quality": 2.8,
+          "momentum": 8.86,
+          "low_vol": 6.47
+        },
+        "total_score": 5.93,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "AMGN",
+        "name": "Amgen",
+        "price": 474.08,
+        "pe": 27.199081,
+        "div_yield": 2.13,
+        "factors": {
+          "value": 4.26,
+          "quality": 8.36,
+          "momentum": 6.79,
+          "low_vol": 4.47
+        },
+        "total_score": 5.87,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "COST",
+        "name": "Costco",
+        "price": 1097.81,
+        "pe": 52.881023,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.19,
+          "quality": 3.82,
+          "momentum": 9.48,
+          "low_vol": 7.42
+        },
+        "total_score": 5.84,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "WMT",
+        "name": "Walmart",
+        "price": 133.13,
+        "pe": 48.235508,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.69,
+          "quality": 3.19,
+          "momentum": 9.59,
+          "low_vol": 6.74
+        },
+        "total_score": 5.82,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "UNP",
+        "name": "Union Pacific",
+        "price": 297.89,
+        "pe": 23.272657,
+        "div_yield": 1.91,
+        "factors": {
+          "value": 4.68,
+          "quality": 6.18,
+          "momentum": 6.01,
+          "low_vol": 6.89
+        },
+        "total_score": 5.71,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "LIN",
+        "name": "Linde plc",
+        "price": 532.61,
+        "pe": 34.833878,
+        "div_yield": 1.2,
+        "factors": {
+          "value": 4.3,
+          "quality": 4.08,
+          "momentum": 7.36,
+          "low_vol": 7.74
+        },
+        "total_score": 5.69,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "EOG",
+        "name": "EOG Resources",
+        "price": 148.7,
+        "pe": 9.599742,
+        "div_yield": 2.96,
+        "factors": {
+          "value": 5.52,
+          "quality": 5.46,
+          "momentum": 5.92,
+          "low_vol": 5.4
+        },
+        "total_score": 5.61,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "SO",
+        "name": "Southern Co.",
+        "price": 95.04,
+        "pe": 21.69863,
+        "div_yield": 3.2,
+        "factors": {
+          "value": 4.95,
+          "quality": 3.26,
+          "momentum": 6.9,
+          "low_vol": 7.64
+        },
+        "total_score": 5.6,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "SHW",
+        "name": "Sherwin-Williams",
+        "price": 363.24,
+        "pe": 33.202927,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.85,
+          "quality": 6.61,
+          "momentum": 7.2,
+          "low_vol": 5.11
+        },
+        "total_score": 5.6,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "NEE",
+        "name": "NextEra Energy",
+        "price": 84.95,
+        "pe": 15.306305,
+        "div_yield": 2.93,
+        "factors": {
+          "value": 4.85,
+          "quality": 4.89,
+          "momentum": 5.78,
+          "low_vol": 7.05
+        },
+        "total_score": 5.47,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "SPGI",
+        "name": "S&P Global",
+        "price": 461.24,
+        "pe": 27.553165,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.53,
+          "quality": 4.88,
+          "momentum": 5.93,
+          "low_vol": 6.12
+        },
+        "total_score": 5.26,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "AMT",
+        "name": "American Tower",
+        "price": 184.93,
+        "pe": 26.009844,
+        "div_yield": 3.87,
+        "factors": {
+          "value": 4.04,
+          "quality": 5.6,
+          "momentum": 6.39,
+          "low_vol": 5.17
+        },
+        "total_score": 5.23,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "TMO",
+        "name": "Thermo Fisher",
+        "price": 683.04,
+        "pe": 36.02532,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.19,
+          "quality": 3.4,
+          "momentum": 7.37,
+          "low_vol": 5.77
+        },
+        "total_score": 5.22,
         "rating": "Watch"
       },
       {
@@ -61,27 +301,12 @@
         "pe": 15.598385,
         "div_yield": 3.35,
         "factors": {
-          "value": 6.8,
-          "quality": 3.37,
-          "momentum": 5.36,
-          "low_vol": 5.77
+          "value": 5.28,
+          "quality": 3.32,
+          "momentum": 5.71,
+          "low_vol": 6.47
         },
-        "total_score": 5.53,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "XOM",
-        "name": "Exxon Mobil",
-        "price": 160.18,
-        "pe": 16.261927,
-        "div_yield": 2.67,
-        "factors": {
-          "value": 6.68,
-          "quality": 3.4,
-          "momentum": 4.9,
-          "low_vol": 4.54
-        },
-        "total_score": 5.17,
+        "total_score": 5.2,
         "rating": "Watch"
       },
       {
@@ -91,12 +316,57 @@
         "pe": 14.4151745,
         "div_yield": 2.72,
         "factors": {
-          "value": 6.94,
-          "quality": 3.95,
-          "momentum": 5.38,
-          "low_vol": 1.97
+          "value": 5.35,
+          "quality": 4.03,
+          "momentum": 5.72,
+          "low_vol": 5.17
         },
-        "total_score": 5.13,
+        "total_score": 5.17,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "BLK",
+        "name": "BlackRock",
+        "price": 1166.96,
+        "pe": 25.995989,
+        "div_yield": 1.96,
+        "factors": {
+          "value": 4.73,
+          "quality": 3.79,
+          "momentum": 6.21,
+          "low_vol": 5.65
+        },
+        "total_score": 5.12,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "META",
+        "name": "Meta Platforms",
+        "price": 628.96,
+        "pe": 20.750908,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.85,
+          "quality": 6.23,
+          "momentum": 6.02,
+          "low_vol": 2.1
+        },
+        "total_score": 5.06,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "XOM",
+        "name": "Exxon Mobil",
+        "price": 160.18,
+        "pe": 16.261927,
+        "div_yield": 2.67,
+        "factors": {
+          "value": 5.22,
+          "quality": 3.35,
+          "momentum": 5.34,
+          "low_vol": 6.05
+        },
+        "total_score": 5.01,
         "rating": "Watch"
       },
       {
@@ -106,89 +376,434 @@
         "pe": 13.285068,
         "div_yield": 2.04,
         "factors": {
-          "value": 6.89,
-          "quality": 4.5,
-          "momentum": 2.65,
-          "low_vol": 6.46
+          "value": 5.33,
+          "quality": 4.7,
+          "momentum": 3.58,
+          "low_vol": 6.71
         },
-        "total_score": 5.08,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "MSFT",
-        "name": "Microsoft Corp.",
-        "price": 492.85,
-        "pe": 25.72286,
-        "div_yield": 80.0,
-        "factors": {
-          "value": 5.34,
-          "quality": 6.36,
-          "momentum": 4.31,
-          "low_vol": 3.68
-        },
-        "total_score": 4.99,
+        "total_score": 4.89,
         "rating": "Exclude"
       },
       {
-        "ticker": "JNJ",
-        "name": "Johnson & Johnson",
-        "price": 275.51,
-        "pe": 41.555054,
-        "div_yield": 1.95,
+        "ticker": "WFC",
+        "name": "Wells Fargo",
+        "price": 82.28,
+        "pe": 11.411927,
+        "div_yield": 2.43,
         "factors": {
-          "value": 4.34,
-          "quality": 4.02,
-          "momentum": 4.92,
-          "low_vol": 5.43
+          "value": 5.44,
+          "quality": 3.92,
+          "momentum": 4.15,
+          "low_vol": 6.36
         },
-        "total_score": 4.61,
+        "total_score": 4.89,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "PLD",
+        "name": "Prologis",
+        "price": 126.95,
+        "pe": 27.962555,
+        "div_yield": 3.37,
+        "factors": {
+          "value": 4.5,
+          "quality": 4.66,
+          "momentum": 4.09,
+          "low_vol": 7.24
+        },
+        "total_score": 4.82,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "AMZN",
+        "name": "Amazon.com",
+        "price": 254.12,
+        "pe": 20.54325,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 4.84,
+          "quality": 4.51,
+          "momentum": 5.12,
+          "low_vol": 4.5
+        },
+        "total_score": 4.81,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "VZ",
+        "name": "Verizon",
+        "price": 47.54,
+        "pe": 12.127551,
+        "div_yield": 5.95,
+        "factors": {
+          "value": 5.39,
+          "quality": 3.34,
+          "momentum": 4.63,
+          "low_vol": 5.66
+        },
+        "total_score": 4.79,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "SBUX",
+        "name": "Starbucks",
+        "price": 108.8,
+        "pe": 48.789238,
+        "div_yield": 2.32,
+        "factors": {
+          "value": 4.38,
+          "quality": 2.72,
+          "momentum": 6.08,
+          "low_vol": 5.84
+        },
+        "total_score": 4.78,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "PFE",
+        "name": "Pfizer",
+        "price": 28.52,
+        "pe": 40.74286,
+        "div_yield": 6.03,
+        "factors": {
+          "value": 4.56,
+          "quality": 2.31,
+          "momentum": 5.54,
+          "low_vol": 7.09
+        },
+        "total_score": 4.78,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "GE",
+        "name": "GE Aerospace",
+        "price": 323.94,
+        "pe": 36.2349,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.61,
+          "quality": 5.89,
+          "momentum": 4.96,
+          "low_vol": 5.02
+        },
+        "total_score": 4.68,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "SCHW",
+        "name": "Charles Schwab",
+        "price": 94.06,
+        "pe": 15.9694395,
+        "div_yield": 1.36,
+        "factors": {
+          "value": 5.17,
+          "quality": 5.25,
+          "momentum": 2.83,
+          "low_vol": 6.39
+        },
+        "total_score": 4.67,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "VLO",
+        "name": "Valero Energy",
+        "price": 329.39,
+        "pe": 7.4912443,
+        "div_yield": 1.46,
+        "factors": {
+          "value": 5.56,
+          "quality": 5.94,
+          "momentum": 3.49,
+          "low_vol": 2.91
+        },
+        "total_score": 4.62,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "NKE",
+        "name": "Nike",
+        "price": 37.32,
+        "pe": 17.942308,
+        "div_yield": 4.39,
+        "factors": {
+          "value": 5.05,
+          "quality": 3.51,
+          "momentum": 4.78,
+          "low_vol": 4.24
+        },
+        "total_score": 4.54,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "GOOGL",
+        "name": "Alphabet (A)",
+        "price": 274.96,
+        "pe": 14.358224,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.95,
+          "quality": 8.09,
+          "momentum": 1.89,
+          "low_vol": 3.96
+        },
+        "total_score": 4.51,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "C",
+        "name": "Citigroup",
+        "price": 115.59,
+        "pe": 11.050669,
+        "div_yield": 2.32,
+        "factors": {
+          "value": 5.48,
+          "quality": 3.38,
+          "momentum": 2.58,
+          "low_vol": 5.81
+        },
+        "total_score": 4.24,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "T",
+        "name": "AT&T",
+        "price": 23.21,
+        "pe": 12.280423,
+        "div_yield": 4.78,
+        "factors": {
+          "value": 5.39,
+          "quality": 2.92,
+          "momentum": 3.57,
+          "low_vol": 4.46
+        },
+        "total_score": 4.21,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "BAC",
+        "name": "Bank of America",
+        "price": 49.07,
+        "pe": 11.573113,
+        "div_yield": 2.61,
+        "factors": {
+          "value": 5.45,
+          "quality": 3.8,
+          "momentum": 1.51,
+          "low_vol": 6.39
+        },
+        "total_score": 4.08,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "UNH",
+        "name": "UnitedHealth Group",
+        "price": 351.41,
+        "pe": 19.764341,
+        "div_yield": 2.64,
+        "factors": {
+          "value": 4.99,
+          "quality": 2.83,
+          "momentum": 3.31,
+          "low_vol": 4.5
+        },
+        "total_score": 3.98,
         "rating": "Exclude"
       },
       {
         "ticker": "GS",
         "name": "Goldman Sachs",
         "price": 812.87,
-        "pe": 11.517001,
+        "pe": 11.687562,
         "div_yield": 2.46,
         "factors": {
-          "value": 7.06,
-          "quality": 4.3,
-          "momentum": 0.03,
-          "low_vol": 0.74
+          "value": 5.4,
+          "quality": 4.45,
+          "momentum": 1.52,
+          "low_vol": 4.75
         },
-        "total_score": 3.45,
+        "total_score": 3.95,
         "rating": "Exclude"
       },
       {
-        "ticker": "MRK",
-        "name": "Merck & Co.",
-        "price": 141.32,
-        "pe": 141.32,
-        "div_yield": 2.49,
+        "ticker": "MS",
+        "name": "Morgan Stanley",
+        "price": 170.88,
+        "pe": 13.55115,
+        "div_yield": 2.69,
         "factors": {
-          "value": 0.0,
-          "quality": 2.74,
-          "momentum": 3.5,
-          "low_vol": 3.06
+          "value": 5.31,
+          "quality": 4.13,
+          "momentum": 1.68,
+          "low_vol": 5.09
         },
-        "total_score": 2.06,
+        "total_score": 3.95,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "SLB",
+        "name": "SLB",
+        "price": 49.62,
+        "pe": 24.08738,
+        "div_yield": 2.38,
+        "factors": {
+          "value": 4.92,
+          "quality": 2.91,
+          "momentum": 2.99,
+          "low_vol": 4.95
+        },
+        "total_score": 3.94,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "AVGO",
+        "name": "Broadcom",
+        "price": 312.34,
+        "pe": 39.890167,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.64,
+          "quality": 7.8,
+          "momentum": 3.21,
+          "low_vol": 0.81
+        },
+        "total_score": 3.92,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "NVDA",
+        "name": "NVIDIA",
+        "price": 150.49,
+        "pe": 16.04371,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.75,
+          "quality": 10.0,
+          "momentum": 0.0,
+          "low_vol": 0.0
+        },
+        "total_score": 3.66,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "CRM",
+        "name": "Salesforce",
+        "price": 198.21,
+        "pe": 18.134493,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.94,
+          "quality": 4.26,
+          "momentum": 0.93,
+          "low_vol": 3.85
+        },
+        "total_score": 3.44,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "CEG",
+        "name": "Constellation Energy",
+        "price": 238.1,
+        "pe": 19.139872,
+        "div_yield": NaN,
+        "factors": {
+          "value": 5.07,
+          "quality": 3.56,
+          "momentum": 2.49,
+          "low_vol": 0.55
+        },
+        "total_score": 3.32,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "CAT",
+        "name": "Caterpillar",
+        "price": 561.74,
+        "pe": 21.334599,
+        "div_yield": 1.16,
+        "factors": {
+          "value": 4.57,
+          "quality": 6.39,
+          "momentum": 0.08,
+          "low_vol": 2.5
+        },
+        "total_score": 3.28,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "BA",
+        "name": "Boeing",
+        "price": 167.24,
+        "pe": 16.97868,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 2.72,
+          "quality": 2.02,
+          "momentum": 1.73,
+          "low_vol": 4.33
+        },
+        "total_score": 2.52,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "AMD",
+        "name": "Advanced Micro Devices",
+        "price": 424.54,
+        "pe": 90.713684,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 1.44,
+          "quality": 3.47,
+          "momentum": 4.2,
+          "low_vol": 0.0
+        },
+        "total_score": 2.46,
         "rating": "Exclude"
       }
     ],
     "ca": [
       {
-        "ticker": "CNQ.TO",
-        "name": "Canadian Natural Resources",
-        "price": 66.38,
-        "pe": 9.79056,
-        "div_yield": 3.77,
+        "ticker": "ARX.TO",
+        "name": "ARC Resources",
+        "price": 33.91,
+        "pe": 13.7287445,
+        "div_yield": 2.48,
         "factors": {
-          "value": 7.65,
-          "quality": 10.0,
-          "momentum": 7.93,
-          "low_vol": 1.29
+          "value": 6.21,
+          "quality": 5.36,
+          "momentum": NaN,
+          "low_vol": NaN
         },
-        "total_score": 7.25,
+        "total_score": NaN,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "CVE.TO",
+        "name": "Cenovus Energy",
+        "price": 39.3,
+        "pe": 8.361702,
+        "div_yield": 2.24,
+        "factors": {
+          "value": 6.67,
+          "quality": 5.38,
+          "momentum": 9.4,
+          "low_vol": 4.55
+        },
+        "total_score": 6.91,
+        "rating": "Core"
+      },
+      {
+        "ticker": "GWO.TO",
+        "name": "Great-West Lifeco",
+        "price": 94.02,
+        "pe": 19.793684,
+        "div_yield": 2.85,
+        "factors": {
+          "value": 6.8,
+          "quality": 5.34,
+          "momentum": 7.7,
+          "low_vol": 6.59
+        },
+        "total_score": 6.75,
         "rating": "Core"
       },
       {
@@ -198,28 +813,28 @@
         "pe": 9.941552,
         "div_yield": 2.82,
         "factors": {
-          "value": 8.36,
-          "quality": 6.7,
-          "momentum": 8.78,
-          "low_vol": 0.51
+          "value": 6.53,
+          "quality": 5.37,
+          "momentum": 8.62,
+          "low_vol": 4.97
         },
-        "total_score": 6.98,
+        "total_score": 6.69,
         "rating": "Core"
       },
       {
-        "ticker": "CM.TO",
-        "name": "CIBC",
-        "price": 147.71,
-        "pe": 14.175624,
-        "div_yield": 2.9,
+        "ticker": "CNQ.TO",
+        "name": "Canadian Natural Resources",
+        "price": 66.38,
+        "pe": 9.79056,
+        "div_yield": 3.77,
         "factors": {
-          "value": 6.19,
-          "quality": 6.53,
-          "momentum": 4.98,
-          "low_vol": 5.39
+          "value": 6.38,
+          "quality": 5.41,
+          "momentum": 8.0,
+          "low_vol": 5.24
         },
-        "total_score": 5.77,
-        "rating": "Watch"
+        "total_score": 6.5,
+        "rating": "Core"
       },
       {
         "ticker": "TD.TO",
@@ -228,27 +843,57 @@
         "pe": 17.797644,
         "div_yield": 2.7,
         "factors": {
-          "value": 4.5,
-          "quality": 4.89,
-          "momentum": 7.39,
-          "low_vol": 5.98
+          "value": 5.73,
+          "quality": 5.36,
+          "momentum": 7.6,
+          "low_vol": 6.83
         },
-        "total_score": 5.67,
+        "total_score": 6.38,
         "rating": "Watch"
       },
       {
-        "ticker": "RY.TO",
-        "name": "Royal Bank of Canada",
-        "price": 267.95,
-        "pe": 16.894705,
-        "div_yield": 2.63,
+        "ticker": "POW.TO",
+        "name": "Power Corp. of Canada",
+        "price": 93.73,
+        "pe": 20.509848,
+        "div_yield": 2.85,
         "factors": {
-          "value": 4.65,
-          "quality": 6.66,
-          "momentum": 4.91,
-          "low_vol": 7.11
+          "value": 6.98,
+          "quality": 5.32,
+          "momentum": 6.38,
+          "low_vol": 6.29
         },
-        "total_score": 5.5,
+        "total_score": 6.36,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "IGM.TO",
+        "name": "IGM Financial",
+        "price": 85.93,
+        "pe": 14.866781,
+        "div_yield": 2.89,
+        "factors": {
+          "value": 5.92,
+          "quality": 5.37,
+          "momentum": 8.13,
+          "low_vol": 5.02
+        },
+        "total_score": 6.34,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "SLF.TO",
+        "name": "Sun Life Financial",
+        "price": 100.91,
+        "pe": 18.897003,
+        "div_yield": 3.96,
+        "factors": {
+          "value": 6.78,
+          "quality": 5.33,
+          "momentum": 5.88,
+          "low_vol": 5.85
+        },
+        "total_score": 6.08,
         "rating": "Watch"
       },
       {
@@ -258,12 +903,12 @@
         "pe": 15.762092,
         "div_yield": 3.78,
         "factors": {
-          "value": 5.66,
-          "quality": 4.94,
-          "momentum": 5.27,
-          "low_vol": 5.8
+          "value": 5.97,
+          "quality": 5.36,
+          "momentum": 6.03,
+          "low_vol": 6.77
         },
-        "total_score": 5.42,
+        "total_score": 5.99,
         "rating": "Watch"
       },
       {
@@ -273,12 +918,147 @@
         "pe": 18.394457,
         "div_yield": 3.03,
         "factors": {
-          "value": 4.39,
-          "quality": 4.33,
-          "momentum": 5.55,
-          "low_vol": 6.21
+          "value": 5.7,
+          "quality": 5.35,
+          "momentum": 6.24,
+          "low_vol": 6.91
         },
-        "total_score": 5.0,
+        "total_score": 5.97,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "CM.TO",
+        "name": "CIBC",
+        "price": 147.71,
+        "pe": 14.175624,
+        "div_yield": 2.9,
+        "factors": {
+          "value": 6.08,
+          "quality": 5.37,
+          "momentum": 5.82,
+          "low_vol": 6.63
+        },
+        "total_score": 5.94,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "CNR.TO",
+        "name": "Canadian National Railway",
+        "price": 179.94,
+        "pe": 22.605528,
+        "div_yield": 2.03,
+        "factors": {
+          "value": 5.01,
+          "quality": 5.38,
+          "momentum": 6.64,
+          "low_vol": 7.29
+        },
+        "total_score": 5.91,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "RY.TO",
+        "name": "Royal Bank of Canada",
+        "price": 267.95,
+        "pe": 16.894705,
+        "div_yield": 2.63,
+        "factors": {
+          "value": 5.76,
+          "quality": 5.37,
+          "momentum": 5.77,
+          "low_vol": 7.21
+        },
+        "total_score": 5.9,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "MFC.TO",
+        "name": "Manulife Financial",
+        "price": 60.46,
+        "pe": 17.323782,
+        "div_yield": 3.21,
+        "factors": {
+          "value": 5.81,
+          "quality": 5.34,
+          "momentum": 5.67,
+          "low_vol": 6.83
+        },
+        "total_score": 5.83,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "LSPD.TO",
+        "name": "Lightspeed Commerce",
+        "price": 14.41,
+        "pe": null,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 10.0,
+          "quality": 5.27,
+          "momentum": 2.16,
+          "low_vol": 4.03
+        },
+        "total_score": 5.81,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "PEY.TO",
+        "name": "Peyto Exploration",
+        "price": 24.84,
+        "pe": 9.30337,
+        "div_yield": 6.28,
+        "factors": {
+          "value": 6.59,
+          "quality": 5.41,
+          "momentum": 4.75,
+          "low_vol": 6.45
+        },
+        "total_score": 5.78,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "BIPC.TO",
+        "name": "Brookfield Infrastructure",
+        "price": 65.4,
+        "pe": null,
+        "div_yield": 3.95,
+        "factors": {
+          "value": 7.21,
+          "quality": 5.33,
+          "momentum": 4.93,
+          "low_vol": 4.77
+        },
+        "total_score": 5.78,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "VET.TO",
+        "name": "Vermilion Energy",
+        "price": 15.22,
+        "pe": null,
+        "div_yield": 3.55,
+        "factors": {
+          "value": 7.05,
+          "quality": 5.22,
+          "momentum": 6.2,
+          "low_vol": 2.56
+        },
+        "total_score": 5.76,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "NA.TO",
+        "name": "National Bank of Canada",
+        "price": 200.4,
+        "pe": 16.755852,
+        "div_yield": 2.63,
+        "factors": {
+          "value": 5.81,
+          "quality": 5.37,
+          "momentum": 5.2,
+          "low_vol": 6.79
+        },
+        "total_score": 5.69,
         "rating": "Watch"
       },
       {
@@ -288,28 +1068,58 @@
         "pe": 15.168239,
         "div_yield": 3.25,
         "factors": {
-          "value": 5.37,
-          "quality": 1.74,
-          "momentum": 4.03,
-          "low_vol": 3.69
+          "value": 5.91,
+          "quality": 5.33,
+          "momentum": 5.12,
+          "low_vol": 6.05
         },
-        "total_score": 3.99,
-        "rating": "Exclude"
+        "total_score": 5.58,
+        "rating": "Watch"
       },
       {
-        "ticker": "BCE.TO",
-        "name": "BCE Inc.",
-        "price": 31.16,
-        "pe": 12.171875,
-        "div_yield": 5.62,
+        "ticker": "IMO.TO",
+        "name": "Imperial Oil",
+        "price": 170.3,
+        "pe": 13.548131,
+        "div_yield": 2.04,
         "factors": {
-          "value": 6.89,
-          "quality": 2.48,
-          "momentum": 0.5,
-          "low_vol": 3.36
+          "value": 6.05,
+          "quality": 5.37,
+          "momentum": 5.46,
+          "low_vol": 4.97
         },
-        "total_score": 3.56,
-        "rating": "Exclude"
+        "total_score": 5.57,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "CP.TO",
+        "name": "CP Kansas City",
+        "price": 133.89,
+        "pe": 30.921478,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.46,
+          "quality": 5.35,
+          "momentum": 5.9,
+          "low_vol": 7.17
+        },
+        "total_score": 5.48,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "FTS.TO",
+        "name": "Fortis Inc.",
+        "price": 83.69,
+        "pe": 23.77557,
+        "div_yield": 3.18,
+        "factors": {
+          "value": 5.11,
+          "quality": 5.33,
+          "momentum": 4.49,
+          "low_vol": 8.03
+        },
+        "total_score": 5.41,
+        "rating": "Watch"
       },
       {
         "ticker": "TRP.TO",
@@ -318,13 +1128,58 @@
         "pe": 24.215631,
         "div_yield": 3.91,
         "factors": {
-          "value": 0.21,
-          "quality": 5.0,
-          "momentum": 4.06,
-          "low_vol": 7.35
+          "value": 4.83,
+          "quality": 5.36,
+          "momentum": 5.14,
+          "low_vol": 7.29
         },
-        "total_score": 3.39,
-        "rating": "Exclude"
+        "total_score": 5.4,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "TOY.TO",
+        "name": "Spin Master Corp.",
+        "price": 22.03,
+        "pe": null,
+        "div_yield": 2.18,
+        "factors": {
+          "value": 6.39,
+          "quality": 5.28,
+          "momentum": 3.81,
+          "low_vol": 6.18
+        },
+        "total_score": 5.36,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "FFH.TO",
+        "name": "Fairfax Financial",
+        "price": 2696.76,
+        "pe": 9.840035,
+        "div_yield": NaN,
+        "factors": {
+          "value": 6.35,
+          "quality": 5.34,
+          "momentum": 3.82,
+          "low_vol": 5.33
+        },
+        "total_score": 5.24,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "EMA.TO",
+        "name": "Emera Inc.",
+        "price": 72.6,
+        "pe": 24.280935,
+        "div_yield": 4.08,
+        "factors": {
+          "value": 5.14,
+          "quality": 5.33,
+          "momentum": 3.75,
+          "low_vol": 7.29
+        },
+        "total_score": 5.08,
+        "rating": "Watch"
       },
       {
         "ticker": "ENB.TO",
@@ -333,12 +1188,327 @@
         "pe": 23.236109,
         "div_yield": 5.8,
         "factors": {
-          "value": 1.14,
-          "quality": 1.65,
-          "momentum": 1.61,
-          "low_vol": 8.31
+          "value": 5.02,
+          "quality": 5.33,
+          "momentum": 3.33,
+          "low_vol": 7.62
         },
-        "total_score": 2.46,
+        "total_score": 4.96,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "H.TO",
+        "name": "Hydro One",
+        "price": 57.14,
+        "pe": 24.418804,
+        "div_yield": 2.47,
+        "factors": {
+          "value": 4.91,
+          "quality": 5.34,
+          "momentum": 3.37,
+          "low_vol": 7.76
+        },
+        "total_score": 4.96,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "QSR.TO",
+        "name": "Restaurant Brands Intl",
+        "price": 108.71,
+        "pe": 17.200949,
+        "div_yield": 3.41,
+        "factors": {
+          "value": 4.95,
+          "quality": 5.39,
+          "momentum": 3.72,
+          "low_vol": 6.34
+        },
+        "total_score": 4.88,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "L.TO",
+        "name": "Loblaw Companies",
+        "price": 71.74,
+        "pe": 32.170403,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.12,
+          "quality": 5.35,
+          "momentum": 4.21,
+          "low_vol": 6.67
+        },
+        "total_score": 4.78,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "AC.TO",
+        "name": "Air Canada",
+        "price": 21.61,
+        "pe": 21.828283,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 5.66,
+          "quality": 5.31,
+          "momentum": 4.14,
+          "low_vol": 3.07
+        },
+        "total_score": 4.75,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "MRU.TO",
+        "name": "Metro Inc.",
+        "price": 97.38,
+        "pe": 23.296652,
+        "div_yield": 1.67,
+        "factors": {
+          "value": 5.18,
+          "quality": 5.33,
+          "momentum": 2.67,
+          "low_vol": 6.95
+        },
+        "total_score": 4.72,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "TOU.TO",
+        "name": "Tourmaline Oil",
+        "price": 64.22,
+        "pe": 30.727274,
+        "div_yield": 3.27,
+        "factors": {
+          "value": 4.58,
+          "quality": 5.33,
+          "momentum": 3.57,
+          "low_vol": 6.16
+        },
+        "total_score": 4.66,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "BHC.TO",
+        "name": "Bausch Health",
+        "price": 12.42,
+        "pe": null,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 7.29,
+          "quality": 0.0,
+          "momentum": 6.85,
+          "low_vol": 0.0
+        },
+        "total_score": 4.61,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "RCH.TO",
+        "name": "Richelieu Hardware",
+        "price": 38.68,
+        "pe": 23.023811,
+        "div_yield": 1.62,
+        "factors": {
+          "value": 5.2,
+          "quality": 5.33,
+          "momentum": 2.91,
+          "low_vol": 5.5
+        },
+        "total_score": 4.58,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "ATZ.TO",
+        "name": "Aritzia",
+        "price": 153.84,
+        "pe": 31.016129,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 3.59,
+          "quality": 5.41,
+          "momentum": 6.52,
+          "low_vol": 0.94
+        },
+        "total_score": 4.44,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "BAM.TO",
+        "name": "Brookfield Asset Mgmt",
+        "price": 76.64,
+        "pe": 18.738386,
+        "div_yield": 3.74,
+        "factors": {
+          "value": 4.01,
+          "quality": 5.49,
+          "momentum": 3.27,
+          "low_vol": 5.43
+        },
+        "total_score": 4.3,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "BB.TO",
+        "name": "BlackBerry",
+        "price": 12.84,
+        "pe": 75.52941,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 0.0,
+          "quality": 5.34,
+          "momentum": 10.0,
+          "low_vol": 0.0
+        },
+        "total_score": 4.07,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "WPM.TO",
+        "name": "Wheaton Precious Metals",
+        "price": 185.71,
+        "pe": 29.0626,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.59,
+          "quality": 5.45,
+          "momentum": 5.0,
+          "low_vol": 1.4
+        },
+        "total_score": 4.06,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "WCN.TO",
+        "name": "Waste Connections",
+        "price": 265.86,
+        "pe": 42.949917,
+        "div_yield": NaN,
+        "factors": {
+          "value": 3.07,
+          "quality": 5.34,
+          "momentum": 3.45,
+          "low_vol": 4.9
+        },
+        "total_score": 3.91,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "DSG.TO",
+        "name": "Descartes Systems",
+        "price": 130.63,
+        "pe": 43.83557,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 2.54,
+          "quality": 5.36,
+          "momentum": 4.07,
+          "low_vol": 4.72
+        },
+        "total_score": 3.89,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "SVM.TO",
+        "name": "Silvercorp Metals",
+        "price": 10.75,
+        "pe": 41.346157,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.43,
+          "quality": 5.34,
+          "momentum": 3.66,
+          "low_vol": 0.0
+        },
+        "total_score": 3.72,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "WSP.TO",
+        "name": "WSP Global",
+        "price": 192.55,
+        "pe": 26.34063,
+        "div_yield": NaN,
+        "factors": {
+          "value": 4.98,
+          "quality": 5.33,
+          "momentum": 0.64,
+          "low_vol": 4.07
+        },
+        "total_score": 3.61,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "DOL.TO",
+        "name": "Dollarama",
+        "price": 223.19,
+        "pe": 44.81727,
+        "div_yield": NaN,
+        "factors": {
+          "value": 0.16,
+          "quality": 5.49,
+          "momentum": 3.61,
+          "low_vol": 6.18
+        },
+        "total_score": 3.16,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "GIL.TO",
+        "name": "Gildan Activewear",
+        "price": 51.79,
+        "pe": 19.842913,
+        "div_yield": 2.74,
+        "factors": {
+          "value": 5.47,
+          "quality": 5.33,
+          "momentum": 0.0,
+          "low_vol": 0.98
+        },
+        "total_score": 3.13,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "CSU.TO",
+        "name": "Constellation Software",
+        "price": 3070.25,
+        "pe": 48.67232,
+        "div_yield": 19.0,
+        "factors": {
+          "value": 1.98,
+          "quality": 5.36,
+          "momentum": 2.08,
+          "low_vol": 4.83
+        },
+        "total_score": 3.11,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "FM.TO",
+        "name": "First Quantum Minerals",
+        "price": 27.21,
+        "pe": 93.82758,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 0.76,
+          "quality": 5.3,
+          "momentum": 2.39,
+          "low_vol": 0.0
+        },
+        "total_score": 2.04,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "SHOP.TO",
+        "name": "Shopify",
+        "price": 202.9,
+        "pe": 89.778755,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 0.0,
+          "quality": 5.36,
+          "momentum": 2.24,
+          "low_vol": 0.74
+        },
+        "total_score": 1.86,
         "rating": "Exclude"
       }
     ],
@@ -347,13 +1517,28 @@
         "ticker": "TTE.PA",
         "name": "TotalEnergies SE",
         "price": 78.56,
-        "pe": 8.866817,
+        "pe": 9.113688,
         "div_yield": 4.58,
         "factors": {
-          "value": 7.85,
-          "quality": 4.33,
-          "momentum": 9.12,
-          "low_vol": 6.61
+          "value": 7.37,
+          "quality": 4.76,
+          "momentum": 9.33,
+          "low_vol": 7.17
+        },
+        "total_score": 7.41,
+        "rating": "Core"
+      },
+      {
+        "ticker": "REP.MC",
+        "name": "Repsol",
+        "price": 27.8,
+        "pe": 4.937833,
+        "div_yield": 3.78,
+        "factors": {
+          "value": 7.97,
+          "quality": 5.22,
+          "momentum": 10.0,
+          "low_vol": 3.38
         },
         "total_score": 7.34,
         "rating": "Core"
@@ -365,13 +1550,268 @@
         "pe": 8.472093,
         "div_yield": 3.27,
         "factors": {
-          "value": 7.94,
-          "quality": 4.31,
-          "momentum": 7.35,
-          "low_vol": 6.59
+          "value": 7.51,
+          "quality": 4.74,
+          "momentum": 7.7,
+          "low_vol": 7.13
+        },
+        "total_score": 6.96,
+        "rating": "Core"
+      },
+      {
+        "ticker": "AENA.MC",
+        "name": "AENA (Airports)",
+        "price": 28.5,
+        "pe": 14.321608,
+        "div_yield": 3.82,
+        "factors": {
+          "value": 5.47,
+          "quality": 8.78,
+          "momentum": 6.91,
+          "low_vol": 7.25
         },
         "total_score": 6.83,
         "rating": "Core"
+      },
+      {
+        "ticker": "INGA.AS",
+        "name": "ING Groep",
+        "price": 27.355,
+        "pe": 11.690171,
+        "div_yield": 4.15,
+        "factors": {
+          "value": 6.79,
+          "quality": 6.75,
+          "momentum": 7.22,
+          "low_vol": 5.4
+        },
+        "total_score": 6.7,
+        "rating": "Core"
+      },
+      {
+        "ticker": "BNP.PA",
+        "name": "BNP Paribas",
+        "price": 91.92,
+        "pe": 8.041994,
+        "div_yield": 7.03,
+        "factors": {
+          "value": 7.54,
+          "quality": 5.04,
+          "momentum": 7.35,
+          "low_vol": 5.33
+        },
+        "total_score": 6.65,
+        "rating": "Core"
+      },
+      {
+        "ticker": "BBVA.MC",
+        "name": "Banco Bilbao Vizcaya",
+        "price": 22.25,
+        "pe": 11.35204,
+        "div_yield": 4.36,
+        "factors": {
+          "value": 6.76,
+          "quality": 6.85,
+          "momentum": 6.65,
+          "low_vol": 5.11
+        },
+        "total_score": 6.5,
+        "rating": "Core"
+      },
+      {
+        "ticker": "HSBA.L",
+        "name": "HSBC Holdings",
+        "price": 1268.8,
+        "pe": 11.129826,
+        "div_yield": 2.41,
+        "factors": {
+          "value": 6.87,
+          "quality": 7.12,
+          "momentum": 6.03,
+          "low_vol": 5.06
+        },
+        "total_score": 6.4,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "EDP.LS",
+        "name": "EDP - Energias de Portugal",
+        "price": 4.962,
+        "pe": 14.594117,
+        "div_yield": 4.13,
+        "factors": {
+          "value": 5.81,
+          "quality": 3.13,
+          "momentum": 7.86,
+          "low_vol": 7.35
+        },
+        "total_score": 6.12,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "RIO.L",
+        "name": "Rio Tinto",
+        "price": 5800.0,
+        "pe": 10.545455,
+        "div_yield": 6.01,
+        "factors": {
+          "value": 7.07,
+          "quality": 6.07,
+          "momentum": 4.74,
+          "low_vol": 5.62
+        },
+        "total_score": 5.95,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "SREN.SW",
+        "name": "Swiss Re",
+        "price": 154.25,
+        "pe": 11.838066,
+        "div_yield": 4.05,
+        "factors": {
+          "value": 6.63,
+          "quality": 4.66,
+          "momentum": 5.21,
+          "low_vol": 7.41
+        },
+        "total_score": 5.93,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "SAN.MC",
+        "name": "Banco Santander",
+        "price": 10.902,
+        "pe": 11.98022,
+        "div_yield": 2.33,
+        "factors": {
+          "value": 6.77,
+          "quality": 6.0,
+          "momentum": 5.98,
+          "low_vol": 3.49
+        },
+        "total_score": 5.89,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "ZURN.SW",
+        "name": "Zürich Insurance",
+        "price": 649.8,
+        "pe": 16.580761,
+        "div_yield": 4.62,
+        "factors": {
+          "value": 5.94,
+          "quality": 4.91,
+          "momentum": 4.83,
+          "low_vol": 8.48
+        },
+        "total_score": 5.78,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "KPN.AS",
+        "name": "Koninklijke KPN",
+        "price": 4.386,
+        "pe": 19.936365,
+        "div_yield": 4.31,
+        "factors": {
+          "value": 5.1,
+          "quality": 6.38,
+          "momentum": 5.54,
+          "low_vol": 6.62
+        },
+        "total_score": 5.72,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "ENGI.PA",
+        "name": "Engie",
+        "price": 25.02,
+        "pe": 15.349693,
+        "div_yield": 5.4,
+        "factors": {
+          "value": 6.02,
+          "quality": 3.14,
+          "momentum": 6.02,
+          "low_vol": 7.64
+        },
+        "total_score": 5.69,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "GLE.PA",
+        "name": "Société Générale",
+        "price": 64.37,
+        "pe": 7.89816,
+        "div_yield": 2.72,
+        "factors": {
+          "value": 7.6,
+          "quality": 4.78,
+          "momentum": 4.73,
+          "low_vol": 4.26
+        },
+        "total_score": 5.67,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "BP.L",
+        "name": "BP plc",
+        "price": 551.6,
+        "pe": 22.064,
+        "div_yield": 4.61,
+        "factors": {
+          "value": 6.02,
+          "quality": 3.45,
+          "momentum": 6.65,
+          "low_vol": 5.48
+        },
+        "total_score": 5.61,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "ULVR.L",
+        "name": "Unilever",
+        "price": 5040.0,
+        "pe": 13.658537,
+        "div_yield": 3.1,
+        "factors": {
+          "value": 5.16,
+          "quality": 7.38,
+          "momentum": 3.98,
+          "low_vol": 6.97
+        },
+        "total_score": 5.52,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "GSK.L",
+        "name": "GSK plc",
+        "price": 1942.5,
+        "pe": 18.154203,
+        "div_yield": 3.5,
+        "factors": {
+          "value": 5.54,
+          "quality": 6.51,
+          "momentum": 4.47,
+          "low_vol": 5.71
+        },
+        "total_score": 5.44,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "BARC.L",
+        "name": "Barclays",
+        "price": 411.05,
+        "pe": 8.221,
+        "div_yield": 2.8,
+        "factors": {
+          "value": 7.5,
+          "quality": 5.18,
+          "momentum": 3.43,
+          "low_vol": 4.8
+        },
+        "total_score": 5.41,
+        "rating": "Watch"
       },
       {
         "ticker": "DG.PA",
@@ -380,13 +1820,118 @@
         "pe": 12.807991,
         "div_yield": 4.38,
         "factors": {
-          "value": 7.14,
-          "quality": 3.67,
-          "momentum": 2.95,
-          "low_vol": 7.2
+          "value": 6.53,
+          "quality": 3.84,
+          "momentum": 3.65,
+          "low_vol": 7.89
         },
-        "total_score": 5.2,
+        "total_score": 5.33,
         "rating": "Watch"
+      },
+      {
+        "ticker": "BAS.DE",
+        "name": "BASF SE",
+        "price": 50.54,
+        "pe": 22.462223,
+        "div_yield": 4.45,
+        "factors": {
+          "value": 5.22,
+          "quality": 2.67,
+          "momentum": 6.07,
+          "low_vol": 6.99
+        },
+        "total_score": 5.23,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "ENEL.MI",
+        "name": "Enel SpA",
+        "price": 9.658,
+        "pe": 21.95,
+        "div_yield": 5.07,
+        "factors": {
+          "value": 5.01,
+          "quality": 3.31,
+          "momentum": 5.31,
+          "low_vol": 7.82
+        },
+        "total_score": 5.18,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "DBK.DE",
+        "name": "Deutsche Bank",
+        "price": 30.38,
+        "pe": 9.123123,
+        "div_yield": 3.29,
+        "factors": {
+          "value": 7.38,
+          "quality": 4.38,
+          "momentum": 4.23,
+          "low_vol": 2.8
+        },
+        "total_score": 5.15,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "EQNR.OL",
+        "name": "Equinor ASA",
+        "price": 379.9,
+        "pe": 8.126204,
+        "div_yield": 4.01,
+        "factors": {
+          "value": 5.74,
+          "quality": 6.92,
+          "momentum": 3.35,
+          "low_vol": 4.78
+        },
+        "total_score": 5.11,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "VOD.L",
+        "name": "Vodafone Group",
+        "price": 103.95,
+        "pe": null,
+        "div_yield": 3.81,
+        "factors": {
+          "value": 7.56,
+          "quality": 0.0,
+          "momentum": 5.43,
+          "low_vol": 5.49
+        },
+        "total_score": 5.1,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "ADS.DE",
+        "name": "Adyen NV",
+        "price": 173.85,
+        "pe": 18.754045,
+        "div_yield": 1.61,
+        "factors": {
+          "value": 5.04,
+          "quality": 5.25,
+          "momentum": 4.8,
+          "low_vol": 5.18
+        },
+        "total_score": 5.03,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "DTE.DE",
+        "name": "Deutsche Telekom",
+        "price": 27.32,
+        "pe": 14.688171,
+        "div_yield": 3.66,
+        "factors": {
+          "value": 6.37,
+          "quality": 3.97,
+          "momentum": 3.8,
+          "low_vol": 5.22
+        },
+        "total_score": 4.95,
+        "rating": "Exclude"
       },
       {
         "ticker": "NESN.SW",
@@ -395,27 +1940,147 @@
         "pe": 30.22145,
         "div_yield": 3.55,
         "factors": {
-          "value": 4.07,
-          "quality": 4.8,
-          "momentum": 4.5,
-          "low_vol": 6.95
+          "value": 2.8,
+          "quality": 5.42,
+          "momentum": 5.07,
+          "low_vol": 7.58
         },
-        "total_score": 4.78,
+        "total_score": 4.72,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "ASM.AS",
+        "name": "ASM International",
+        "price": 618.6,
+        "pe": 30.457903,
+        "div_yield": NaN,
+        "factors": {
+          "value": 2.31,
+          "quality": 7.85,
+          "momentum": 7.52,
+          "low_vol": 0.0
+        },
+        "total_score": 4.63,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "AZN.L",
+        "name": "AstraZeneca",
+        "price": 13964.0,
+        "pe": 26.198875,
+        "div_yield": 1.71,
+        "factors": {
+          "value": 4.14,
+          "quality": 6.28,
+          "momentum": 3.64,
+          "low_vol": 5.57
+        },
+        "total_score": 4.63,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "ACS.MC",
+        "name": "ACS Group",
+        "price": 82.85,
+        "pe": 17.01232,
+        "div_yield": 2.8,
+        "factors": {
+          "value": 5.56,
+          "quality": 4.22,
+          "momentum": 4.58,
+          "low_vol": 3.1
+        },
+        "total_score": 4.63,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "SIE.DE",
+        "name": "Siemens AG",
+        "price": 252.6,
+        "pe": 23.541473,
+        "div_yield": 2.12,
+        "factors": {
+          "value": 4.24,
+          "quality": 3.83,
+          "momentum": 5.71,
+          "low_vol": 4.12
+        },
+        "total_score": 4.58,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "TEF.MC",
+        "name": "Telefónica",
+        "price": 3.444,
+        "pe": null,
+        "div_yield": 4.36,
+        "factors": {
+          "value": 7.43,
+          "quality": 0.0,
+          "momentum": 3.99,
+          "low_vol": 4.73
+        },
+        "total_score": 4.51,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "OR.PA",
+        "name": "L'Oréal",
+        "price": 443.8,
+        "pe": 37.54653,
+        "div_yield": 1.62,
+        "factors": {
+          "value": 1.26,
+          "quality": 5.6,
+          "momentum": 6.29,
+          "low_vol": 6.77
+        },
+        "total_score": 4.46,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "NOVN.SW",
+        "name": "Novartis AG",
+        "price": 128.5,
+        "pe": 30.815348,
+        "div_yield": 2.88,
+        "factors": {
+          "value": 3.32,
+          "quality": 6.72,
+          "momentum": 4.07,
+          "low_vol": 4.74
+        },
+        "total_score": 4.44,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "UBSG.SW",
+        "name": "UBS Group",
+        "price": 38.1,
+        "pe": 15.809128,
+        "div_yield": 2.27,
+        "factors": {
+          "value": 6.09,
+          "quality": 4.06,
+          "momentum": 2.12,
+          "low_vol": 5.1
+        },
+        "total_score": 4.34,
         "rating": "Exclude"
       },
       {
         "ticker": "ASML.AS",
         "name": "ASML Holding",
         "price": 1198.0,
-        "pe": 37.297634,
-        "div_yield": 63.0,
+        "pe": 34.248142,
+        "div_yield": NaN,
         "factors": {
-          "value": 1.2,
+          "value": 0.0,
           "quality": 10.0,
-          "momentum": 7.11,
-          "low_vol": 0.32
+          "momentum": 7.48,
+          "low_vol": 0.0
         },
-        "total_score": 4.6,
+        "total_score": 4.24,
         "rating": "Exclude"
       },
       {
@@ -425,12 +2090,72 @@
         "pe": 25.092308,
         "div_yield": 1.64,
         "factors": {
-          "value": 4.7,
-          "quality": 4.26,
-          "momentum": 3.17,
-          "low_vol": 5.49
+          "value": 3.56,
+          "quality": 4.67,
+          "momentum": 3.85,
+          "low_vol": 5.75
         },
-        "total_score": 4.27,
+        "total_score": 4.2,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "SAP.DE",
+        "name": "SAP SE",
+        "price": 195.64,
+        "pe": 28.72834,
+        "div_yield": 1.28,
+        "factors": {
+          "value": 3.14,
+          "quality": 6.24,
+          "momentum": 3.44,
+          "low_vol": 4.84
+        },
+        "total_score": 4.11,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "MC.PA",
+        "name": "LVMH Moët Hennessy",
+        "price": 400.95,
+        "pe": 18.274841,
+        "div_yield": 3.24,
+        "factors": {
+          "value": 5.37,
+          "quality": 5.04,
+          "momentum": 0.0,
+          "low_vol": 6.54
+        },
+        "total_score": 3.87,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "BMW.DE",
+        "name": "BMW AG",
+        "price": 58.66,
+        "pe": 5.8021765,
+        "div_yield": 7.5,
+        "factors": {
+          "value": 7.16,
+          "quality": 2.17,
+          "momentum": 0.09,
+          "low_vol": 5.13
+        },
+        "total_score": 3.74,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "IFX.DE",
+        "name": "Infineon Technologies",
+        "price": 43.49,
+        "pe": 38.149124,
+        "div_yield": NaN,
+        "factors": {
+          "value": 2.59,
+          "quality": 3.26,
+          "momentum": 7.27,
+          "low_vol": 0.0
+        },
+        "total_score": 3.74,
         "rating": "Exclude"
       },
       {
@@ -440,12 +2165,72 @@
         "pe": 26.466347,
         "div_yield": 1.91,
         "factors": {
-          "value": 4.73,
-          "quality": 4.48,
-          "momentum": 3.2,
-          "low_vol": 2.22
+          "value": 3.6,
+          "quality": 4.97,
+          "momentum": 3.88,
+          "low_vol": 1.66
         },
-        "total_score": 3.84,
+        "total_score": 3.67,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "RWE.DE",
+        "name": "RWE AG",
+        "price": 57.26,
+        "pe": 60.27368,
+        "div_yield": 2.1,
+        "factors": {
+          "value": 0.0,
+          "quality": 1.42,
+          "momentum": 7.98,
+          "low_vol": 6.22
+        },
+        "total_score": 3.61,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "SAF.PA",
+        "name": "Safran",
+        "price": 305.1,
+        "pe": 32.771214,
+        "div_yield": 1.1,
+        "factors": {
+          "value": 2.01,
+          "quality": 5.71,
+          "momentum": 3.92,
+          "low_vol": 3.48
+        },
+        "total_score": 3.54,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "RMS.PA",
+        "name": "Hermès International",
+        "price": 1283.5,
+        "pe": 29.848837,
+        "div_yield": 1.4,
+        "factors": {
+          "value": 2.85,
+          "quality": 8.87,
+          "momentum": 0.0,
+          "low_vol": 4.84
+        },
+        "total_score": 3.5,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "ABBN.SW",
+        "name": "ABB Ltd",
+        "price": 65.74,
+        "pe": 29.881817,
+        "div_yield": 1.43,
+        "factors": {
+          "value": 2.79,
+          "quality": 6.85,
+          "momentum": 1.8,
+          "low_vol": 3.41
+        },
+        "total_score": 3.4,
         "rating": "Exclude"
       },
       {
@@ -455,46 +2240,31 @@
         "pe": 35.17949,
         "div_yield": 3.55,
         "factors": {
-          "value": 2.38,
-          "quality": 3.1,
-          "momentum": 2.59,
-          "low_vol": 4.63
+          "value": 0.74,
+          "quality": 3.04,
+          "momentum": 3.32,
+          "low_vol": 4.68
         },
-        "total_score": 2.92,
+        "total_score": 2.56,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "VOW3.DE",
+        "name": "Volkswagen",
+        "price": 68.6,
+        "pe": 32.51185,
+        "div_yield": 7.67,
+        "factors": {
+          "value": 4.3,
+          "quality": 0.99,
+          "momentum": 0.72,
+          "low_vol": 4.16
+        },
+        "total_score": 2.54,
         "rating": "Exclude"
       }
     ],
     "gold": [
-      {
-        "ticker": "AEM.TO",
-        "name": "Agnico Eagle Mines",
-        "price": 245.85,
-        "pe": 14.436289,
-        "div_yield": 1.04,
-        "factors": {
-          "value": 4.62,
-          "quality": 5.83,
-          "momentum": 7.42,
-          "low_vol": 2.62
-        },
-        "total_score": 5.4,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "GOLD",
-        "name": "Barrick Gold Corp.",
-        "price": 40.2,
-        "pe": 13.094463,
-        "div_yield": 1.99,
-        "factors": {
-          "value": 4.86,
-          "quality": 2.19,
-          "momentum": 6.94,
-          "low_vol": 2.59
-        },
-        "total_score": 4.61,
-        "rating": "Exclude"
-      },
       {
         "ticker": "GLD",
         "name": "SPDR Gold Shares ETF",
@@ -504,11 +2274,11 @@
         "factors": {
           "value": 5.0,
           "quality": 5.0,
-          "momentum": 2.32,
-          "low_vol": 7.58
+          "momentum": 4.66,
+          "low_vol": 9.33
         },
-        "total_score": 4.58,
-        "rating": "Exclude"
+        "total_score": 5.55,
+        "rating": "Watch"
       },
       {
         "ticker": "IAU",
@@ -519,10 +2289,145 @@
         "factors": {
           "value": 5.0,
           "quality": 5.0,
-          "momentum": 2.32,
-          "low_vol": 7.59
+          "momentum": 4.65,
+          "low_vol": 9.35
         },
-        "total_score": 4.58,
+        "total_score": 5.55,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "GLDM",
+        "name": "SPDR Gold MiniShares",
+        "price": 72.16,
+        "pe": null,
+        "div_yield": 0.0,
+        "factors": {
+          "value": 5.0,
+          "quality": 5.0,
+          "momentum": 4.66,
+          "low_vol": 9.36
+        },
+        "total_score": 5.55,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "AEM.TO",
+        "name": "Agnico Eagle Mines",
+        "price": 245.85,
+        "pe": 14.436289,
+        "div_yield": 1.04,
+        "factors": {
+          "value": 4.67,
+          "quality": 4.82,
+          "momentum": 7.81,
+          "low_vol": 3.85
+        },
+        "total_score": 5.52,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "HMY",
+        "name": "Harmony Gold Mining",
+        "price": 14.61,
+        "pe": 5.3321166,
+        "div_yield": 5.34,
+        "factors": {
+          "value": 7.5,
+          "quality": 6.84,
+          "momentum": 3.24,
+          "low_vol": 2.79
+        },
+        "total_score": 5.38,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "NEM",
+        "name": "Newmont Corp.",
+        "price": 106.87,
+        "pe": 12.397912,
+        "div_yield": NaN,
+        "factors": {
+          "value": 5.63,
+          "quality": 4.67,
+          "momentum": 4.76,
+          "low_vol": 4.91
+        },
+        "total_score": 5.07,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "AU",
+        "name": "AngloGold Ashanti",
+        "price": 82.02,
+        "pe": 10.665799,
+        "div_yield": 5.27,
+        "factors": {
+          "value": 5.74,
+          "quality": 6.72,
+          "momentum": 3.51,
+          "low_vol": 3.58
+        },
+        "total_score": 4.94,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "WPM.TO",
+        "name": "Wheaton Precious Metals",
+        "price": 185.71,
+        "pe": 29.0626,
+        "div_yield": NaN,
+        "factors": {
+          "value": 0.0,
+          "quality": 6.48,
+          "momentum": 10.0,
+          "low_vol": 3.48
+        },
+        "total_score": 4.82,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "GDX",
+        "name": "VanEck Gold Miners ETF",
+        "price": 79.18,
+        "pe": 12.548339,
+        "div_yield": NaN,
+        "factors": {
+          "value": 5.0,
+          "quality": 5.0,
+          "momentum": 4.11,
+          "low_vol": 4.03
+        },
+        "total_score": 4.59,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "GOLD",
+        "name": "Barrick Gold Corp.",
+        "price": 40.2,
+        "pe": 13.094463,
+        "div_yield": 1.99,
+        "factors": {
+          "value": 4.96,
+          "quality": 0.0,
+          "momentum": 7.52,
+          "low_vol": 3.83
+        },
+        "total_score": 4.57,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "KGC",
+        "name": "Kinross Gold",
+        "price": 19.69,
+        "pe": 6.98227,
+        "div_yield": NaN,
+        "factors": {
+          "value": 6.74,
+          "quality": 6.02,
+          "momentum": 1.7,
+          "low_vol": 3.07
+        },
+        "total_score": 4.53,
         "rating": "Exclude"
       },
       {
@@ -530,14 +2435,44 @@
         "name": "Franco-Nevada Corp.",
         "price": 259.55,
         "pe": 31.65244,
-        "div_yield": 66.0,
+        "div_yield": NaN,
         "factors": {
-          "value": 1.11,
-          "quality": 6.98,
-          "momentum": 6.0,
-          "low_vol": 4.61
+          "value": 0.56,
+          "quality": 6.65,
+          "momentum": 6.93,
+          "low_vol": 6.05
         },
-        "total_score": 4.28,
+        "total_score": 4.51,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "PAAS",
+        "name": "Pan American Silver",
+        "price": 34.98,
+        "pe": 8.573529,
+        "div_yield": 2.12,
+        "factors": {
+          "value": 6.3,
+          "quality": 3.82,
+          "momentum": 2.38,
+          "low_vol": 3.59
+        },
+        "total_score": 4.22,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "GDXJ",
+        "name": "VanEck Junior Gold Miners ETF",
+        "price": 94.82,
+        "pe": 11.394882,
+        "div_yield": 2.77,
+        "factors": {
+          "value": 5.0,
+          "quality": 5.0,
+          "momentum": 3.13,
+          "low_vol": 2.78
+        },
+        "total_score": 4.11,
         "rating": "Exclude"
       }
     ]
