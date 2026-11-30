@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Factor Quant Dashboard · US / CA / EU / Gold</title>
+  <script src="https://fastly.jsdelivr.net/npm/tailwindcss@3.4.17/dist/tailwind.min.css"></script>
+  <style>
+    body { background:#0a0e17; color:#e5e7eb; font-family:Inter,system-ui,-apple-system,sans-serif; }
+    .card { background:#111827; border:1px solid #1f2937; border-radius:.75rem; }
+    .bar { height:6px; border-radius:3px; background:#1f2937; overflow:hidden; }
+    .fill { height:100%; border-radius:3px; }
+    .tab-active { border-bottom:2px solid #3b82f6; color:#fff; }
+    .g-core { color:#10b981; } .g-watch { color:#f59e0b; } .g-exclude { color:#ef4444; }
+    .num { font-family:Consolas,Monaco,monospace; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto">
+
+    <header class="mb-6 flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-bold">Multi-Factor Quant Dashboard</h1>
+        <p class="text-gray-400 text-sm mt-1">US Equities · TSX · Europe &amp; Infrastructure · Gold ETF / Miners</p>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <div class="card px-3 py-2"><span class="text-gray-400">Regime: </span><span id="regime" class="text-blue-400 font-semibold">—</span></div>
+        <div class="card px-3 py-2"><span class="text-gray-400">Updated: </span><span id="uptime" class="num">—</span></div>
+      </div>
+    </header>
+
+    <section class="card p-4 mb-6">
+      <h2 class="text-lg font-semibold mb-3">Current Factor Weights</h2>
+      <div id="weights" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <div class="flex gap-6 border-b border-gray-800 mb-4 overflow-x-auto">
+      <button class="tab tab-active pb-2 px-1 whitespace-nowrap" data-m="us">US Equities</button>
+      <button class="tab pb-2 px-1 text-gray-400 whitespace-nowrap" data-m="ca">Canada TSX</button>
+      <button class="tab pb-2 px-1 text-gray-400 whitespace-nowrap" data-m="eu">Europe &amp; Infra</button>
+      <button class="tab pb-2 px-1 text-gray-400 whitespace-nowrap" data-m="gold">Gold &amp; Miners</button>
+    </div>
+
+    <section class="card overflow-hidden mb-6">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-900 text-gray-400 border-b border-gray-800">
+            <tr>
+              <th class="text-left px-4 py-3 font-medium">Ticker</th>
+              <th class="text-left px-4 py-3 font-medium">Name</th>
+              <th class="text-right px-4 py-3 font-medium">Price</th>
+              <th class="text-right px-4 py-3 font-medium">PE(TTM)</th>
+              <th class="text-right px-4 py-3 font-medium">Yield</th>
+              <th class="text-right px-4 py-3 font-medium">Value</th>
+              <th class="text-right px-4 py-3 font-medium">Quality</th>
+              <th class="text-right px-4 py-3 font-medium">Mom</th>
+              <th class="text-right px-4 py-3 font-medium">LowVol</th>
+              <th class="text-right px-4 py-3 font-medium">Total</th>
+              <th class="text-center px-4 py-3 font-medium">Rating</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card p-4 mb-6">
+      <h2 class="text-lg font-semibold mb-3">Market Event Radar</h2>
+      <div id="events" class="space-y-2 text-sm"></div>
+    </section>
+
+    <footer class="text-xs text-gray-500 text-center mt-8 pb-4">
+      <p id="disclaimer">For quantitative research only. Does not constitute investment advice. Data: Yahoo Finance via yfinance; Finviz cross-check planned.</p>
+    </footer>
+  </div>
+
+  <script>
+    let data = null;
+    let market = 'us';
+    const FNAME = { value:'Value', quality:'Quality', momentum:'Momentum', low_vol:'Low Vol' };
+
+    async function load() {
+      try {
+        const res = await fetch('./data/market_data.json?t=' + Date.now());
+        data = await res.json();
+        render();
+      } catch (e) {
+        document.getElementById('rows').innerHTML =
+          '<tr><td colspan="11" class="text-center py-8 text-gray-400">Failed to load data. Run scripts/fetch_data.py first, or wait for the GitHub Actions update.</td></tr>';
+      }
+    }
+
+    function fmt(v, d=2) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(d); }
+
+    function render() {
+      document.getElementById('regime').textContent = data.regime;
+      document.getElementById('uptime').textContent = data.update_time;
+      if (data.disclaimer) document.getElementById('disclaimer').textContent = data.disclaimer;
+
+      const w = data.factor_weights;
+      document.getElementById('weights').innerHTML = Object.keys(FNAME).map(k => `
+        <div class="bg-gray-900 rounded p-3 border border-gray-800">
+          <div class="text-gray-400 text-xs mb-1">${FNAME[k]}</div>
+          <div class="text-xl font-semibold">${Math.round((w[k]||0)*100)}%</div>
+        </div>`).join('');
+
+      renderRows();
+      renderEvents();
+    }
+
+    function renderRows() {
+      const list = (data.stocks[market] || []).slice().sort((a,b) => b.total_score - a.total_score);
+      const tb = document.getElementById('rows');
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="11" class="text-center py-8 text-gray-400">No data.</td></tr>'; return; }
+      tb.innerHTML = list.map(s => {
+        const f = s.factors;
+        const rc = s.rating === 'Core' ? 'g-core' : s.rating === 'Watch' ? 'g-watch' : 'g-exclude';
+        const bar = v => `<div class="bar"><div class="fill" style="width:${v/10*100}%;background:#3b82f6"></div></div>`;
+        return `<tr class="border-b border-gray-800/60 hover:bg-gray-900/40">
+          <td class="px-4 py-3 num font-semibold">${s.ticker}</td>
+          <td class="px-4 py-3 text-gray-300">${s.name}</td>
+          <td class="px-4 py-3 text-right num">${fmt(s.price)}</td>
+          <td class="px-4 py-3 text-right num">${fmt(s.pe,1)}</td>
+          <td class="px-4 py-3 text-right num">${s.div_yield == null ? '—' : s.div_yield.toFixed(2)+'%'}</td>
+          <td class="px-4 py-3 text-right"><div class="w-16 ml-auto">${bar(f.value)}<div class="num text-xs text-gray-400 text-right">${f.value.toFixed(1)}</div></div></td>
+          <td class="px-4 py-3 text-right"><div class="w-16 ml-auto">${bar(f.quality)}<div class="num text-xs text-gray-400 text-right">${f.quality.toFixed(1)}</div></div></td>
+          <td class="px-4 py-3 text-right"><div class="w-16 ml-auto">${bar(f.momentum)}<div class="num text-xs text-gray-400 text-right">${f.momentum.toFixed(1)}</div></div></td>
+          <td class="px-4 py-3 text-right"><div class="w-16 ml-auto">${bar(f.low_vol)}<div class="num text-xs text-gray-400 text-right">${f.low_vol.toFixed(1)}</div></div></td>
+          <td class="px-4 py-3 text-right font-semibold num">${s.total_score.toFixed(2)}</td>
+          <td class="px-4 py-3 text-center font-medium ${rc}">${s.rating}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderEvents() {
+      const el = document.getElementById('events');
+      el.innerHTML = (data.events || []).map(e => {
+        const icon = e.impact === 'bullish' ? '▲' : e.impact === 'bearish' ? '▼' : '—';
+        const color = e.impact === 'bullish' ? 'text-emerald-400' : e.impact === 'bearish' ? 'text-red-400' : 'text-gray-400';
+        return `<div class="flex items-start gap-3 py-2 border-b border-gray-800/50 last:border-0">
+          <span class="${color} w-4 text-center">${icon}</span>
+          <div class="flex-1">
+            <div class="text-gray-100">${e.title}</div>
+            <div class="text-gray-400 text-xs mt-0.5">${e.date} · ${e.source}${e.note ? ' — ' + e.note : ''}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-gray-400'); });
+      btn.classList.add('tab-active'); btn.classList.remove('text-gray-400');
+      market = btn.dataset.m; renderRows();
+    }));
+
+    load();
+  </script>
+</body>
+</html>
