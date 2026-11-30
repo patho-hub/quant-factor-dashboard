@@ -1,9 +1,11 @@
 # Multi-Factor Quant Dashboard · US / CA / EU / Gold
 
 A free, static-hosted multi-factor quant research dashboard. It scores a fixed universe of
-US equities, Canadian TSX stocks, European (incl. infrastructure) stocks, and gold ETFs /
-miners on four factors — **Value, Quality, Momentum, Low Volatility** — with regime-aware
-factor weights.
+US equities (59), Canadian TSX stocks (49), European (incl. infrastructure) stocks (50), and
+gold ETFs / miners (13) — 171 rows, 170 unique (WPM.TO is duplicated in CA and gold; known,
+left as is) — on four factors — **Value, Quality, Momentum, Low Volatility** — with
+regime-aware factor weights. It also shows Reddit hot stocks and estimated regional
+ETF fund flows as display-only context panels.
 
 > For quantitative research only. Does not constitute investment advice.
 
@@ -24,7 +26,9 @@ quant-factor-dashboard/
 ## Data sources
 
 - **Primary:** Yahoo Finance via `yfinance` — price, PE(TTM), PB, dividend yield, momentum, volatility.
-- **Cross-check (planned):** Finviz snapshot to validate valuation multiples.
+- **Reddit hot stocks:** ApeWisdom free API (`apewisdom.io/api/v1.0/filter/all-stocks`, no key) — 24h mention counts, upvotes, mentions 24h ago. Mentions only; no sentiment is returned or inferred.
+- **Hot-money flows (estimated):** yfinance shares-outstanding snapshots per region ETF (see below) — an estimated proxy, NOT official flow data.
+- **Cross-check:** Finviz snapshot (finvizfinance) to validate valuation multiples.
 - **Fallback:** a failed ticker is skipped with a logged reason; missing fields stay `null`.
   No numbers are fabricated.
 
@@ -59,6 +63,31 @@ else **Exclude**.
 > history). Value/Quality are snapshot-only fundamentals and are not backfilled historically.
 > Costs, taxes and slippage are not modeled; sample size is small — treat outputs as research.
 
+## Reddit hot stocks · Hot-money flows (display only)
+
+Neither panel feeds factor scores or the backtest; both are context only.
+
+- **Reddit 热门:** top 10 tickers by 24h mentions on Reddit (ApeWisdom). Columns: mentions,
+  24h change % `(mentions − mentions_24h_ago) / mentions_24h_ago`, upvotes, and whether the
+  ticker is already in the universe. A tiny 24h-ago base makes the % noisy (e.g. 2 → 44
+  mentions reads as +2100%) — the raw counts are shown alongside so the base is visible.
+  If the API fails, the panel shows an "unavailable" note instead of data.
+- **资金流向 (estimated):** net flow per region over 5 trading days and 30 calendar days,
+  from region ETFs — US=SPY, Europe=IEUR, Emerging/Asia-Pacific=EEM, Japan=EWJ,
+  India=INDA, Latin America=EWZ, Gold=GLD. Flow ≈ (shares now − shares then) × average
+  close over the window, with an inflow/outflow/flat signal. **Yahoo serves no ETF shares
+  history** — `Ticker.get_shares_full()` returns `None` for ETFs (verified 2026-11-30; it
+  works for stocks), so the loader builds its own history: every daily run records the
+  region ETFs' shares outstanding into `flows.history` inside `market_data.json` (the file
+  the workflow already commits). 5d flows appear after ~5 trading days of snapshots, 30d
+  after ~30 days; until then the panel shows "collecting" with "—" values. Shares come
+  from `info["sharesOutstanding"]`, falling back to total assets / NAV for ETFs where
+  Yahoo omits it (IEUR, INDA). The region flow signal sits alongside the regime call; it
+  does not change individual stock scores.
+- **Future upgrade:** ORTEX ETF Fund Data publishes true daily fund flows by region, but it
+  is a paid enterprise API (a trial key `TEST` exists, restricted by date range and region).
+  Wiring it would replace the snapshot proxy with real flows.
+
 ## Regime weights
 
 Edit `ACTIVE_WEIGHTS` / `REGIME_WEIGHTS` in `scripts/fetch_data.py` when the macro regime
@@ -82,6 +111,11 @@ the latest file.
 ## Notes / limits
 
 - yfinance may rate-limit or miss some tickers; missing rows are omitted rather than imputed.
+- WPM.TO is duplicated (CA list and gold list) — 171 rows, 170 unique. Known, left as is.
+- Flows are an estimated proxy built from daily snapshots: the first ~5 trading days after
+  deployment show "collecting" (5d), and 30d flows need ~30 days of snapshots. If the
+  committed `market_data.json` is ever regenerated from scratch, the history restarts.
+- Reddit 24h change % is noisy on a tiny base; read it with the raw mention counts.
 - Event radar is a placeholder; connect Jin10 calendar / StockTitan public feeds in
   `fetch_data.py` (`EVENTS`) when an API/RSS source is available.
 - Backtest any signal with walk-forward out-of-sample validation before capital use.

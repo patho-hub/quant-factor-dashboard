@@ -161,6 +161,20 @@
       <p id="bt-note" class="text-xs text-gray-500 mt-3"></p>
     </section>
 
+    <!-- Reddit hot stocks (display only; never a factor input) -->
+    <section id="reddit-section" class="card p-4 mb-6 hidden">
+      <h2 class="text-lg font-semibold mb-3">Reddit 热门 <span id="reddit-status" class="text-sm font-normal text-gray-400"></span></h2>
+      <div id="reddit-body"></div>
+      <p id="reddit-note" class="text-xs text-gray-500 mt-3"></p>
+    </section>
+
+    <!-- Hot-money flows (estimated; display only) -->
+    <section id="flows-section" class="card p-4 mb-6 hidden">
+      <h2 class="text-lg font-semibold mb-3">资金流向 <span id="flows-status" class="text-sm font-normal text-gray-400"></span></h2>
+      <div id="flows-body"></div>
+      <p id="flows-note" class="text-xs text-gray-500 mt-3"></p>
+    </section>
+
     <section class="card p-4 mb-6">
       <h2 class="text-lg font-semibold mb-3">Market Event Radar</h2>
       <div id="events-news" class="space-y-2 text-sm mb-2"></div>
@@ -229,7 +243,7 @@
           <div class="text-xl font-semibold">${Math.round((w[k]||0)*100)}%</div>
         </div>`).join('');
 
-      renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderEvents();
+      renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderEvents();
     }
 
     function renderRows() {
@@ -444,6 +458,89 @@
         <polyline fill="none" stroke="#3b82f6" stroke-width="2" points="${line('port')}"/>
         <text x="20" y="18" fill="#6b7280" font-size="10">${nav[0].date}</text>
         <text x="580" y="18" fill="#6b7280" font-size="10" text-anchor="end">${nav[nav.length-1].date}</text>`;
+    }
+
+    // USD flow magnitude: $1.23B / $456M / $12K, signed; null -> '—'
+    function fmtUsd(v) {
+      if (v === null || v === undefined) return '—';
+      const a = Math.abs(v);
+      const sgn = v < 0 ? '-' : (v > 0 ? '+' : '');
+      if (a >= 1e9) return sgn + '$' + (a/1e9).toFixed(2) + 'B';
+      if (a >= 1e6) return sgn + '$' + (a/1e6).toFixed(1) + 'M';
+      if (a >= 1e3) return sgn + '$' + (a/1e3).toFixed(1) + 'K';
+      return sgn + '$' + a.toFixed(0);
+    }
+
+    // Reddit hot stocks: display only (mentions, no sentiment, never a factor input)
+    function renderReddit() {
+      const sec = document.getElementById('reddit-section');
+      const rh = data.reddit_hot || null;
+      if (!rh) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      document.getElementById('reddit-status').textContent = rh.status ? '· ' + rh.status : '';
+      const body = document.getElementById('reddit-body');
+      const rows = rh.rows || [];
+      if (rh.status !== 'ok' || !rows.length) {
+        body.innerHTML = `<p class="text-sm text-gray-400">${esc(rh.note || 'Reddit data unavailable.')}</p>`;
+      } else {
+        body.innerHTML =
+          `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">#</th>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">Ticker</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">Mentions</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">24h change</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">Upvotes</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">In universe</th>
+          </tr></thead><tbody>` +
+          rows.map((r, i) => `<tr class="border-b border-gray-800/60">
+            <td class="px-2 py-2 num text-gray-400">${i + 1}</td>
+            <td class="px-2 py-2 num font-semibold">${esc(r.ticker)}</td>
+            <td class="px-2 py-2 text-right num">${r.mentions == null ? '—' : r.mentions}</td>
+            <td class="px-2 py-2 text-right num ${r.change_24h_pct == null ? '' : (r.change_24h_pct > 0 ? 'text-emerald-400' : 'text-red-400')}">${r.change_24h_pct == null ? '—' : sign(r.change_24h_pct)}</td>
+            <td class="px-2 py-2 text-right num">${r.upvotes == null ? '—' : r.upvotes}</td>
+            <td class="px-2 py-2 text-center">${r.in_universe ? '<span class="text-emerald-400">✓</span>' : '<span class="text-gray-500">—</span>'}</td>
+          </tr>`).join('') + `</tbody></table></div>`;
+      }
+      document.getElementById('reddit-note').textContent =
+        (rh.note || '') + (rh.as_of ? ' · As of ' + rh.as_of : '');
+    }
+
+    // Hot-money flows: estimated proxy (display only, never a factor input)
+    function renderFlows() {
+      const sec = document.getElementById('flows-section');
+      const fl = data.flows || null;
+      if (!fl) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      document.getElementById('flows-status').textContent = fl.status ? '· ' + fl.status : '';
+      const body = document.getElementById('flows-body');
+      const rows = fl.regions || [];
+      if (!rows.length) {
+        body.innerHTML = `<p class="text-sm text-gray-400">${esc(fl.note || 'Flow data unavailable.')}</p>`;
+      } else {
+        const sig = s => s === 'inflow' ? '<span class="text-emerald-400">▲ Inflow</span>'
+          : s === 'outflow' ? '<span class="text-red-400">▼ Outflow</span>'
+          : s === 'flat' ? '<span class="text-gray-400">— Flat</span>'
+          : '<span class="text-gray-500">—</span>';
+        body.innerHTML =
+          `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">Region</th>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">ETF</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">5d net flow (est.)</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">5d signal</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">30d net flow (est.)</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">30d signal</th>
+          </tr></thead><tbody>` +
+          rows.map(r => `<tr class="border-b border-gray-800/60">
+            <td class="px-2 py-2 text-gray-200">${esc(r.region)}</td>
+            <td class="px-2 py-2 num text-gray-400">${esc(r.etf)}</td>
+            <td class="px-2 py-2 text-right num">${fmtUsd(r.flow_5d_usd)}</td>
+            <td class="px-2 py-2 text-center text-sm">${sig(r.signal_5d)}</td>
+            <td class="px-2 py-2 text-right num">${fmtUsd(r.flow_30d_usd)}</td>
+            <td class="px-2 py-2 text-center text-sm">${sig(r.signal_30d)}</td>
+          </tr>`).join('') + `</tbody></table></div>`;
+      }
+      const notes = [fl.method, fl.note].filter(Boolean);
+      document.getElementById('flows-note').textContent = notes.join(' ') + (fl.as_of ? ' · As of ' + fl.as_of : '');
     }
 
     function renderEvents() {
