@@ -19,16 +19,18 @@
 <body class="min-h-screen p-4 md:p-6">
   <div class="max-w-7xl mx-auto">
 
-    <header class="mb-6 flex flex-wrap justify-between items-center gap-4">
+    <header class="mb-4 flex flex-wrap justify-between items-center gap-4">
       <div>
         <h1 class="text-2xl font-bold">Multi-Factor Quant Dashboard</h1>
         <p class="text-gray-400 text-sm mt-1">US Equities · TSX · Europe &amp; Infrastructure · Gold ETF / Miners · Sector-Neutral</p>
       </div>
       <div class="flex items-center gap-3 text-sm">
         <div class="card px-3 py-2"><span class="text-gray-400">Regime: </span><span id="regime" class="text-blue-400 font-semibold">—</span></div>
-        <div class="card px-3 py-2"><span class="text-gray-400">Updated: </span><span id="uptime" class="num">—</span></div>
+        <div class="card px-3 py-2"><span class="text-gray-400">Updated: </span><span id="uptime" class="num">—</span><span id="data-meta" class="num text-gray-400"></span></div>
       </div>
     </header>
+    <!-- Regime detail: growth/inflation proxies + source (hidden when regime_detail absent) -->
+    <p id="regime-detail" class="text-xs text-gray-500 mb-6"></p>
 
     <section class="card p-4 mb-6">
       <h2 class="text-lg font-semibold mb-3">Current Factor Weights</h2>
@@ -67,6 +69,25 @@
       </div>
     </section>
 
+    <!-- Gold guidance (Gold tab only; hidden when gold_guidance absent) -->
+    <section id="gold-guidance" class="card p-4 mb-6 hidden">
+      <h2 class="text-lg font-semibold mb-3">Gold Allocation Guidance</h2>
+      <div id="gold-current" class="mb-4"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-900 text-gray-400 border-b border-gray-800">
+            <tr>
+              <th class="text-left px-4 py-2 font-medium">Regime</th>
+              <th class="text-right px-4 py-2 font-medium">Gold ETF</th>
+              <th class="text-right px-4 py-2 font-medium">Miners</th>
+            </tr>
+          </thead>
+          <tbody id="gold-table"></tbody>
+        </table>
+      </div>
+      <p id="gold-note" class="text-xs text-gray-500 mt-3"></p>
+    </section>
+
     <!-- Sector rotation -->
     <section class="card overflow-hidden mb-6">
       <div class="flex items-center justify-between px-4 pt-4 pb-2">
@@ -79,18 +100,23 @@
             <tr>
               <th class="text-left px-4 py-2 font-medium">Sector</th>
               <th class="text-right px-4 py-2 font-medium">Names</th>
-              <th class="text-right px-4 py-2 font-medium">Mom 12M</th>
-              <th class="text-right px-4 py-2 font-medium">Mom 6M</th>
-              <th class="text-right px-4 py-2 font-medium">Value</th>
-              <th class="text-right px-4 py-2 font-medium">Quality</th>
-              <th class="text-right px-4 py-2 font-medium">LowVol</th>
-              <th class="text-right px-4 py-2 font-medium">Score</th>
+              <th class="text-right px-4 py-2 font-medium">Median PE</th>
+              <th class="text-right px-4 py-2 font-medium">Median ROE %</th>
+              <th class="text-right px-4 py-2 font-medium">Median Margin %</th>
+              <th class="text-right px-4 py-2 font-medium">Median 12m Mom %</th>
+              <th class="text-right px-4 py-2 font-medium text-gray-500">Mom 12M (score)</th>
+              <th class="text-right px-4 py-2 font-medium text-gray-500">Mom 6M (score)</th>
+              <th class="text-right px-4 py-2 font-medium text-gray-500">Value (score)</th>
+              <th class="text-right px-4 py-2 font-medium text-gray-500">Quality (score)</th>
+              <th class="text-right px-4 py-2 font-medium text-gray-500">LowVol (score)</th>
+              <th class="text-right px-4 py-2 font-medium text-gray-500">Score (mean)</th>
               <th class="text-center px-4 py-2 font-medium">Signal</th>
             </tr>
           </thead>
           <tbody id="sectors"></tbody>
         </table>
       </div>
+      <p class="text-xs text-gray-500 px-4 pb-3">Median PE / ROE / Margin / 12m Mom are raw cross-sectional medians (primary). Score columns are sector score means, shown for reference.</p>
     </section>
 
     <!-- Factor validation -->
@@ -111,13 +137,19 @@
       </div>
     </section>
 
+    <!-- Finviz cross-check (hidden when finviz_check absent) -->
+    <section id="finviz-section" class="card p-4 mb-6 hidden">
+      <h2 class="text-lg font-semibold mb-3">Finviz Cross-Check <span id="finviz-status" class="text-sm font-normal text-gray-400"></span></h2>
+      <div id="finviz-body"></div>
+    </section>
+
     <!-- Backtest vs benchmark -->
     <section class="card p-4 mb-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 class="text-lg font-semibold">Backtest · Portfolio vs Benchmark</h2>
         <span id="bt-bench" class="text-xs text-gray-400"></span>
       </div>
-      <div id="bt-metrics" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-4"></div>
+      <div id="bt-metrics" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 mb-4"></div>
       <div class="card bg-gray-900/40 p-3">
         <svg id="bt-nav" viewBox="0 0 600 220" class="w-full h-56" preserveAspectRatio="none"></svg>
         <div class="flex gap-4 text-xs text-gray-400 mt-2">
@@ -125,11 +157,13 @@
           <span><span class="inline-block w-3 h-2 bg-gray-500 rounded mr-1"></span>Benchmark</span>
         </div>
       </div>
+      <div id="bt-robustness" class="mt-4"></div>
       <p id="bt-note" class="text-xs text-gray-500 mt-3"></p>
     </section>
 
     <section class="card p-4 mb-6">
       <h2 class="text-lg font-semibold mb-3">Market Event Radar</h2>
+      <div id="events-news" class="space-y-2 text-sm mb-2"></div>
       <div id="events" class="space-y-2 text-sm"></div>
     </section>
 
@@ -161,62 +195,115 @@
     function fmt(v, d=2) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(d); }
     function pct(v, d=2) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(d) + '%'; }
     function sign(v) { return v === null || v === undefined ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%'; }
+    // Decimal (e.g. 0.0123) -> percent string; null -> '—'
+    function decPct(v, d=2) { return (v === null || v === undefined) ? '—' : (Number(v) * 100).toFixed(d) + '%'; }
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
     function render() {
-      document.getElementById('regime').textContent = data.regime;
-      document.getElementById('uptime').textContent = data.update_time;
+      document.getElementById('regime').textContent = data.regime || '—';
+      document.getElementById('uptime').textContent = data.update_time || '—';
+      // Header: data version + as-of next to "Updated" (hidden when absent)
+      const meta = [];
+      if (data.data_version) meta.push('Data v' + data.data_version);
+      if (data.as_of) meta.push('As of ' + data.as_of);
+      document.getElementById('data-meta').textContent = meta.length ? ' · ' + meta.join(' · ') : '';
+      // Regime detail: growth/inflation proxies + source label
+      const rd = data.regime_detail || null;
+      const rdEl = document.getElementById('regime-detail');
+      if (rd && (rd.growth_proxy !== undefined || rd.inflation_proxy !== undefined || rd.source || rd.quadrant)) {
+        const parts = [];
+        if (rd.quadrant) parts.push('Quadrant: ' + rd.quadrant);
+        if (rd.growth_proxy !== null && rd.growth_proxy !== undefined) parts.push('Growth proxy: ' + rd.growth_proxy);
+        if (rd.inflation_proxy !== null && rd.inflation_proxy !== undefined) parts.push('Inflation proxy: ' + rd.inflation_proxy);
+        if (rd.source) parts.push('Source: ' + rd.source);
+        rdEl.textContent = parts.join(' · ');
+      } else {
+        rdEl.textContent = '';
+      }
       if (data.disclaimer) document.getElementById('disclaimer').textContent = data.disclaimer;
 
-      const w = data.factor_weights;
+      const w = data.factor_weights || {};
       document.getElementById('weights').innerHTML = Object.keys(FNAME).map(k => `
         <div class="bg-gray-900 rounded p-3 border border-gray-800">
           <div class="text-gray-400 text-xs mb-1">${FNAME[k]}</div>
           <div class="text-xl font-semibold">${Math.round((w[k]||0)*100)}%</div>
         </div>`).join('');
 
-      renderRows(); renderSectors(); renderValidation(); renderBacktest(); renderEvents();
+      renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderEvents();
     }
 
     function renderRows() {
-      const list = (data.stocks[market] || []).slice().sort((a,b) => b.total_score - a.total_score);
+      const list = ((data.stocks && data.stocks[market]) || []).slice().sort((a,b) => (b.total_score||0) - (a.total_score||0));
       const tb = document.getElementById('rows');
       if (!list.length) { tb.innerHTML = '<tr><td colspan="12" class="text-center py-8 text-gray-400">No data.</td></tr>'; return; }
       tb.innerHTML = list.map(s => {
-        const f = s.factors;
+        const f = s.factors || {};
         const rc = s.rating === 'Core' ? 'g-core' : s.rating === 'Watch' ? 'g-watch' : 'g-exclude';
-        const bar = v => `<div class="bar"><div class="fill" style="width:${v/10*100}%;background:#3b82f6"></div></div>`;
+        const bar = v => `<div class="bar"><div class="fill" style="width:${(v||0)/10*100}%;background:#3b82f6"></div></div>`;
+        const cell = v => `<div class="w-16 ml-auto">${bar(v)}<div class="num text-xs text-gray-400 text-right">${fmt(v,1)}</div></div>`;
+        const price = fmt(s.price) + (s.currency ? ' <span class="text-gray-500 text-xs">' + esc(s.currency) + '</span>' : '');
         return `<tr class="border-b border-gray-800/60 hover:bg-gray-900/40">
-          <td class="px-4 py-3 num font-semibold">${s.ticker}</td>
-          <td class="px-4 py-3 text-gray-300">${s.name}</td>
-          <td class="px-4 py-3 text-gray-400 text-xs">${s.sector || '—'}</td>
-          <td class="px-4 py-3 text-right num">${fmt(s.price)}</td>
+          <td class="px-4 py-3 num font-semibold">${esc(s.ticker)}</td>
+          <td class="px-4 py-3 text-gray-300">${esc(s.name)}</td>
+          <td class="px-4 py-3 text-gray-400 text-xs">${esc(s.sector) || '—'}</td>
+          <td class="px-4 py-3 text-right num">${price}</td>
           <td class="px-4 py-3 text-right num">${fmt(s.pe,1)}</td>
           <td class="px-4 py-3 text-right num">${s.div_yield == null ? '—' : s.div_yield.toFixed(2)+'%'}</td>
-          <td class="px-4 py-3 text-right"><div class="w-16 ml-auto">${bar(f.value)}<div class="num text-xs text-gray-400 text-right">${f.value.toFixed(1)}</div></div></td>
-          <td class="px-4 py-3 text-right"><div class="w-16 ml-auto">${bar(f.quality)}<div class="num text-xs text-gray-400 text-right">${f.quality.toFixed(1)}</div></div></td>
-          <td class="px-4 py-3 text-right"><div class="w-16 ml-auto">${bar(f.momentum)}<div class="num text-xs text-gray-400 text-right">${f.momentum.toFixed(1)}</div></div></td>
-          <td class="px-4 py-3 text-right"><div class="w-16 ml-auto">${bar(f.low_vol)}<div class="num text-xs text-gray-400 text-right">${f.low_vol.toFixed(1)}</div></div></td>
-          <td class="px-4 py-3 text-right font-semibold num">${s.total_score.toFixed(2)}</td>
-          <td class="px-4 py-3 text-center font-medium ${rc}">${s.rating}</td>
+          <td class="px-4 py-3 text-right">${cell(f.value)}</td>
+          <td class="px-4 py-3 text-right">${cell(f.quality)}</td>
+          <td class="px-4 py-3 text-right">${cell(f.momentum)}</td>
+          <td class="px-4 py-3 text-right">${cell(f.low_vol)}</td>
+          <td class="px-4 py-3 text-right font-semibold num">${fmt(s.total_score)}</td>
+          <td class="px-4 py-3 text-center font-medium ${rc}">${esc(s.rating)}</td>
         </tr>`;
       }).join('');
     }
 
+    // Gold guidance panel: shown on the Gold tab only, when gold_guidance exists
+    function renderGoldGuidance() {
+      const sec = document.getElementById('gold-guidance');
+      const g = data.gold_guidance || null;
+      if (market !== 'gold' || !g) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      const cur = g.regime || data.regime || '—';
+      document.getElementById('gold-current').innerHTML =
+        `<div class="bg-gray-900 rounded p-3 border border-gray-800">
+          <div class="text-gray-400 text-xs mb-1">Current regime: <span class="text-blue-400 font-semibold">${esc(cur)}</span></div>
+          <div class="text-lg font-semibold num">Gold ETF ${esc(g.etf || '—')} &nbsp;·&nbsp; Miners ${esc(g.miners || '—')}</div>
+        </div>`;
+      const table = g.table || {};
+      const order = ['recovery','expansion','stagflation','recession'];
+      document.getElementById('gold-table').innerHTML = order.map(r => {
+        const row = table[r] || {};
+        const hl = (r === cur) ? ' class="bg-blue-500/10"' : '';
+        return `<tr${hl} class="border-b border-gray-800/60">
+          <td class="px-4 py-2.5 text-gray-200 capitalize">${esc(r)}${r === cur ? ' <span class="text-blue-400 text-xs">● current</span>' : ''}</td>
+          <td class="px-4 py-2.5 text-right num">${esc(row.etf || '—')}</td>
+          <td class="px-4 py-2.5 text-right num">${esc(row.miners || '—')}</td>
+        </tr>`;
+      }).join('');
+      document.getElementById('gold-note').textContent = g.note || '';
+    }
+
     function renderSectors() {
-      const rot = data.sectors[market] || [];
+      const rot = (data.sectors && data.sectors[market]) || [];
       const tb = document.getElementById('sectors');
-      if (!rot.length) { tb.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-gray-400">No sector data.</td></tr>'; return; }
+      if (!rot.length) { tb.innerHTML = '<tr><td colspan="13" class="text-center py-6 text-gray-400">No sector data.</td></tr>'; return; }
       tb.innerHTML = rot.map(s => `
         <tr class="border-b border-gray-800/60">
-          <td class="px-4 py-2.5 text-gray-200">${s.sector}</td>
-          <td class="px-4 py-2.5 text-right num text-gray-400">${s.n}</td>
-          <td class="px-4 py-2.5 text-right num">${pct(s.mom_12m,1)}</td>
-          <td class="px-4 py-2.5 text-right num">${pct(s.mom_6m,1)}</td>
-          <td class="px-4 py-2.5 text-right num">${fmt(s.value)}</td>
-          <td class="px-4 py-2.5 text-right num">${fmt(s.quality)}</td>
-          <td class="px-4 py-2.5 text-right num">${fmt(s.low_vol)}</td>
-          <td class="px-4 py-2.5 text-right num font-semibold">${fmt(s.sector_score)}</td>
-          <td class="px-4 py-2.5 text-center font-medium ${SIGNAL[s.signal] || 'text-gray-400'}">${s.signal}</td>
+          <td class="px-4 py-2.5 text-gray-200">${esc(s.sector)}</td>
+          <td class="px-4 py-2.5 text-right num text-gray-400">${s.n == null ? '—' : s.n}</td>
+          <td class="px-4 py-2.5 text-right num">${fmt(s.median_pe,1)}</td>
+          <td class="px-4 py-2.5 text-right num">${pct(s.median_roe,1)}</td>
+          <td class="px-4 py-2.5 text-right num">${pct(s.median_margin,1)}</td>
+          <td class="px-4 py-2.5 text-right num">${pct(s.median_mom_12m,1)}</td>
+          <td class="px-4 py-2.5 text-right num text-gray-400">${pct(s.mom_12m,1)}</td>
+          <td class="px-4 py-2.5 text-right num text-gray-400">${pct(s.mom_6m,1)}</td>
+          <td class="px-4 py-2.5 text-right num text-gray-400">${fmt(s.value)}</td>
+          <td class="px-4 py-2.5 text-right num text-gray-400">${fmt(s.quality)}</td>
+          <td class="px-4 py-2.5 text-right num text-gray-400">${fmt(s.low_vol)}</td>
+          <td class="px-4 py-2.5 text-right num font-semibold text-gray-400">${fmt(s.sector_score)}</td>
+          <td class="px-4 py-2.5 text-center font-medium ${SIGNAL[s.signal] || 'text-gray-400'}">${esc(s.signal)}</td>
         </tr>`).join('');
     }
 
@@ -248,9 +335,9 @@
         const r = ic[k] || {};
         return `<tr class="border-b border-gray-800/60">
           <td class="px-2 py-2 text-gray-300">${FNAME[k]}</td>
-          <td class="px-2 py-2 text-right num">${r.ic_mean === null ? '—' : r.ic_mean.toFixed(3)}</td>
-          <td class="px-2 py-2 text-right num">${r.icir === null ? '—' : r.icir.toFixed(3)}</td>
-          <td class="px-2 py-2 text-right num">${r.hit_rate === null ? '—' : r.hit_rate + '%'}</td>
+          <td class="px-2 py-2 text-right num">${r.ic_mean === null || r.ic_mean === undefined ? '—' : r.ic_mean.toFixed(3)}</td>
+          <td class="px-2 py-2 text-right num">${r.icir === null || r.icir === undefined ? '—' : r.icir.toFixed(3)}</td>
+          <td class="px-2 py-2 text-right num">${r.hit_rate === null || r.hit_rate === undefined ? '—' : r.hit_rate + '%'}</td>
           <td class="px-2 py-2 text-right num text-gray-400">${r.n || 0}</td>
         </tr>`;
       }).join('');
@@ -264,21 +351,83 @@
         </tr></thead><tbody>${icRows}</tbody></table>`;
     }
 
+    // Finviz cross-check: hidden when finviz_check absent
+    function renderFinviz() {
+      const sec = document.getElementById('finviz-section');
+      const fv = data.finviz_check || null;
+      if (!fv) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      document.getElementById('finviz-status').textContent = fv.status ? '· ' + fv.status : '';
+      const body = document.getElementById('finviz-body');
+      if (fv.status === 'blocked' || fv.status === 'failed') {
+        body.innerHTML = `<p class="text-sm text-gray-400">${esc(fv.note || 'Finviz cross-check unavailable.')}</p>`;
+        return;
+      }
+      const rows = fv.rows || [];
+      if (!rows.length) {
+        body.innerHTML = `<p class="text-sm text-gray-400">${esc(fv.note || 'No rows to cross-check.')}</p>`;
+        return;
+      }
+      body.innerHTML =
+        `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr>
+          <th class="text-left text-gray-400 font-medium py-1 px-2">Ticker</th>
+          <th class="text-left text-gray-400 font-medium py-1 px-2">Metric</th>
+          <th class="text-right text-gray-400 font-medium py-1 px-2">yfinance</th>
+          <th class="text-right text-gray-400 font-medium py-1 px-2">Finviz</th>
+          <th class="text-right text-gray-400 font-medium py-1 px-2">Diff %</th>
+        </tr></thead><tbody>` +
+        rows.map(r => `<tr class="border-b border-gray-800/60">
+          <td class="px-2 py-2 num font-semibold">${esc(r.ticker)}</td>
+          <td class="px-2 py-2 text-gray-300">${esc(r.metric)}</td>
+          <td class="px-2 py-2 text-right num">${fmt(r.yfinance)}</td>
+          <td class="px-2 py-2 text-right num">${fmt(r.finviz)}</td>
+          <td class="px-2 py-2 text-right num">${pct(r.diff_pct,1)}</td>
+        </tr>`).join('') + `</tbody></table></div>` +
+        (fv.note ? `<p class="text-xs text-gray-500 mt-2">${esc(fv.note)}</p>` : '');
+    }
+
     function renderBacktest() {
       const bt = (data.backtest && data.backtest[market]) || {};
       const m = bt.metrics || {};
       document.getElementById('bt-bench').textContent = bt.benchmark ? `Benchmark: ${bt.benchmark}` : '';
+      // Sharpe is now the Rf-adjusted value; sharpe_rf0 shown as reference on the same card
+      const sharpeSub = (m.sharpe_rf0 !== null && m.sharpe_rf0 !== undefined)
+        ? `<div class="text-xs text-gray-500 font-normal">Rf=0: ${fmt(m.sharpe_rf0)}</div>` : '';
       const cards = [
-        ['Ann. return', pct(m.ann_return)], ['Bench ann.', pct(m.bench_ann_return)],
-        ['Ann. vol', pct(m.ann_vol)], ['Sharpe', fmt(m.sharpe)],
-        ['Max DD', pct(m.max_drawdown)], ['Excess ann.', sign(m.ann_excess)],
-        ['Win rate', pct(m.monthly_winrate,1)],
+        ['Ann. return', pct(m.ann_return), ''], ['Bench ann.', pct(m.bench_ann_return), ''],
+        ['Ann. vol', pct(m.ann_vol), ''], ['Sharpe', fmt(m.sharpe), sharpeSub],
+        ['Max DD', pct(m.max_drawdown), ''], ['Excess ann.', sign(m.ann_excess), ''],
+        ['Win rate', pct(m.monthly_winrate,1), ''],
+        ['Risk-free', (m.risk_free !== null && m.risk_free !== undefined) ? decPct(m.risk_free) : '—', ''],
       ];
-      document.getElementById('bt-metrics').innerHTML = cards.map(([k,val]) =>
+      document.getElementById('bt-metrics').innerHTML = cards.map(([k,val,sub]) =>
         `<div class="bg-gray-900 rounded p-3 border border-gray-800">
           <div class="text-gray-400 text-xs mb-1">${k}</div>
-          <div class="text-lg font-semibold num">${val}</div></div>`).join('');
+          <div class="text-lg font-semibold num">${val}</div>${sub}</div>`).join('');
       document.getElementById('bt-note').textContent = bt.note || '';
+
+      // Robustness block (split-half + top-% sensitivity), hidden when absent
+      const rb = bt.robustness || null;
+      const rbEl = document.getElementById('bt-robustness');
+      if (!rb) { rbEl.innerHTML = ''; }
+      else {
+        const sh = rb.split_half || {};
+        const tp = rb.top_pct_sensitivity || {};
+        const tpKeys = Object.keys(tp).sort((a,b) => Number(a) - Number(b));
+        rbEl.innerHTML =
+          `<h3 class="text-gray-400 text-xs mb-2 uppercase">Robustness</h3>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div class="bg-gray-900 rounded p-3 border border-gray-800">
+              <div class="text-gray-400 text-xs mb-1">Split-half · 1st half excess</div>
+              <div class="text-lg font-semibold num">${decPct(sh.first_half_ann_excess)}</div></div>
+            <div class="bg-gray-900 rounded p-3 border border-gray-800">
+              <div class="text-gray-400 text-xs mb-1">Split-half · 2nd half excess</div>
+              <div class="text-lg font-semibold num">${decPct(sh.second_half_ann_excess)}</div></div>
+            ${tpKeys.map(k => `<div class="bg-gray-900 rounded p-3 border border-gray-800">
+              <div class="text-gray-400 text-xs mb-1">Top ${esc(k)}% excess</div>
+              <div class="text-lg font-semibold num">${decPct(tp[k])}</div></div>`).join('')}
+          </div>`;
+      }
 
       const nav = bt.nav || [];
       const svg = document.getElementById('bt-nav');
@@ -298,15 +447,43 @@
     }
 
     function renderEvents() {
+      // NEW shape: {news:[...], calendar:[...]}. OLD shape: plain array (= calendar).
+      let news = [], calendar = [];
+      if (Array.isArray(data.events)) { calendar = data.events; }
+      else if (data.events && typeof data.events === 'object') {
+        news = data.events.news || [];
+        calendar = data.events.calendar || [];
+      }
+      const newsEl = document.getElementById('events-news');
+      if (news.length) {
+        newsEl.innerHTML =
+          `<h3 class="text-gray-400 text-xs mb-2 uppercase">Latest news</h3>` +
+          news.map(n => {
+            let dstr = n.date || '';
+            if (dstr) { const d = new Date(dstr); if (!isNaN(d)) dstr = d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); }
+            const title = n.url
+              ? `<a href="${esc(n.url)}" target="_blank" rel="noopener" class="text-blue-400 hover:underline">${esc(n.title || '')}</a>`
+              : esc(n.title || '');
+            return `<div class="flex items-start gap-3 py-2 border-b border-gray-800/50 last:border-0">
+              <span class="text-gray-400 w-4 text-center">•</span>
+              <div class="flex-1">
+                <div class="text-gray-100">${title}</div>
+                <div class="text-gray-400 text-xs mt-0.5">${esc(n.publisher || '')}${n.publisher && dstr ? ' · ' : ''}${dstr}${n.ticker ? ' · ' + esc(n.ticker) : ''}</div>
+              </div>
+            </div>`;
+          }).join('');
+      } else {
+        newsEl.innerHTML = '';
+      }
       const el = document.getElementById('events');
-      el.innerHTML = (data.events || []).map(e => {
+      el.innerHTML = calendar.map(e => {
         const icon = e.impact === 'bullish' ? '▲' : e.impact === 'bearish' ? '▼' : '—';
         const color = e.impact === 'bullish' ? 'text-emerald-400' : e.impact === 'bearish' ? 'text-red-400' : 'text-gray-400';
         return `<div class="flex items-start gap-3 py-2 border-b border-gray-800/50 last:border-0">
           <span class="${color} w-4 text-center">${icon}</span>
           <div class="flex-1">
-            <div class="text-gray-100">${e.title}</div>
-            <div class="text-gray-400 text-xs mt-0.5">${e.date} · ${e.source}${e.note ? ' — ' + e.note : ''}</div>
+            <div class="text-gray-100">${esc(e.title)}</div>
+            <div class="text-gray-400 text-xs mt-0.5">${esc(e.date)} · ${esc(e.source)}${e.note ? ' — ' + esc(e.note) : ''}</div>
           </div>
         </div>`;
       }).join('');
