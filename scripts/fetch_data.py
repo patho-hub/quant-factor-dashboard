@@ -20,6 +20,9 @@ Scoring model:
   - Validation: cross-sectional factor correlation + coverage (lightweight, single snapshot).
   - Regime: auto-classified from market proxies (SPY-TLT growth, GLD+USO inflation);
     manual override via REGIME_OVERRIDE, fallback to the manual "Late Expansion" label.
+    The proxy quadrant is combined with a 14-bank consensus (BANK_CONSENSUS): when
+    they agree the headline is that quadrant; when they disagree the headline is
+    分歧 with 50/50 blended factor weights and blended gold guidance ranges.
   - Events: live Yahoo news for benchmarks + top-5 names per market, plus the static
     macro calendar. No sentiment/impact is inferred — news items carry no impact field.
   - Integrity: top-level data_version (sha256 of the canonical result JSON, first 12 hex)
@@ -32,6 +35,11 @@ Scoring model:
     (Yahoo serves no ETF shares history — get_shares_full returns None for ETFs),
     accumulated inside market_data.json; flow = share change x average close.
     Estimated proxy only, display only, never a factor input.
+  - Inflection points (D batch): Tier 1 broad scan — revenue growth accelerating
+    + operating margin expanding on the latest quarter, for every stock in the
+    universe (ETFs skipped); Tier 2 SOTP deep dive on a curated watchlist
+    (SEGMENTS table, hand-maintained from 10-K/10-Q). Display only, never a
+    factor input.
 
 This script is for quantitative research only; it does not constitute investment advice.
 """
@@ -328,6 +336,13 @@ EVENTS = [
 FACTOR_KEYS = ["value", "quality", "momentum", "low_vol"]
 ETF_TICKERS = {"GLD", "IAU", "GLDM", "GDX", "GDXJ"}
 
+# Hard-coded ETF skip-list for the Reddit extension: common index/sector
+# ETFs that ApeWisdom's top 10 can surface. Fast path, and fallback when
+# yfinance info (quoteType) is unavailable.
+REDDIT_ETF_SKIP = {"SPY", "QQQ", "VOO", "VTI", "DIA", "IWM", "TLT", "IEF",
+                   "GLD", "IAU", "SLV", "XLF", "XLK", "XLE", "XLV", "XLI",
+                   "XLP", "XLB", "XLU", "XLY", "ARKK", "SCHD", "JEPI", "JEPQ"}
+
 PE_MIN, PE_MAX = 0.0, 300.0
 DIV_YIELD_MAX = 0.20
 
@@ -508,6 +523,186 @@ def classify_regime():
         "source": "auto",
         "as_of": as_of,
     }
+
+
+# ---------------------------------------------------------------------------
+# Bank consensus (D batch follow-up, 2026-11-30) + proxy x banks combination.
+#
+# BANK_CONSENSUS: 14 US-cycle calls — the 8 global houses (Goldman Sachs,
+# JPMorgan, Morgan Stanley, Bank of America, UBS, Citigroup, Deutsche Bank,
+# BlackRock) plus Canada's Big Six (RBC, TD, BMO, Scotiabank, CIBC, National
+# Bank). Each entry records the bank's own wording (short label), the quadrant
+# it maps to, whether the call is a LATE-expansion one, the as-of date and
+# the source publication. Quadrant mappings are the RESEARCHER'S inference
+# from each bank's wording, NOT the bank's own label — "ambiguous" flags the
+# entries where the bank used no cycle-phase label at all (Citi, BlackRock)
+# or where the late-expansion reading is inferred (National Bank,
+# Scotiabank). All 14 map to expansion; 9 of them (the 8 global houses +
+# National Bank) are late-expansion, so the consensus label is 扩张后期.
+# Sources: workspace/research_notes/major-banks-macro-cycle-judgment-20261130-0650/report.md
+# and workspace/research_notes/canadian-banks-macro-cycle-judgment-20261130-2050/report.md
+# (both 30 Nov 2026; several figures rest on secondary reporting of
+# paywalled notes — see the reports' "Could not verify" sections).
+# Update this table when new bank outlooks publish (roughly quarterly).
+# ---------------------------------------------------------------------------
+QUADRANT_ZH = {
+    "recovery": "复苏",
+    "expansion": "扩张",
+    "stagflation": "滞胀",
+    "recession": "衰退",
+    "divergent": "分歧",
+}
+
+BANK_CONSENSUS = [
+    {"bank": "Goldman Sachs", "region": "US", "call": "Steady baseline",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-12",
+     "source": "Goldman Sachs, Macro Outlook 2027 (12 Nov 2026)",
+     "ambiguous": False, "note": None},
+    {"bank": "JPMorgan", "region": "US", "call": "Extended expansion",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-19",
+     "source": "J.P. Morgan Private Bank, The View (Nov 2026); JPM AM (16 Nov 2026); JPM Research (19 Nov 2026)",
+     "ambiguous": False, "note": None},
+    {"bank": "Morgan Stanley", "region": "US", "call": "Resilient growth, reluctant disinflation",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-15",
+     "source": "Morgan Stanley, 2027 US Economics Outlook (15 Nov 2026)",
+     "ambiguous": False, "note": None},
+    {"bank": "Bank of America", "region": "US", "call": "Soft landing",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-23",
+     "source": "BofA Global Research 2027 outlook (23-24 Nov 2026); Hartnett (23 Nov 2026)",
+     "ambiguous": False, "note": None},
+    {"bank": "UBS", "region": "US", "call": "Resilience, sustained",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-18",
+     "source": "UBS, Year Ahead 2027 (18 Nov 2026)",
+     "ambiguous": False, "note": None},
+    {"bank": "Citigroup", "region": "US", "call": "Moderating expansion",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-20",
+     "source": "Citi Research note, Hollenhorst & Clark (20 Nov 2026)",
+     "ambiguous": True, "note": "No explicit cycle label in the note; mapping inferred from growth/inflation/Fed numbers."},
+    {"bank": "Deutsche Bank", "region": "US", "call": "Resilient shape",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-23",
+     "source": "Deutsche Bank Research, World Outlook 2027 (23 Nov 2026)",
+     "ambiguous": False, "note": None},
+    {"bank": "BlackRock", "region": "US", "call": "Resilient, moderating",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-24",
+     "source": "BlackRock Investment Institute, 2027 Outlook Forum (9 Nov 2026); BII weekly commentary (24 Nov 2026)",
+     "ambiguous": True, "note": "No formal cycle label; full 2027 Global Outlook not yet published at the cut-off."},
+    {"bank": "RBC", "region": "CA", "call": "Momentum continues",
+     "quadrant": "expansion", "late": False, "as_of": "2026-11-12",
+     "source": "RBC Economics, Monthly Forecast Update (12 Nov 2026, upd. 23 Nov)",
+     "ambiguous": False, "note": None},
+    {"bank": "TD", "region": "CA", "call": "Slightly above trend",
+     "quadrant": "expansion", "late": False, "as_of": "2026-11-24",
+     "source": "TD Economics, Global Quarterly Economic Forecast (17 Sep 2026); forecast tables & Q&A (Nov 2026)",
+     "ambiguous": True, "note": "TD uses no recovery/late-expansion language; mapping inferred."},
+    {"bank": "BMO", "region": "CA", "call": "Resilient, AI-driven",
+     "quadrant": "expansion", "late": False, "as_of": "2026-11-24",
+     "source": "BMO Capital Markets, Economic Outlook: Insights into 2027 (Nov 2026)",
+     "ambiguous": True, "note": "No phase label used; 'regain momentum' fits recovery or early expansion."},
+    {"bank": "Scotiabank", "region": "CA", "call": "Resilient expansion",
+     "quadrant": "expansion", "late": False, "as_of": "2026-10-13",
+     "source": "Scotiabank Economics, Forecast (13 Oct 2026)",
+     "ambiguous": True, "note": "Late-expansion reading inferred (growth at potential, hikes reversed in 2028 as the economy slows); the bank does not say 'late'."},
+    {"bank": "CIBC", "region": "CA", "call": "Slower growth, near full employment",
+     "quadrant": "expansion", "late": False, "as_of": "2026-11-16",
+     "source": "CIBC Capital Markets Economics, Forecast (14 Sep 2026); Forecast Update (16 Nov 2026)",
+     "ambiguous": True, "note": "'Six-sided die' framing stresses scenario dispersion, not a cycle phase."},
+    {"bank": "National Bank", "region": "CA", "call": "Well above potential",
+     "quadrant": "expansion", "late": True, "as_of": "2026-11-04",
+     "source": "National Bank, Monthly Economic Monitor — U.S. (forecast as of 4 Nov 2026)",
+     "ambiguous": True, "note": "Closest to a late-expansion description, but NBC does not use the term; mapping is inference."},
+]
+
+
+def bank_consensus():
+    """Majority quadrant across the 14 US-cycle calls in BANK_CONSENSUS.
+    Returns {quadrant, quadrant_zh, label, counts, late_count, total, banks}.
+    Label rule: expansion + a late majority (> half of the expansion calls)
+    reads as 扩张后期."""
+    counts = {}
+    for b in BANK_CONSENSUS:
+        counts[b["quadrant"]] = counts.get(b["quadrant"], 0) + 1
+    quadrant = max(counts, key=lambda k: counts[k]) if counts else "expansion"
+    total = len(BANK_CONSENSUS)
+    late_count = sum(1 for b in BANK_CONSENSUS
+                     if b["quadrant"] == quadrant and b.get("late"))
+    label = QUADRANT_ZH.get(quadrant, quadrant)
+    if quadrant == "expansion" and late_count * 2 > counts[quadrant]:
+        label = "扩张后期"
+    return {
+        "quadrant": quadrant,
+        "quadrant_zh": QUADRANT_ZH.get(quadrant, quadrant),
+        "label": label,
+        "counts": counts,
+        "late_count": late_count,
+        "total": total,
+        "banks": [dict(b, quadrant_zh=QUADRANT_ZH.get(b["quadrant"], b["quadrant"]))
+                  for b in BANK_CONSENSUS],
+    }
+
+
+def _blend_weights(w1, w2):
+    return {k: round((w1[k] + w2[k]) / 2, 4) for k in FACTOR_KEYS}
+
+
+def _blend_range(a, b):
+    """Average the endpoints of two 'X–Y%' ranges; returns a 'X–Y%' string."""
+    import re
+    def _parse(s):
+        m = re.match(r"\s*(\d+(?:\.\d+)?)\s*[–\-]\s*(\d+(?:\.\d+)?)\s*%", s or "")
+        return (float(m.group(1)), float(m.group(2))) if m else None
+    pa, pb = _parse(a), _parse(b)
+    if pa is None or pb is None:
+        return None
+    def _fmt(x):
+        return str(int(x)) if float(x).is_integer() else f"{x:.1f}"
+    lo = (pa[0] + pb[0]) / 2
+    hi = (pa[1] + pb[1]) / 2
+    return f"{_fmt(lo)}–{_fmt(hi)}%"
+
+
+def combine_regime(proxy):
+    """Combine the proxy quadrant with the bank consensus (user-confirmed rule:
+    分歧就用混合权重). proxy is classify_regime()'s dict. Returns the same
+    shape plus the effective quadrant/display/weights/gold, proxy_quadrant,
+    bank_consensus, agreement, weights_source and gold_regime.
+    REGIME_OVERRIDE (inside classify_regime, source 'manual override') wins
+    over both inputs; a proxy fallback keeps its own display."""
+    consensus = bank_consensus()
+    proxy_q = proxy["quadrant"]
+    if proxy.get("source") == "manual override":
+        return {**proxy,
+                "gold": dict(GOLD_GUIDANCE[proxy_q]),
+                "gold_regime": proxy_q,
+                "proxy_quadrant": proxy_q,
+                "bank_consensus": consensus,
+                "agreement": None,
+                "weights_source": "override"}
+    if proxy_q == consensus["quadrant"]:
+        return {**proxy,
+                "gold": dict(GOLD_GUIDANCE[proxy_q]),
+                "gold_regime": proxy_q,
+                "proxy_quadrant": proxy_q,
+                "bank_consensus": consensus,
+                "agreement": True,
+                "weights_source": "proxy"}
+    # Disagreement: headline 分歧, 50/50 blended weights + blended gold ranges.
+    blended_w = _blend_weights(REGIME_WEIGHTS[proxy_q], REGIME_WEIGHTS[consensus["quadrant"]])
+    g1 = GOLD_GUIDANCE[proxy_q]
+    g2 = GOLD_GUIDANCE[consensus["quadrant"]]
+    blended_gold = {
+        "etf": _blend_range(g1["etf"], g2["etf"]),
+        "miners": _blend_range(g1["miners"], g2["miners"]),
+    }
+    return {**proxy,
+            "quadrant": "divergent",
+            "display": "分歧",
+            "weights": blended_w,
+            "gold": blended_gold,
+            "gold_regime": "blended",
+            "proxy_quadrant": proxy_q,
+            "bank_consensus": consensus,
+            "agreement": False,
+            "weights_source": "blended"}
 
 
 # ---------------------------------------------------------------------------
@@ -948,6 +1143,540 @@ def build_flows(as_of):
             "as_of": snap_date, "regions": rows, "history": history}
 
 
+# ---------------------------------------------------------------------------
+# Inflection points — two tiers (D batch, 2026-11-30). Display only; never a
+# factor input.
+#
+# Tier 1 — broad scan over every stock in the universe. A ticker flags when
+# BOTH hold on the latest quarter (yfinance quarterly_financials):
+#   accelerating: latest-quarter revenue YoY growth > last fiscal year's
+#     annual revenue growth (and > 0)
+#   margin_expanding: latest-quarter operating margin > year-ago operating
+#     margin
+# A flag is a CANDIDATE, not a verdict: a cyclical upswing (e.g. a miner in
+# a commodity rally) trips the same two conditions. Missing data => status
+# "insufficient", signal false; fetch failure => "unavailable". Nothing is
+# fabricated or imputed. The year-ago quarter is matched by DATE (latest
+# quarter-end minus ~365 days, tolerance 60 days), not by position — yfinance
+# quarterly rows contain NaN gaps (e.g. AMZN 2026-06-30 revenue is blank),
+# so positional indexing would compare the wrong quarters.
+# Rate-limit safety: per-ticker quarterly snapshots {rev_t, rev_t4, oi_t,
+# oi_t4, rev_growth_prev, as_of, q_end} are cached inside market_data.json
+# under "quarterly" (the file the workflow already commits — same pattern
+# as flows.history) and carried forward while as_of is < 7 days old; only
+# stale tickers are refetched, with a 0.4s pause between uncached yfinance
+# calls. Quarterly data only changes after earnings, so a weekly refresh
+# cadence is enough. Banks (e.g. RY.TO) report no quarterly Operating
+# Income row in yfinance — they come back "insufficient" by design.
+#
+# Tier 2 — SOTP deep dive on a curated watchlist (SEGMENTS, hand-maintained
+# from 10-K / 10-Q / earnings releases; update after earnings — see README).
+# SOTP: segment_value = segment revenue (TTM, $B) x segment EV/Sales;
+# rest_value = (total revenue - segment revenue) x rest EV/Sales;
+# implied EV = segment_value + rest_value; current EV = market cap +
+# total debt - cash (yfinance info, today). Multiples are ASSUMPTIONS, not
+# facts — the discount moves with them. Segment figures are FY2024
+# (fiscal year-ends differ per name; see each row's as_of).
+# ---------------------------------------------------------------------------
+QUARTERLY_CACHE_DAYS = 7
+QUARTERLY_SLEEP_S = 0.4
+INFLECTION_TOP_N = 15
+SOTP_SLEEP_S = 0.4
+
+# Segment figures are FY2024 ($B, fractions for growth). Every figure traces
+# to the 10-K / 20-F named in "source"; seg_oi is None where the company
+# does not disclose segment operating income (never estimated). Multiples
+# are assumptions — see "multiple_basis" per name and README.
+SEGMENTS = {
+    "AMZN": {
+        "name": "Amazon.com", "segment": "AWS",
+        "total_rev": 638.0, "total_oi": 68.6,
+        "seg_rev": 107.6, "seg_oi": 39.8,
+        "seg_growth": 0.19, "co_growth": 0.11,
+        "seg_multiple": 8.0, "rest_multiple": 2.0,
+        "as_of": "FY2024 (ended 31 Dec 2024)",
+        "source": "Amazon Form 10-K FY2024 (filed Feb 2025)",
+        "multiple_basis": "AWS vs pure-play cloud/SaaS peers ~10-15x EV/S, discounted for scale; retail rest vs Walmart/Costco ~1-2x",
+        "note": None,
+    },
+    "GOOGL": {
+        "name": "Alphabet", "segment": "Google Cloud",
+        "total_rev": 350.02, "total_oi": 112.39,
+        "seg_rev": 43.23, "seg_oi": 6.11,
+        "seg_growth": 0.306, "co_growth": 0.139,
+        "seg_multiple": 8.0, "rest_multiple": 6.0,
+        "as_of": "FY2024 (ended 31 Dec 2024)",
+        "source": "Alphabet Form 10-K FY2024 (filed Feb 2025)",
+        "multiple_basis": "GCP vs Snowflake/Datadog at 10-15x, discounted for 14% margin; Search/YouTube ads are mature, high-margin; ad peers ~5-6x",
+        "note": None,
+    },
+    "MSFT": {
+        "name": "Microsoft", "segment": "Intelligent Cloud",
+        "total_rev": 245.12, "total_oi": 109.43,
+        "seg_rev": 105.36, "seg_oi": 49.58,
+        "seg_growth": 0.199, "co_growth": 0.157,
+        "seg_multiple": 10.0, "rest_multiple": 6.0,
+        "as_of": "FY2024 (ended 30 Jun 2024)",
+        "source": "Microsoft Form 10-K FY2024 (filed 30 Jul 2024)",
+        "multiple_basis": "Azure-led cloud vs Snowflake/Datadog/Cloudflare (teens); 47% segment margin supports 10x; Office 365/Windows are mature SaaS; comps ~6x",
+        "note": "Azure standalone revenue/OI is not disclosed — Intelligent Cloud segment (incl. Azure, server products, GitHub, enterprise services) is used; do not read its OI as Azure profit.",
+    },
+    "AAPL": {
+        "name": "Apple", "segment": "Services",
+        "total_rev": 391.04, "total_oi": 123.22,
+        "seg_rev": 96.17, "seg_oi": None,
+        "seg_growth": 0.129, "co_growth": 0.02,
+        "seg_multiple": 10.0, "rest_multiple": 3.0,
+        "as_of": "FY2024 (ended 28 Sep 2024)",
+        "source": "Apple Form 10-K FY2024 (filed 1 Nov 2024)",
+        "multiple_basis": "Services is recurring, ~74% gross margin; SaaS comps (Adobe/Salesforce) ~8-10x; hardware (iPhone/Mac/iPad) is low-growth; hardware peers ~2-3x",
+        "note": "Apple reports segments by geography, not by product — Services operating income is not disclosed. Services gross profit $71.05B (73.9% gross margin).",
+    },
+    "META": {
+        "name": "Meta Platforms", "segment": "Reality Labs",
+        "total_rev": 164.50, "total_oi": 69.38,
+        "seg_rev": 2.15, "seg_oi": -17.73,
+        "seg_growth": 0.132, "co_growth": 0.219,
+        "seg_multiple": 1.0, "rest_multiple": 6.0,
+        "as_of": "FY2024 (ended 31 Dec 2024)",
+        "source": "Meta Form 10-K FY2024 (filed 30 Jan 2025)",
+        "multiple_basis": "Loss-making consumer hardware; hardware comps ~1x — a drag, not a growth engine; Family of Apps ads; ad peers ~6x",
+        "note": "Reality Labs is a loss-making drag, not a growth engine: cumulative losses exceed $60B since 2020. The profit engine is Family of Apps (revenue $162.36B, OI $87.11B).",
+    },
+    "BABA": {
+        "name": "Alibaba", "segment": "Cloud Intelligence Group",
+        "total_rev": 130.35, "total_oi": 15.70,
+        "seg_rev": 14.73, "seg_oi": None,
+        "seg_growth": 0.028, "co_growth": 0.083,
+        "seg_multiple": 5.0, "rest_multiple": 2.0,
+        "as_of": "FY2024 (ended 31 Mar 2024)",
+        "source": "Alibaba Form 20-F FY2024 (year ended 31 Mar 2024)",
+        "multiple_basis": "China cloud comps (Kingsoft Cloud/GDS) ~4-6x, with China discount; China e-commerce comps (JD/PDD) ~1-2x",
+        "note": "Alibaba reports segment Adjusted EBITA, not operating income: Cloud Adj. EBITA $0.85B (+49% YoY, non-GAAP) — not used as OI. FY2024 cloud growth was only +2.8%; the AI re-acceleration is not in these numbers.",
+    },
+    "ORCL": {
+        "name": "Oracle", "segment": "Cloud Services (IaaS + SaaS)",
+        "total_rev": 52.96, "total_oi": 15.35,
+        "seg_rev": 19.77, "seg_oi": None,
+        "seg_growth": 0.25, "co_growth": 0.06,
+        "seg_multiple": 8.0, "rest_multiple": 4.0,
+        "as_of": "FY2024 (ended 31 May 2024)",
+        "source": "Oracle Form 10-K FY2024 (filed 20 Jun 2024)",
+        "multiple_basis": "OCI hyper-growth + SaaS/license mix; hyperscaler/SaaS blend; legacy on-prem licence, hardware and services are slower-growth",
+        "note": "Growth engine is the Cloud Services sub-line (IaaS+SaaS, $19.77B, +25% YoY) inside the broader Cloud and License segment ($44.46B, 84% of revenue). Segment operating income is not disclosed for the sub-line; Oracle's ASC 280 segment margin excludes R&D/G&A, so it is not comparable to consolidated OI.",
+    },
+    "SHOP": {
+        "name": "Shopify", "segment": "Subscription Solutions",
+        "total_rev": 8.88, "total_oi": 1.08,
+        "seg_rev": 2.35, "seg_oi": None,
+        "seg_growth": 0.279, "co_growth": 0.258,
+        "seg_multiple": 12.0, "rest_multiple": 4.0,
+        "as_of": "FY2024 (ended 31 Dec 2024)",
+        "source": "Shopify Form 10-K FY2024 (filed 11 Feb 2025)",
+        "multiple_basis": "Pure recurring SaaS, ~82% gross margin; SaaS comps ~10-15x; Merchant Solutions is payments/take-rate revenue; payments comps ~3-5x",
+        "note": "Shopify operates as a single operating/reportable segment — Subscription Solutions is a revenue line only; segment OI is not disclosed. Subscription gross profit $1.92B (81.5% gross margin).",
+    },
+    "SE": {
+        "name": "Sea Ltd", "segment": "E-commerce (Shopee)",
+        "total_rev": 16.82, "total_oi": 0.66,
+        "seg_rev": 12.42, "seg_oi": -0.14,
+        "seg_growth": 0.379, "co_growth": 0.288,
+        "seg_multiple": 3.0, "rest_multiple": 5.0,
+        "as_of": "FY2024 (ended 31 Dec 2024)",
+        "source": "Sea Ltd Form 20-F FY2024 (filed 17 Apr 2025)",
+        "multiple_basis": "E-commerce comps: MercadoLibre ~4-5x, Coupang ~1.5-2x; Shopee +38% growth, ~breakeven; rest is Garena (very high margin) + DFS fintech (fast-growing, profitable); blended above e-commerce",
+        "note": "E-commerce Adj. EBITDA turned positive in FY2024 (+$0.16B, first profitable year on that measure); segment operating income is still -$0.14B.",
+    },
+    "MELI": {
+        "name": "MercadoLibre", "segment": "Fintech (Mercado Pago)",
+        "total_rev": 20.78, "total_oi": 2.63,
+        "seg_rev": 8.62, "seg_oi": None,
+        "seg_growth": 0.248, "co_growth": 0.375,
+        "seg_multiple": 6.0, "rest_multiple": 4.0,
+        "as_of": "FY2024 (ended 31 Dec 2024)",
+        "source": "MercadoLibre Form 10-K FY2024 (filed 21 Feb 2025)",
+        "multiple_basis": "Fintech comps: Nubank ~5-7x, Adyen ~8x; credit-led growth; commerce marketplace comps ~3-5x",
+        "note": "MercadoLibre reports Commerce/Fintech on a direct-contribution basis, not operating income — Fintech OI is not disclosed. On a reported-USD basis Fintech grew slower than the company overall in FY2024.",
+    },
+}
+
+SOTP_METHOD = ("SOTP: segment revenue (TTM, $B) x segment EV/Sales + rest revenue x "
+               "rest EV/Sales = implied EV; current EV = market cap + total debt - "
+               "cash (yfinance info, today). Multiples are assumptions, not facts.")
+SOTP_NOTE = ("Segment figures are FY2024 (fiscal year-ends differ per name — see "
+             "each row's as_of). Display only; not a factor input, not a target price. "
+             "Current EV is nulled when Yahoo's reported cash exceeds market cap — "
+             "that means cash/debt are in local currency, not USD (BABA).")
+
+
+def _sotp_status(seg_rev_share, seg_oi_share, seg_growth, co_growth,
+                 seg_margin, co_margin, seg_oi):
+    """Status for one SOTP row. Thresholds are documented in README.
+    Loss-making segment: a small money-losing side bet is a drag; a large
+    one whose profit is not yet confirmed is judged on the revenue fallback.
+    """
+    if seg_oi is not None and seg_oi < 0:
+        if seg_rev_share is not None and seg_rev_share < 0.15:
+            return "拖累"
+        if (seg_rev_share is not None and seg_rev_share >= 0.15
+                and seg_growth is not None and co_growth is not None
+                and seg_growth > co_growth):
+            return "接近（收入口径）"
+        return "未到"
+    if seg_oi_share is not None and seg_oi_share > 0:
+        if (seg_oi_share > 0.50
+                and seg_rev_share is not None and seg_rev_share > 0.15
+                and seg_growth is not None and co_growth is not None
+                and seg_growth > co_growth):
+            return "已转折"
+        if 0.30 <= seg_oi_share <= 0.50:
+            return "接近"
+        return "未到"
+    if (seg_rev_share is not None and seg_rev_share > 0.25
+            and seg_growth is not None and co_growth is not None
+            and seg_growth > co_growth
+            and seg_margin is not None and co_margin is not None
+            and seg_margin > co_margin):
+        return "已转折（收入口径）"
+    if (seg_rev_share is not None and seg_rev_share >= 0.15
+            and seg_growth is not None and co_growth is not None
+            and seg_growth > co_growth):
+        return "接近（收入口径）"
+    return "未到"
+
+
+def _quarterly_snapshot(ticker):
+    """Latest + year-ago quarter revenue/OI and last fiscal-year revenue growth.
+    Returns {rev_t, rev_t4, oi_t, oi_t4, rev_growth_prev, as_of, q_end} with
+    None where a value is missing, or None when the quarterly data itself is
+    unusable (fetch failure / no Total Revenue row). Never raises."""
+    try:
+        t = yf.Ticker(ticker)
+        q = t.quarterly_financials
+        if q is None or getattr(q, "empty", True) or "Total Revenue" not in q.index:
+            return None
+        raw_cols = list(q.columns)
+        cols = [pd.Timestamp(c) for c in raw_cols]
+        if len(cols) < 2:
+            return None
+        latest = cols[0]
+        # Year-ago quarter matched by DATE (tolerance 60 days), not position:
+        # yfinance quarterly rows have NaN gaps, so the 5th column is not
+        # reliably the year-ago quarter.
+        target = latest - pd.Timedelta(days=365)
+        ago_i = None
+        best = None
+        for i in range(1, len(cols)):
+            gap = abs((cols[i] - target).days)
+            if best is None or gap < best:
+                best = gap
+                ago_i = i
+        if ago_i is None or best is None or best > 60:
+            ago_i = None
+
+        def _cell(row_label, raw_col):
+            try:
+                v = q.loc[row_label, raw_col]
+            except Exception:
+                return None
+            try:
+                if pd.isna(v):
+                    return None
+            except Exception:
+                pass
+            return safe_float(v)
+
+        rev_t = _cell("Total Revenue", raw_cols[0])
+        rev_t4 = _cell("Total Revenue", raw_cols[ago_i]) if ago_i is not None else None
+        if rev_t is None or rev_t4 is None or rev_t4 == 0:
+            return None
+        oi_t = oi_t4 = None
+        for key in ("Operating Income", "Total Operating Income As Reported"):
+            if key in q.index:
+                oi_t = _cell(key, raw_cols[0])
+                oi_t4 = _cell(key, raw_cols[ago_i]) if ago_i is not None else None
+                break
+        rev_growth_prev = None
+        try:
+            a = t.financials
+            if a is not None and not getattr(a, "empty", True) and "Total Revenue" in a.index:
+                acols = list(a.columns)
+                if len(acols) >= 2:
+                    last = safe_float(a.loc["Total Revenue", acols[0]])
+                    prior = safe_float(a.loc["Total Revenue", acols[1]])
+                    if last is not None and prior not in (None, 0):
+                        rev_growth_prev = last / prior - 1
+        except Exception:
+            rev_growth_prev = None
+        return {
+            "rev_t": rev_t, "rev_t4": rev_t4,
+            "oi_t": oi_t, "oi_t4": oi_t4,
+            "rev_growth_prev": rev_growth_prev,
+            "as_of": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "q_end": latest.strftime("%Y-%m-%d"),
+        }
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] quarterly snapshot failed {ticker}: {e}")
+        return None
+
+
+def _is_reddit_etf(ticker, universe_stock_tickers):
+    """True if a Reddit top-10 ticker is an ETF and must be excluded from
+    the inflection scan. Fast paths first (hard-coded skip-list, gold
+    ETF_TICKERS, universe stocks — by construction non-ETF); only
+    out-of-universe tickers fall through to a yfinance info quoteType
+    check. Never raises."""
+    if ticker in REDDIT_ETF_SKIP or ticker in ETF_TICKERS:
+        return True
+    if ticker in universe_stock_tickers:
+        return False
+    try:
+        info = yf.Ticker(ticker).info
+        if isinstance(info, dict) and info.get("quoteType") == "ETF":
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def _scan_one_ticker(ticker, meta, prev_q, cache, today):
+    """Scan one ticker through the quarterly cache (7-day TTL, 0.4s pacing
+    on uncached fetches — shared with the universe scan).
+    Returns (row, snap). Row carries ticker/market/name plus
+    rev_growth_yoy, rev_growth_prev, oi_margin_t, oi_margin_change_pp,
+    signal (bool) and status: 'candidate' | 'no_signal' |
+    'insufficient' | 'unavailable'. Missing data -> signal False, never
+    fabricated. The caller owns the scanned/insufficient/unavailable
+    counters; a fetched snapshot is stored in cache."""
+    snap = None
+    cached = prev_q.get(ticker)
+    if isinstance(cached, dict) and cached.get("rev_t") is not None and cached.get("as_of"):
+        try:
+            age = (today - datetime.strptime(cached["as_of"], "%Y-%m-%d").date()).days
+        except (TypeError, ValueError):
+            age = 999
+        if age < QUARTERLY_CACHE_DAYS:
+            snap = cached
+    if snap is None:
+        snap = _quarterly_snapshot(ticker)
+        time.sleep(QUARTERLY_SLEEP_S)
+    base = {"ticker": ticker,
+            "market": meta.get("market") if meta else None,
+            "name": meta.get("name") if meta else None}
+    if snap is None:
+        return dict(base, rev_growth_yoy=None, rev_growth_prev=None,
+                    oi_margin_t=None, oi_margin_change_pp=None,
+                    signal=False, status="unavailable"), None
+    cache[ticker] = snap
+    rev_t = safe_float(snap.get("rev_t"))
+    rev_t4 = safe_float(snap.get("rev_t4"))
+    oi_t = safe_float(snap.get("oi_t"))
+    oi_t4 = safe_float(snap.get("oi_t4"))
+    rev_growth_prev = safe_float(snap.get("rev_growth_prev"))
+    if (rev_t is None or rev_t4 is None or rev_t4 == 0
+            or oi_t is None or oi_t4 is None
+            or rev_growth_prev is None):
+        return dict(base, rev_growth_yoy=None, rev_growth_prev=None,
+                    oi_margin_t=None, oi_margin_change_pp=None,
+                    signal=False, status="insufficient"), snap
+    rev_growth_yoy = rev_t / rev_t4 - 1
+    oi_margin_t = oi_t / rev_t if rev_t else None
+    oi_margin_ago = oi_t4 / rev_t4
+    if oi_margin_t is None or oi_margin_ago is None:
+        return dict(base, rev_growth_yoy=None, rev_growth_prev=None,
+                    oi_margin_t=None, oi_margin_change_pp=None,
+                    signal=False, status="insufficient"), snap
+    accelerating = rev_growth_yoy > 0 and rev_growth_yoy > rev_growth_prev
+    margin_expanding = oi_margin_t > oi_margin_ago
+    signal = bool(accelerating and margin_expanding)
+    return dict(base,
+                rev_growth_yoy=round(rev_growth_yoy, 4),
+                rev_growth_prev=round(rev_growth_prev, 4),
+                oi_margin_t=round(oi_margin_t, 4),
+                oi_margin_change_pp=round((oi_margin_t - oi_margin_ago) * 100, 2),
+                signal=signal,
+                status="candidate" if signal else "no_signal"), snap
+
+
+def build_inflection_scan(reddit_rows=None):
+    """Tier 1 broad inflection scan over every stock in the universe, plus
+    the day's Reddit top 10 (excluding ETFs). Returns (scan, quarterly_cache).
+    Never raises."""
+    today = datetime.now(timezone.utc).date()
+    today_s = today.strftime("%Y-%m-%d")
+    # Previous quarterly cache (accumulated inside the last market_data.json).
+    prev_q = {}
+    try:
+        with open("data/market_data.json", encoding="utf-8") as f:
+            prev_q = (json.load(f).get("quarterly") or {})
+    except Exception:
+        prev_q = {}
+    if not isinstance(prev_q, dict):
+        prev_q = {}
+
+    # Dedupe tickers across markets; skip ETFs (no quarterly financials).
+    seen = {}
+    for market, stocks in UNIVERSE.items():
+        for s in stocks:
+            t = s["ticker"]
+            if t in ETF_TICKERS or t in seen:
+                continue
+            seen[t] = {"ticker": t, "market": market, "name": s.get("name")}
+
+    cache = {}
+    candidates = []
+    per_ticker = {}
+    scanned = insufficient = unavailable = 0
+    for ticker, meta in seen.items():
+        scanned += 1
+        row, _ = _scan_one_ticker(ticker, meta, prev_q, cache, today)
+        per_ticker[ticker] = row
+        if row["status"] == "unavailable":
+            unavailable += 1
+            continue
+        if row["status"] == "insufficient":
+            insufficient += 1
+            continue
+        if row["signal"]:
+            candidates.append({
+                "ticker": ticker,
+                "market": meta["market"],
+                "name": meta["name"],
+                "rev_growth_yoy": row["rev_growth_yoy"],
+                "rev_growth_prev": row["rev_growth_prev"],
+                "oi_margin_t": row["oi_margin_t"],
+                "oi_margin_change_pp": row["oi_margin_change_pp"],
+                "signal": True,
+            })
+    candidates.sort(key=lambda c: (c["rev_growth_yoy"] - c["rev_growth_prev"]), reverse=True)
+
+    # Reddit extension: scan the day's ApeWisdom top 10 (ETFs excluded).
+    # In-universe names reuse the scan above and are flagged; out-of-universe
+    # names go through the same quarterly cache + signal, never fabricated.
+    reddit_out = []
+    reddit_excluded = []
+    for item in (reddit_rows or []):
+        if not isinstance(item, dict):
+            continue
+        t = item.get("ticker")
+        t = str(t) if t else ""
+        if not t:
+            continue
+        if _is_reddit_etf(t, seen):
+            reddit_excluded.append(t)
+            continue
+        if t in per_ticker:
+            row = dict(per_ticker[t])
+            row["in_universe"] = True
+        else:
+            row, _ = _scan_one_ticker(t, None, prev_q, cache, today)
+            row["in_universe"] = False
+        row["mentions"] = item.get("mentions")
+        reddit_out.append(row)
+    reddit_set = {r["ticker"] for r in reddit_out}
+    for c in candidates:
+        if c["ticker"] in reddit_set:
+            c["reddit"] = True
+            c["source"] = "reddit"
+
+    count = len(candidates)
+    if scanned == 0 or (unavailable == scanned and not cache):
+        status = "unavailable"
+        note = "No quarterly data fetched for any ticker this run."
+    else:
+        status = "ok"
+        note = ("Signal = latest-quarter revenue YoY growth above last fiscal-year "
+                "annual growth AND operating margin above the year-ago quarter. "
+                "A flag is a candidate, not a verdict — a cyclical upswing trips "
+                "the same two conditions.")
+    return ({
+        "status": status, "as_of": today_s,
+        "total_scanned": scanned, "count": count,
+        "insufficient": insufficient, "unavailable": unavailable,
+        "candidates": candidates[:INFLECTION_TOP_N],
+        "reddit_scanned": len(reddit_out),
+        "reddit_excluded_etf": len(reddit_excluded),
+        "reddit_excluded_tickers": reddit_excluded,
+        "reddit_rows": reddit_out,
+        "note": note,
+    }, cache)
+
+
+def build_sotp():
+    """Tier 2 SOTP deep dive from the curated SEGMENTS table. Never raises."""
+    rows = []
+    today_s = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    for ticker, s in SEGMENTS.items():
+        current_ev = None
+        ev_note = None
+        try:
+            info = yf.Ticker(ticker).info or {}
+            mcap = safe_float(info.get("marketCap"))
+            debt = safe_float(info.get("totalDebt"))
+            cash = safe_float(info.get("totalCash"))
+            if mcap is not None and debt is not None and cash is not None:
+                # Currency guard: Yahoo reports some non-US reporters' cash/debt
+                # in local currency while marketCap is in USD (BABA: cash ¥427B
+                # vs USD market cap $219B). Reported cash above market cap means
+                # the EV would mix currencies — null it rather than publish a
+                # meaningless number.
+                if cash > mcap:
+                    ev_note = ("Current EV unavailable: Yahoo reports cash/debt "
+                               "in local currency, market cap in USD — mixed-currency EV.")
+                else:
+                    current_ev = (mcap + debt - cash) / 1e9
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] sotp info failed {ticker}: {e}")
+        time.sleep(SOTP_SLEEP_S)
+        total_rev = safe_float(s.get("total_rev"))
+        total_oi = safe_float(s.get("total_oi"))
+        seg_rev = safe_float(s.get("seg_rev"))
+        seg_oi = safe_float(s.get("seg_oi"))
+        seg_rev_share = (seg_rev / total_rev) if (seg_rev is not None and total_rev) else None
+        seg_oi_share = (seg_oi / total_oi) if (seg_oi is not None and total_oi) else None
+        seg_margin = (seg_oi / seg_rev) if (seg_oi is not None and seg_rev) else None
+        co_margin = (total_oi / total_rev) if (total_oi is not None and total_rev) else None
+        seg_mult = safe_float(s.get("seg_multiple"))
+        rest_mult = safe_float(s.get("rest_multiple"))
+        implied_ev = None
+        if seg_rev is not None and total_rev is not None and seg_mult is not None and rest_mult is not None:
+            implied_ev = seg_rev * seg_mult + (total_rev - seg_rev) * rest_mult
+        discount = None
+        if implied_ev is not None and current_ev not in (None, 0):
+            discount = implied_ev / current_ev - 1
+        status = _sotp_status(seg_rev_share, seg_oi_share,
+                              safe_float(s.get("seg_growth")), safe_float(s.get("co_growth")),
+                              seg_margin, co_margin, seg_oi)
+        row_note = s.get("note")
+        if ev_note:
+            row_note = (row_note + " " + ev_note) if row_note else ev_note
+        rows.append({
+            "ticker": ticker,
+            "name": s.get("name"),
+            "segment": s.get("segment"),
+            "total_rev": total_rev,
+            "seg_rev": seg_rev,
+            "seg_rev_share": round(seg_rev_share, 4) if seg_rev_share is not None else None,
+            "seg_oi": seg_oi,
+            "seg_oi_share": round(seg_oi_share, 4) if seg_oi_share is not None else None,
+            "seg_growth": safe_float(s.get("seg_growth")),
+            "co_growth": safe_float(s.get("co_growth")),
+            "seg_margin": round(seg_margin, 4) if seg_margin is not None else None,
+            "co_margin": round(co_margin, 4) if co_margin is not None else None,
+            "seg_multiple": seg_mult,
+            "rest_multiple": rest_mult,
+            "implied_ev": round(implied_ev, 1) if implied_ev is not None else None,
+            "current_ev": round(current_ev, 1) if current_ev is not None else None,
+            "sotp_discount": round(discount, 4) if discount is not None else None,
+            "status": status,
+            "as_of": s.get("as_of"),
+            "source": s.get("source"),
+            "note": row_note,
+        })
+    return {"status": "ok" if rows else "unavailable", "as_of": today_s,
+            "rows": rows, "method": SOTP_METHOD, "note": SOTP_NOTE}
+
+
 def fetch_one(stock: dict, market: str = None) -> dict:
     t = yf.Ticker(stock["ticker"])
     info, hist = {}, pd.DataFrame()
@@ -1195,11 +1924,13 @@ def main():
     # Auto regime first: build_market's total_regime (and the sector-profile
     # fallback) read the module-global ACTIVE_WEIGHTS, so it must be set
     # before any market is built.
-    regime_info = classify_regime()
+    regime_info = combine_regime(classify_regime())
     ACTIVE_WEIGHTS = regime_info["weights"]
     quadrant = regime_info["quadrant"]
-    gold = GOLD_GUIDANCE[quadrant]
-    print(f"[regime] quadrant={quadrant} source={regime_info['source']} "
+    gold = regime_info["gold"]
+    print(f"[regime] quadrant={quadrant} proxy={regime_info['proxy_quadrant']} "
+          f"banks={regime_info['bank_consensus']['label']} agreement={regime_info['agreement']} "
+          f"weights_source={regime_info['weights_source']} source={regime_info['source']} "
           f"growth={regime_info['growth_proxy']} "
           f"inflation={regime_info['inflation_proxy']} as_of={regime_info['as_of']}")
 
@@ -1211,9 +1942,13 @@ def main():
             "inflation_proxy": regime_info["inflation_proxy"],
             "source": regime_info["source"],
             "quadrant": quadrant,
+            "proxy_quadrant": regime_info["proxy_quadrant"],
+            "bank_consensus": regime_info["bank_consensus"],
+            "agreement": regime_info["agreement"],
+            "weights_source": regime_info["weights_source"],
         },
         "gold_guidance": {
-            "regime": quadrant,
+            "regime": regime_info["gold_regime"],
             "etf": gold["etf"],
             "miners": gold["miners"],
             "note": GOLD_GUIDANCE_NOTE,
@@ -1235,6 +1970,16 @@ def main():
                        "source": "ApeWisdom (reddit mentions, 24h)", "as_of": None},
         "flows": {"status": "unavailable", "regions": [], "history": {},
                   "note": "flows not run", "method": FLOW_METHOD, "as_of": None},
+        "quarterly": {},
+        "inflection_scan": {"status": "unavailable", "as_of": None,
+                            "total_scanned": 0, "count": 0,
+                            "insufficient": 0, "unavailable": 0,
+                            "candidates": [],
+                            "reddit_scanned": 0, "reddit_excluded_etf": 0,
+                            "reddit_excluded_tickers": [], "reddit_rows": [],
+                            "note": "inflection scan not run"},
+        "sotp": {"status": "unavailable", "as_of": None, "rows": [],
+                 "method": SOTP_METHOD, "note": "SOTP not run"},
         "disclaimer": "For quantitative research only. Does not constitute investment advice.",
     }
     for market, stocks in UNIVERSE.items():
@@ -1285,6 +2030,40 @@ def main():
         result["flows"] = {"status": "unavailable", "regions": [], "history": {},
                            "note": f"Flows unavailable: {e}",
                            "method": FLOW_METHOD, "as_of": regime_info["as_of"]}
+
+    # Tier 1 inflection scan (broad + Reddit top 10 excl. ETFs; display only); never fails the run.
+    try:
+        scan, qcache = build_inflection_scan(result["reddit_hot"].get("rows") or [])
+        result["inflection_scan"] = scan
+        result["quarterly"] = qcache
+        print(f"[inflection] status={scan['status']} scanned={scan['total_scanned']} "
+              f"candidates={scan['count']} insufficient={scan['insufficient']} "
+              f"unavailable={scan['unavailable']} "
+              f"reddit_scanned={scan['reddit_scanned']} "
+              f"reddit_excluded_etf={scan['reddit_excluded_etf']}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] inflection scan failed: {e}")
+        result["inflection_scan"] = {"status": "unavailable", "as_of": None,
+                                     "total_scanned": 0, "count": 0,
+                                     "insufficient": 0, "unavailable": 0,
+                                     "candidates": [],
+                                     "reddit_scanned": 0, "reddit_excluded_etf": 0,
+                                     "reddit_excluded_tickers": [], "reddit_rows": [],
+                                     "note": f"Inflection scan failed: {e}"}
+        try:
+            with open("data/market_data.json", encoding="utf-8") as f:
+                result["quarterly"] = json.load(f).get("quarterly") or {}
+        except Exception:
+            result["quarterly"] = {}
+
+    # Tier 2 SOTP deep dive (curated watchlist; display only); never fails the run.
+    try:
+        result["sotp"] = build_sotp()
+        print(f"[sotp] status={result['sotp']['status']} rows={len(result['sotp']['rows'])}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] sotp failed: {e}")
+        result["sotp"] = {"status": "unavailable", "as_of": None, "rows": [],
+                          "method": SOTP_METHOD, "note": f"SOTP unavailable: {e}"}
 
     result = sanitize(result)
     # Data version: first 12 hex chars of sha256 of the canonical JSON bytes
