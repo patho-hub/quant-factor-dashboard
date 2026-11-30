@@ -18,10 +18,20 @@ Scoring model:
   - Rotation: sector-level aggregated momentum/value/quality/low-vol with Lead/Improving/
     Lagging/Weakening signals.
   - Validation: cross-sectional factor correlation + coverage (lightweight, single snapshot).
+  - Regime: auto-classified from market proxies (SPY-TLT growth, GLD+USO inflation);
+    manual override via REGIME_OVERRIDE, fallback to the manual "Late Expansion" label.
+  - Events: live Yahoo news for benchmarks + top-5 names per market, plus the static
+    macro calendar. No sentiment/impact is inferred — news items carry no impact field.
+  - Integrity: top-level data_version (sha256 of the canonical result JSON, first 12 hex)
+    and as_of (last SPY trading day).
+  - Spot-check: finvizfinance P/B and P/E vs yfinance for 5 tickers (never fails the run).
+  - Gold guidance table by regime; sector rows carry raw-input medians; each stock
+    record carries its currency.
 
 This script is for quantitative research only; it does not constitute investment advice.
 """
 
+import hashlib
 import json
 import warnings
 from datetime import datetime, timezone
@@ -36,6 +46,7 @@ warnings.filterwarnings("ignore")
 
 # ---------------------------------------------------------------------------
 # Universe (yfinance tickers) — validated against live Yahoo history before inclusion.
+# 162 names: PAAS removed from gold (silver, not gold) and SVM.TO removed from ca.
 # ---------------------------------------------------------------------------
 UNIVERSE = {
     "us": [
@@ -117,7 +128,6 @@ UNIVERSE = {
         {"ticker": "WSP.TO", "name": "WSP Global"},
         {"ticker": "AC.TO",  "name": "Air Canada"},
         {"ticker": "WPM.TO", "name": "Wheaton Precious Metals"},
-        {"ticker": "SVM.TO", "name": "Silvercorp Metals"},
         {"ticker": "L.TO",   "name": "Loblaw Companies"},
         {"ticker": "MRU.TO", "name": "Metro Inc."},
         {"ticker": "QSR.TO", "name": "Restaurant Brands Intl"},
@@ -204,7 +214,6 @@ UNIVERSE = {
         {"ticker": "GDXJ",  "name": "VanEck Junior Gold Miners ETF"},
         {"ticker": "NEM",    "name": "Newmont Corp."},
         {"ticker": "AU",     "name": "AngloGold Ashanti"},
-        {"ticker": "PAAS",  "name": "Pan American Silver"},
         {"ticker": "WPM.TO","name": "Wheaton Precious Metals"},
         {"ticker": "GLDM",  "name": "SPDR Gold MiniShares"},
         {"ticker": "KGC",   "name": "Kinross Gold"},
@@ -221,6 +230,28 @@ REGIME_WEIGHTS = {
 }
 CURRENT_REGIME = "Late Expansion / Defensive Tilt"
 ACTIVE_WEIGHTS = REGIME_WEIGHTS["expansion"]
+
+# Auto regime classifier: "auto" classifies from market proxies each run.
+# Set REGIME_OVERRIDE to a quadrant key ("expansion" / "recovery" /
+# "stagflation" / "recession") to force that regime instead (source =
+# "manual override"). Leave it None for automatic classification.
+REGIME_MODE = "auto"
+REGIME_OVERRIDE = None
+REGIME_DISPLAY = {
+    "expansion": "Expansion",
+    "recovery": "Recovery",
+    "stagflation": "Stagflation",
+    "recession": "Recession",
+}
+
+# Gold allocation guidance by macro regime (research starting point only).
+GOLD_GUIDANCE = {
+    "recovery":   {"etf": "3–5%",  "miners": "2–3%"},
+    "expansion":  {"etf": "2–4%",  "miners": "1–3%"},
+    "stagflation":{"etf": "8–12%", "miners": "3–5%"},
+    "recession":  {"etf": "8–12%", "miners": "2–4%"},
+}
+GOLD_GUIDANCE_NOTE = "Guidance by macro regime; research reference only, not investment advice."
 
 # Sector normalization: Yahoo sector -> broad sector bucket.
 SECTOR_MAP = {
@@ -240,9 +271,10 @@ SECTOR_MAP = {
 
 # Miners / precious-metal names Yahoo sometimes mis-files under Financial Services;
 # force them into Materials so sector-neutral scoring groups them correctly.
+# (PAAS and SVM.TO removed with the universe cleanup; WPM.TO stays.)
 MINER_TICKERS = {
-    "GOLD", "NEM", "AU", "KGC", "HMY", "PAAS", "FNV", "FM.TO", "RIO.L",
-    "SVM.TO", "WPM.TO", "AEM.TO", "GDX", "GDXJ",
+    "GOLD", "NEM", "AU", "KGC", "HMY", "FNV", "FM.TO", "RIO.L",
+    "WPM.TO", "AEM.TO", "GDX", "GDXJ",
 }
 
 # Industry-specific factor weight profiles (sum = 1.00). Applied on top of
@@ -263,6 +295,8 @@ SECTOR_PROFILES = {
 # Benchmark per market for backtest comparison.
 BENCHMARK = {"us": "SPY", "ca": "XIC.TO", "eu": "IEUR", "gold": "GLD"}
 
+# Static macro calendar (unchanged). In the output JSON this list is the
+# "calendar" half of "events"; the other half is live Yahoo news.
 EVENTS = [
     {"title": "Fed FOMC meeting & dot-plot", "date": "Scheduled", "impact": "neutral",
      "source": "Jin10 calendar", "note": "Watch dot-plot and statement wording; real rates drive gold ETFs."},
@@ -277,6 +311,18 @@ ETF_TICKERS = {"GLD", "IAU", "GLDM", "GDX", "GDXJ"}
 
 PE_MIN, PE_MAX = 0.0, 300.0
 DIV_YIELD_MAX = 0.20
+
+# News feed: 4 benchmarks + top-5 holdings per market by total_score.
+NEWS_BENCHMARKS = ["SPY", "XIC.TO", "IEUR", "GLD"]
+NEWS_MAX_ITEMS = 15
+
+# Finviz spot-check tickers (yfinance values are reused from fetch_one).
+FINVIZ_TICKERS = ["NVDA", "JPM", "RY.TO", "ASML.AS", "GLD"]
+
+# yfinance fundamentals already fetched by fetch_one, keyed by ticker:
+# {"pe": float|None, "pb": float|None}. The finviz check reads this cache
+# so it never re-fetches yfinance info.
+_YF_FUNDAMENTALS = {}
 
 
 def safe_float(v):
@@ -317,7 +363,354 @@ def sector_neutral_score(df: pd.DataFrame, col: str, group: str = "sector") -> p
     return out.fillna(5.0)
 
 
-def fetch_one(stock: dict) -> dict:
+# ---------------------------------------------------------------------------
+# Auto regime classifier (market proxies; ported from the multifactor system).
+#
+#   growth proxy    = SPY 3m momentum - TLT 3m momentum
+#   inflation proxy = GLD+USO equal-weight basket 3m momentum, computed as the
+#                     average of EACH name's own 3m return (each series dropna'd
+#                     first). Averaging the two 3m returns is NOT the same as
+#                     taking the 3m return of a daily-return basket — the
+#                     per-name-first order is the intended (bug-fixed) one.
+#   3m momentum     = last close / close 63 trading days earlier - 1
+#                     (iloc[-64] vs iloc[-1]; needs >= 65 rows of 6mo history).
+#   quadrant        = (+,+) expansion; (+,-) recovery; (-,+) stagflation;
+#                     (-,-) recession.
+# Reference (Nov 27 close): growth -0.0434, inflation -0.0575 -> recession.
+# On any fetch/compute failure: fall back to CURRENT_REGIME with expansion
+# weights (source="fallback"). REGIME_OVERRIDE forces a quadrant
+# (source="manual override"); proxies are still computed when possible so
+# the output stays transparent, but the override decides the quadrant.
+# ---------------------------------------------------------------------------
+def _mom_3m(series):
+    """3m momentum = last close / close 63 trading days earlier - 1; None if <65 rows."""
+    if series is None:
+        return None
+    s = series.dropna()
+    if len(s) < 65:
+        return None
+    older, newer = s.iloc[-64], s.iloc[-1]
+    if older == 0 or pd.isna(older) or pd.isna(newer):
+        return None
+    return float(newer / older - 1)
+
+
+def _fetch_close_6mo(ticker):
+    """Return (Close Series, last-date 'YYYY-MM-DD' or None) for 6mo daily history."""
+    try:
+        hist = yf.Ticker(ticker).history(period="6mo")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] regime history failed {ticker}: {e}")
+        return None, None
+    if hist is None or hist.empty:
+        return None, None
+    try:
+        close = hist["Close"]
+    except Exception:  # noqa: BLE001
+        return None, None
+    if isinstance(close, pd.DataFrame):
+        close = close.iloc[:, 0]
+    close = pd.to_numeric(close, errors="coerce").dropna()
+    if close.empty:
+        return None, None
+    try:
+        last_date = pd.to_datetime(close.index[-1]).strftime("%Y-%m-%d")
+    except Exception:  # noqa: BLE001
+        last_date = None
+    return close, last_date
+
+
+def classify_regime():
+    """Classify the macro regime from market proxies.
+
+    Returns dict with quadrant, display, weights, growth_proxy,
+    inflation_proxy, source ("auto" | "manual override" | "fallback")
+    and as_of (last SPY trading day, 'YYYY-MM-DD' or None).
+    """
+    growth_proxy = inflation_proxy = None
+    as_of = None
+    try:
+        spy, as_of = _fetch_close_6mo("SPY")
+        tlt, _ = _fetch_close_6mo("TLT")
+        gld, _ = _fetch_close_6mo("GLD")
+        uso, _ = _fetch_close_6mo("USO")
+        spy_mom = _mom_3m(spy)
+        tlt_mom = _mom_3m(tlt)
+        gld_mom = _mom_3m(gld)
+        uso_mom = _mom_3m(uso)
+        if spy_mom is not None and tlt_mom is not None:
+            growth_proxy = round(spy_mom - tlt_mom, 4)
+        # Equal-weight basket: average each name's own 3m return.
+        # If only one of GLD/USO has data, use that one alone.
+        moms = [m for m in (gld_mom, uso_mom) if m is not None]
+        if moms:
+            inflation_proxy = round(sum(moms) / len(moms), 4)
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] regime classify failed: {e}")
+        growth_proxy = inflation_proxy = None
+
+    if REGIME_OVERRIDE is not None and REGIME_OVERRIDE not in REGIME_WEIGHTS:
+        print(f"[warn] REGIME_OVERRIDE={REGIME_OVERRIDE!r} is not a quadrant key; ignoring it")
+    if REGIME_OVERRIDE in REGIME_WEIGHTS:
+        quadrant = REGIME_OVERRIDE
+        return {
+            "quadrant": quadrant,
+            "display": REGIME_DISPLAY[quadrant],
+            "weights": dict(REGIME_WEIGHTS[quadrant]),
+            "growth_proxy": growth_proxy,
+            "inflation_proxy": inflation_proxy,
+            "source": "manual override",
+            "as_of": as_of,
+        }
+    if growth_proxy is None or inflation_proxy is None:
+        return {
+            "quadrant": "expansion",
+            "display": CURRENT_REGIME,
+            "weights": dict(REGIME_WEIGHTS["expansion"]),
+            "growth_proxy": growth_proxy,
+            "inflation_proxy": inflation_proxy,
+            "source": "fallback",
+            "as_of": as_of,
+        }
+    if growth_proxy >= 0 and inflation_proxy >= 0:
+        quadrant = "expansion"
+    elif growth_proxy >= 0:
+        quadrant = "recovery"
+    elif inflation_proxy >= 0:
+        quadrant = "stagflation"
+    else:
+        quadrant = "recession"
+    return {
+        "quadrant": quadrant,
+        "display": REGIME_DISPLAY[quadrant],
+        "weights": dict(REGIME_WEIGHTS[quadrant]),
+        "growth_proxy": growth_proxy,
+        "inflation_proxy": inflation_proxy,
+        "source": "auto",
+        "as_of": as_of,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Real news feed (yfinance .news).
+#
+# yfinance's .news shape varies by version:
+#   flat   — {"title", "publisher", "providerPublishTime" (epoch s), "link"}
+#   nested — {"content": {"title", "provider": {"displayName"},
+#                         "pubDate" (ISO str or epoch), "canonicalUrl": {"url"}}}
+# Both shapes are handled. No impact/sentiment field is ever added — that
+# would be fabricated. Each ticker fetch is wrapped in try/except; the whole
+# feed never fails the run.
+# ---------------------------------------------------------------------------
+def _parse_news_time(value):
+    """Return (ISO-8601 UTC str or None, aware datetime or None)."""
+    if value is None:
+        return None, None
+    dt = None
+    if isinstance(value, bool):
+        return None, None
+    if isinstance(value, (int, float)):
+        ts = float(value)
+        if ts > 1e11:  # milliseconds -> seconds
+            ts = ts / 1000.0
+        try:
+            dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            return None, None
+    elif isinstance(value, datetime):
+        dt = value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+    elif isinstance(value, str):
+        s = value.strip()
+        if not s:
+            return None, None
+        if s.lstrip("-").isdigit():
+            return _parse_news_time(int(s))
+        try:
+            dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except ValueError:
+            return None, None
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+    else:
+        return None, None
+    dt = dt.astimezone(timezone.utc)
+    return dt.isoformat(), dt
+
+
+def _parse_news_item(item, ticker):
+    """Normalize one raw yfinance news dict to the output shape (plus _sort_dt)."""
+    if not isinstance(item, dict):
+        return None
+    content = item.get("content") if isinstance(item.get("content"), dict) else None
+    if content is not None:
+        title = content.get("title")
+        provider = content.get("provider")
+        publisher = provider.get("displayName") if isinstance(provider, dict) else provider
+        pub = content.get("pubDate")
+        if pub is None:
+            pub = content.get("providerPublishTime") or item.get("providerPublishTime")
+        url = None
+        canonical = content.get("canonicalUrl")
+        if isinstance(canonical, dict):
+            url = canonical.get("url")
+        elif isinstance(canonical, str):
+            url = canonical
+        if not url:
+            click = content.get("clickThroughUrl")
+            if isinstance(click, dict):
+                url = click.get("url")
+            elif isinstance(click, str):
+                url = click
+    else:
+        title = item.get("title")
+        publisher = item.get("publisher")
+        if isinstance(publisher, dict):
+            publisher = publisher.get("displayName") or publisher.get("name")
+        pub = item.get("providerPublishTime")
+        if pub is None:
+            pub = item.get("pubDate")
+        url = item.get("link") or item.get("url")
+    if not title or not isinstance(title, str):
+        return None
+    title = title.strip()
+    if not title:
+        return None
+    iso, dt = _parse_news_time(pub)
+    return {
+        "title": title,
+        "publisher": publisher if isinstance(publisher, str) and publisher.strip() else None,
+        "date": iso,
+        "ticker": ticker,
+        "url": url if isinstance(url, str) and url.strip() else None,
+        "_sort_dt": dt,
+    }
+
+
+def fetch_news(stocks_by_market):
+    """Live news for the 4 benchmarks + top-5 holdings per market by total_score.
+
+    Dedupes by title (fallback url), keeps the latest 15 by publish time
+    desc (undated items sort last). Never raises.
+    """
+    try:
+        tickers = list(NEWS_BENCHMARKS)
+        for market in ("us", "ca", "eu", "gold"):
+            for rec in (stocks_by_market.get(market) or [])[:5]:
+                t = rec.get("ticker") if isinstance(rec, dict) else None
+                if t:
+                    tickers.append(t)
+        ordered, seen_tickers = [], set()
+        for t in tickers:
+            if t not in seen_tickers:
+                seen_tickers.add(t)
+                ordered.append(t)
+        seen_keys = set()
+        scored = []
+        for t in ordered:
+            try:
+                raw = yf.Ticker(t).news
+            except Exception as e:  # noqa: BLE001
+                print(f"[warn] news failed {t}: {e}")
+                continue
+            if not isinstance(raw, list):
+                continue
+            for item in raw:
+                try:
+                    parsed = _parse_news_item(item, t)
+                except Exception:  # noqa: BLE001
+                    continue
+                if parsed is None:
+                    continue
+                key = parsed["title"].strip().lower() or (parsed["url"] or "")
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                dt = parsed.pop("_sort_dt")
+                scored.append((dt, parsed))
+        scored.sort(key=lambda x: x[0] or datetime(1970, 1, 1, tzinfo=timezone.utc),
+                    reverse=True)
+        return [d for _, d in scored[:NEWS_MAX_ITEMS]]
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] news feed failed: {e}")
+        return []
+
+
+# ---------------------------------------------------------------------------
+# Finviz spot-check: yfinance trailingPE / priceToBook (already fetched in
+# fetch_one, reused from _YF_FUNDAMENTALS — never re-fetched) vs
+# finvizfinance quote P/E and P/B. finvizfinance may not be installed and
+# may block or lack a ticker (e.g. .TO names); the whole step is wrapped so
+# it can never fail the run. diff_pct = (finviz - yfinance) / yfinance * 100
+# when both are present and yfinance != 0, else null.
+# ---------------------------------------------------------------------------
+def _parse_finviz_number(v):
+    """Parse a finvizfinance fundament value; '-' / '' / 'N/A' mean missing."""
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return None if (isinstance(v, float) and np.isnan(v)) else float(v)
+    s = str(v).strip().replace(",", "")
+    if s in ("", "-", "--", "N/A", "n/a", "None", "nan"):
+        return None
+    if s.endswith("%"):
+        s = s[:-1]
+    try:
+        return float(s)
+    except (TypeError, ValueError):
+        return None
+
+
+def build_finviz_check():
+    """Return {"status", "rows", "note"}; status is ok | blocked | failed."""
+    try:
+        from finvizfinance.quote import finvizfinance
+    except Exception as e:  # noqa: BLE001
+        return {"status": "blocked", "rows": [],
+                "note": f"finvizfinance unavailable (import failed): {e}"}
+    try:
+        rows = []
+        partial_failures = []
+        for ticker in FINVIZ_TICKERS:
+            yf_vals = _YF_FUNDAMENTALS.get(ticker, {})
+            finviz_vals = {"pb": None, "pe": None}
+            try:
+                q = finvizfinance(ticker)
+                d = q.ticker_fundament()
+                if isinstance(d, dict):
+                    finviz_vals["pb"] = _parse_finviz_number(d.get("P/B"))
+                    finviz_vals["pe"] = _parse_finviz_number(d.get("P/E"))
+                else:
+                    partial_failures.append(ticker)
+            except Exception as e:  # noqa: BLE001
+                print(f"[warn] finviz failed {ticker}: {e}")
+                partial_failures.append(ticker)
+            for metric in ("pb", "pe"):
+                yv = safe_float(yf_vals.get(metric))
+                fv = finviz_vals[metric]
+                diff = None
+                if yv is not None and fv is not None and yv != 0:
+                    diff = round((fv - yv) / yv * 100, 2)
+                rows.append({"ticker": ticker, "metric": metric,
+                             "yfinance": yv, "finviz": fv, "diff_pct": diff})
+        any_finviz = any(r["finviz"] is not None for r in rows)
+        if any_finviz:
+            status = "ok"
+            note = ("Compared yfinance trailingPE/priceToBook vs finvizfinance "
+                    "P/E and P/B; '-' treated as missing.")
+            if partial_failures:
+                note += f" No finviz data for: {', '.join(partial_failures)}."
+        else:
+            status = "blocked"
+            note = ("No finviz values returned for any ticker "
+                    "(possibly blocked, rate-limited, or unsupported tickers).")
+        return {"status": status, "rows": rows, "note": note}
+    except Exception as e:  # noqa: BLE001
+        return {"status": "failed", "rows": [],
+                "note": f"finviz check failed: {e}"}
+
+def fetch_one(stock: dict, market: str = None) -> dict:
     t = yf.Ticker(stock["ticker"])
     info, hist = {}, pd.DataFrame()
     try:
@@ -334,6 +727,9 @@ def fetch_one(stock: dict) -> dict:
         pe = None
     pb = safe_float(info.get("priceToBook"))
     ev_ebitda = safe_float(info.get("enterpriseToEbitda"))
+
+    # Cache the yfinance fundamentals for the finviz spot-check (no re-fetch).
+    _YF_FUNDAMENTALS[stock["ticker"]] = {"pe": pe, "pb": pb}
 
     div_yield = safe_float(info.get("dividendYield"))
     if div_yield is None:
@@ -370,6 +766,19 @@ def fetch_one(stock: dict) -> dict:
     yahoo_sector = info.get("sector") or ""
     sector = normalize_sector(stock["ticker"], yahoo_sector)
 
+    # Currency: prefer Yahoo's own field; fall back by market (never guessed
+    # for Europe, where several currencies are in play — there it stays null).
+    currency = info.get("currency") or None
+    if not currency:
+        if market == "us":
+            currency = "USD"
+        elif market == "ca":
+            currency = "CAD"
+        elif market == "gold":
+            currency = "CAD" if stock["ticker"].endswith(".TO") else "USD"
+        elif stock["ticker"].endswith(".TO"):
+            currency = "CAD"
+
     return {
         "ticker": stock["ticker"],
         "name": stock["name"],
@@ -383,6 +792,7 @@ def fetch_one(stock: dict) -> dict:
         "roe": roe, "roa": roa, "margin": margin,
         "mom_12m": mom_12m, "mom_6m": mom_6m, "mom_1m": mom_1m,
         "vol": vol,
+        "currency": currency,
         "is_etf": stock["ticker"] in ETF_TICKERS,
     }
 
@@ -391,7 +801,7 @@ def build_market(market: str, stocks: list) -> dict:
     rows = []
     for s in stocks:
         try:
-            rows.append(fetch_one(s))
+            rows.append(fetch_one(s, market=market))
         except Exception as e:  # noqa: BLE001
             print(f"[warn] skipped {s['ticker']}: {e}")
     if not rows:
@@ -445,6 +855,7 @@ def build_market(market: str, stocks: list) -> dict:
             "price": safe_float(r["price"]),
             "pe": safe_float(r["pe"]),
             "div_yield": None if dy is None else round(dy * 100, 2),
+            "currency": r["currency"],
             "factors": factors,
             "total_score": total,
             "total_regime": total_regime,
@@ -469,6 +880,21 @@ def build_market(market: str, stocks: list) -> dict:
             sec: float(sum(row[k] * profile_for(sec)[k] for k in FACTOR_KEYS))
             for sec, row in df.groupby("sector")[FACTOR_KEYS].mean().iterrows()
         })
+        # Raw-input medians per sector (skipna; null when no non-null inputs).
+        # These are the unstandardized levels behind the score means above.
+        med = df.groupby("sector").agg(
+            median_pe=("pe", "median"),
+            median_roe=("roe", "median"),
+            median_margin=("margin", "median"),
+            median_mom12=("mom_12m", "median"),
+        )
+
+        def _med_raw(v):
+            return None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), 2)
+
+        def _med_pct(v, dp):
+            return None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v) * 100, dp)
+
         # Market-wide z for sector momentum to rank leaders/laggards.
         def mz(s):
             mu, sd = s.mean(), s.std()
@@ -497,6 +923,10 @@ def build_market(market: str, stocks: list) -> dict:
                 "quality": round(float(row["quality"]), 2),
                 "low_vol": round(float(row["lowvol"]), 2),
                 "sector_score": round(float(row["score"]), 2),
+                "median_pe": _med_raw(med.loc[sec, "median_pe"]) if sec in med.index else None,
+                "median_roe": _med_pct(med.loc[sec, "median_roe"], 1) if sec in med.index else None,
+                "median_margin": _med_pct(med.loc[sec, "median_margin"], 1) if sec in med.index else None,
+                "median_mom_12m": _med_pct(med.loc[sec, "median_mom12"], 2) if sec in med.index else None,
                 "signal": signal,
             })
         rot.sort(key=lambda x: x["sector_score"], reverse=True)
@@ -512,7 +942,6 @@ def build_market(market: str, stocks: list) -> dict:
 
     return {"stocks": records, "sectors": rot, "validation": validation}
 
-
 def sanitize(obj):
     if isinstance(obj, dict):
         return {k: sanitize(v) for k, v in obj.items()}
@@ -524,16 +953,45 @@ def sanitize(obj):
 
 
 def main():
+    global ACTIVE_WEIGHTS
+    # Auto regime first: build_market's total_regime (and the sector-profile
+    # fallback) read the module-global ACTIVE_WEIGHTS, so it must be set
+    # before any market is built.
+    regime_info = classify_regime()
+    ACTIVE_WEIGHTS = regime_info["weights"]
+    quadrant = regime_info["quadrant"]
+    gold = GOLD_GUIDANCE[quadrant]
+    print(f"[regime] quadrant={quadrant} source={regime_info['source']} "
+          f"growth={regime_info['growth_proxy']} "
+          f"inflation={regime_info['inflation_proxy']} as_of={regime_info['as_of']}")
+
     result = {
-        "regime": CURRENT_REGIME,
+        "regime": regime_info["display"],
         "factor_weights": ACTIVE_WEIGHTS,
+        "regime_detail": {
+            "growth_proxy": regime_info["growth_proxy"],
+            "inflation_proxy": regime_info["inflation_proxy"],
+            "source": regime_info["source"],
+            "quadrant": quadrant,
+        },
+        "gold_guidance": {
+            "regime": quadrant,
+            "etf": gold["etf"],
+            "miners": gold["miners"],
+            "note": GOLD_GUIDANCE_NOTE,
+            "table": {k: dict(v) for k, v in GOLD_GUIDANCE.items()},
+        },
         "benchmark": BENCHMARK,
         "update_time": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "as_of": regime_info["as_of"],
+        "data_version": None,
         "stocks": {},
         "sectors": {},
         "validation": {},
         "backtest": {},
-        "events": EVENTS,
+        "events": {"news": [], "calendar": [dict(e) for e in EVENTS]},
+        "finviz_check": {"status": "failed", "rows": [],
+                         "note": "finviz check not run"},
         "disclaimer": "For quantitative research only. Does not constitute investment advice.",
     }
     for market, stocks in UNIVERSE.items():
@@ -548,7 +1006,30 @@ def main():
         print(f"[{market}] {len(out['stocks'])} stocks / {len(out['sectors'])} sectors / "
               f"bt periods={bt['metrics'].get('periods', 0)}")
 
+    # Real news (benchmarks + top-5 per market by total_score); never fails the run.
+    try:
+        result["events"] = {"news": fetch_news(result["stocks"]),
+                            "calendar": [dict(e) for e in EVENTS]}
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] events build failed: {e}")
+        result["events"] = {"news": [], "calendar": [dict(e) for e in EVENTS]}
+
+    # Finviz spot-check (reuses yfinance values already fetched); never fails the run.
+    try:
+        result["finviz_check"] = build_finviz_check()
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] finviz check failed: {e}")
+        result["finviz_check"] = {"status": "failed", "rows": [],
+                                  "note": f"finviz check failed: {e}"}
+
     result = sanitize(result)
+    # Data version: first 12 hex chars of sha256 of the canonical JSON bytes
+    # of the whole result EXCLUDING data_version itself (as_of and every
+    # other key are included), then inserted.
+    _hash_src = {k: v for k, v in result.items() if k != "data_version"}
+    canonical = json.dumps(_hash_src, sort_keys=True, separators=(",", ":"),
+                           ensure_ascii=False)
+    result["data_version"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]
     with open("data/market_data.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False, allow_nan=False)
     print("Written data/market_data.json")
