@@ -4,8 +4,8 @@ A free, static-hosted multi-factor quant research dashboard. It scores a fixed u
 US equities (59), Canadian TSX stocks (49), European (incl. infrastructure) stocks (50), and
 gold ETFs / miners (13) — 171 rows, 170 unique (WPM.TO is duplicated in CA and gold; known,
 left as is) — on four factors — **Value, Quality, Momentum, Low Volatility** — with
-regime-aware factor weights. It also shows Reddit hot stocks and estimated regional
-ETF fund flows as display-only context panels.
+regime-aware factor weights. It also shows Reddit hot stocks, estimated regional
+ETF fund flows, and a two-tier inflection-point panel as display-only context panels.
 
 > For quantitative research only. Does not constitute investment advice.
 
@@ -88,10 +88,150 @@ Neither panel feeds factor scores or the backtest; both are context only.
   is a paid enterprise API (a trial key `TEST` exists, restricted by date range and region).
   Wiring it would replace the snapshot proxy with real flows.
 
+## Inflection points · 业务转折点 (display only, D batch)
+
+Two tiers. Neither feeds factor scores or the backtest; both are context only.
+
+**Tier 1 — 转折扫描 (broad, all 171 names).** For every stock in the universe (ETFs
+skipped — GLD/IAU/GLDM/GDX/GDXJ have no quarterly financials; WPM.TO scanned once),
+the loader fetches yfinance `quarterly_financials` (Total Revenue, Operating Income —
+falling back to Total Operating Income As Reported) plus annual `financials` (Total
+Revenue). A ticker flags when BOTH hold on the latest quarter:
+
+- **收入加速 (accelerating):** latest-quarter revenue YoY growth > last fiscal year's
+  annual revenue growth (and > 0).
+- **利润率扩张 (margin_expanding):** latest-quarter operating margin > year-ago
+  operating margin.
+
+The year-ago quarter is matched by **date** (latest quarter-end minus ~365 days,
+tolerance 60 days), not by position — yfinance quarterly rows contain NaN gaps (e.g.
+AMZN 2026-06-30 revenue is blank), so positional indexing would compare the wrong
+quarters. A flag is a **candidate, not a verdict**: a cyclical upswing (e.g. a miner in
+a commodity rally) trips the same two conditions. Missing data → status `insufficient`,
+signal false; fetch failure → `unavailable`. Nothing is fabricated or imputed. Banks
+(e.g. RY.TO) report no quarterly Operating Income row in yfinance and come back
+`insufficient` by design. Candidates are sorted by (quarterly YoY − annual growth)
+descending, top 15 shown; the panel header shows `count / total_scanned` plus the
+insufficient/unavailable counts.
+
+**Tier 1 extension — Reddit 十大热门（除 ETF） (D2 batch).** The day's ApeWisdom
+top 10 (same source as the Reddit 热门 panel, at data-generation time) is scanned
+with the identical two conditions. ETFs are excluded outright — by yfinance
+`quoteType == "ETF"` for out-of-universe names, with a hard-coded skip-list
+(`REDDIT_ETF_SKIP`: SPY/QQQ/VOO/VTI and other common ETFs) as fallback when
+`info` is unavailable — and never appear in the scan output. Names already in
+the 171-name universe reuse the main scan and are flagged (`reddit: true`);
+names outside the universe go through the same `_quarterly_snapshot` cache
+(7-day TTL, 0.4s pacing) and the same signal math; missing data →
+`insufficient`/`unavailable`, signal false, nothing fabricated. The panel shows
+a separate "Reddit 十大热门（除 ETF）" subsection with each name's YoY growth,
+annual growth, OI margin change and signal, plus a note stating how many Reddit
+names were scanned and how many ETFs were excluded. Display-only, never a
+factor input.
+
+Rate-limit safety: per-ticker quarterly snapshots `{rev_t, rev_t4, oi_t, oi_t4,
+rev_growth_prev, as_of, q_end}` are cached inside `market_data.json` under `quarterly`
+(the file the workflow already commits — same pattern as `flows.history`) and carried
+forward while `as_of` is < 7 days old; only stale tickers are refetched, with a 0.4s
+pause between uncached yfinance calls. Quarterly data only changes after earnings, so
+a weekly refresh cadence is enough.
+
+**Tier 2 — SOTP 深研 (curated watchlist, 10 names).** AMZN, GOOGL, MSFT, AAPL, META,
+BABA, ORCL, SHOP, SE, MELI. Names need not be in the factor universe. Segment figures
+live in the `SEGMENTS` dict in `scripts/fetch_data.py`, hand-maintained from 10-K /
+20-F / earnings releases — **all figures are FY2024** (fiscal year-ends differ per
+name; see each row's `as_of`). SOTP math:
+
+- `segment_value = segment revenue (TTM, $B) × segment EV/Sales`
+- `rest_value = (total revenue − segment revenue) × rest EV/Sales`
+- `implied EV = segment_value + rest_value`
+- `current EV = market cap + total debt − cash` (yfinance `info`, today; `null` if any
+  piece is missing → discount `null`). Currency guard: if Yahoo's reported cash
+  exceeds market cap, the EV is nulled — that means cash/debt are in local
+  currency, not USD (BABA: cash ¥427B vs USD market cap $219B; a mixed-currency
+  EV would be meaningless, so BABA's discount shows "—").
+
+**Multiples are assumptions, not facts** — the discount moves with them; each name's
+basis is recorded in its `multiple_basis` field and shown on the panel. Status
+thresholds (the basis is labelled on the panel):
+
+- OI share disclosed and positive: OI share > 50% AND revenue share > 15% AND segment
+  growth > company growth → **已转折**; OI share 30–50% → **接近**; else **未到**.
+- OI not disclosed: revenue share > 25% AND segment growth > company growth AND segment
+  margin > company margin → **已转折（收入口径）**; revenue share ≥ 15% AND segment
+  growth > company growth → **接近（收入口径）**; else **未到**.
+- Loss-making segment: revenue share < 15% → **拖累** (a small money-losing side bet);
+  revenue share ≥ 15% with faster growth → **接近（收入口径）** (profit not yet
+  confirmed). META's Reality Labs is shown as a drag, not a growth engine.
+
+**Manual quarterly segment-update process.** After each earnings season, edit the
+`SEGMENTS` dict in `scripts/fetch_data.py`: update `total_rev`, `total_oi`,
+`seg_rev`, `seg_oi` (or `null` if undisclosed — never estimate), `seg_growth`,
+`co_growth`, `as_of`, and `source` from the new 10-K / 10-Q / earnings release.
+Review the multiples at the same time (a re-rating changes the assumption, not the
+fact). The workflow regenerates the panel on the next run — no workflow change needed.
+Segment figures are currently FY2024; FY2025 10-Ks have since been filed, so the next
+update should move the table to FY2025/TTM. ORCL uses the Cloud Services (IaaS+SaaS)
+sub-line ($19.77B, +25%) as its growth engine, not the broader Cloud and License
+segment ($44.46B, 84% of revenue) — the sub-line is the engine; Oracle's ASC 280
+segment margin excludes R&D/G&A and is not comparable to consolidated OI, so ORCL
+segment OI is left `null`.
+
+## Regime: proxy × bank consensus (blended when they disagree)
+
+The headline regime combines two independent inputs (user-confirmed rule: 分歧就用混合权重):
+
+- **Proxy (auto, live):** market proxies — growth = SPY 3m momentum minus TLT 3m
+  momentum; inflation = GLD+USO equal-weight 3m momentum. Both negative → 衰退,
+  growth ≥ 0 + inflation ≥ 0 → 扩张, growth ≥ 0 → 复苏, inflation ≥ 0 → 滞胀.
+  The proxy measures momentum, not levels, and is backward-looking.
+- **Bank consensus (manual table):** 14 US-cycle calls in `BANK_CONSENSUS`
+  (`scripts/fetch_data.py`) — the 8 global houses (Goldman Sachs, JPMorgan, Morgan
+  Stanley, Bank of America, UBS, Citigroup, Deutsche Bank, BlackRock) plus
+  Canada's Big Six (RBC, TD, BMO, Scotiabank, CIBC, National Bank), each with its
+  own wording, quadrant, as-of date and source publication (Nov 2026 outlooks).
+  Consensus quadrant = majority quadrant across the 14 calls; consensus label is
+  扩张后期 when the majority quadrant is 扩张 and a late majority (> half of the
+  expansion calls) are late-expansion. As of Nov 2026: all 14 map to 扩张, 9 of
+  them late (the 8 global houses + National Bank) → consensus **扩张后期**.
+
+**Combination rule:**
+
+- Proxy and banks agree → headline regime = that quadrant, weights = that
+  quadrant's weights, gold guidance = that quadrant's guidance. Confidence high.
+- Proxy and banks disagree → headline regime = **分歧**. Effective
+  `factor_weights` = 50/50 simple average of the two quadrants' weight vectors;
+  effective gold guidance = the two regimes' ranges averaged endpoint by endpoint
+  (e.g. 衰退 8–12% × 扩张 2–4% → ETF 5–8%; miners 2–4% × 1–3% → 1.5–3.5%),
+  labelled as blended. The panel shows both inputs (proxy quadrant + bank
+  consensus quadrant) and states the weights are blended.
+- `REGIME_OVERRIDE` (currently `None`) still takes precedence over both inputs
+  when set to a quadrant key; the panel then shows weights source "override".
+
+**Mapping caveat:** the quadrant mappings are the researcher's inference from each
+bank's wording, NOT the bank's own label. No Big Six bank explicitly labels its base
+case "late expansion"; Citi and BlackRock use no cycle-phase label at all. Entries
+where the mapping is inferred are flagged `ambiguous` in the table (shown with a
+`*` on the panel). Several figures rest on secondary reporting of paywalled notes —
+see the research reports' "Could not verify" sections:
+`workspace/research_notes/major-banks-macro-cycle-judgment-20261130-0650/report.md`
+and `workspace/research_notes/canadian-banks-macro-cycle-judgment-20261130-2050/report.md`.
+
+**Manual update process.** When new bank outlooks publish (roughly quarterly), edit
+the `BANK_CONSENSUS` entries in `scripts/fetch_data.py`: update each bank's `call`,
+`quadrant`, `late`, `as_of` and `source` from the new publication, and flag
+`ambiguous` where the bank used no cycle-phase label. The consensus, blend and panel
+update automatically on the next run — no workflow change needed. The proxy
+calculation and the per-quadrant weight tables (`REGIME_WEIGHTS`) are unchanged by
+this feature.
+
 ## Regime weights
 
-Edit `ACTIVE_WEIGHTS` / `REGIME_WEIGHTS` in `scripts/fetch_data.py` when the macro regime
-changes (recovery / expansion / stagflation / recession).
+`REGIME_WEIGHTS` in `scripts/fetch_data.py` holds the per-quadrant factor weights
+(recovery / expansion / stagflation / recession). The effective weights shown on the
+panel are the proxy weights, the bank-consensus weights (same table), or the 50/50
+blend when the two inputs disagree — see the section above. Set `REGIME_OVERRIDE`
+to a quadrant key to force that regime instead.
 
 ## Deploy (GitHub Pages, free)
 

@@ -29,12 +29,13 @@
         <div class="card px-3 py-2"><span class="text-gray-400">Updated: </span><span id="uptime" class="num">—</span><span id="data-meta" class="num text-gray-400"></span></div>
       </div>
     </header>
-    <!-- Regime detail: growth/inflation proxies + source (hidden when regime_detail absent) -->
-    <p id="regime-detail" class="text-xs text-gray-500 mb-6"></p>
+    <!-- Regime detail: proxies + proxy-vs-banks combination + bank table -->
+    <div id="regime-detail" class="text-xs text-gray-500 mb-6"></div>
 
     <section class="card p-4 mb-6">
       <h2 class="text-lg font-semibold mb-3">Current Factor Weights</h2>
       <div id="weights" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+      <p id="weights-source" class="text-xs text-gray-500 mt-3"></p>
     </section>
 
     <div class="flex gap-6 border-b border-gray-800 mb-4 overflow-x-auto">
@@ -175,6 +176,15 @@
       <p id="flows-note" class="text-xs text-gray-500 mt-3"></p>
     </section>
 
+    <!-- Inflection points: Tier 1 scan + Tier 2 SOTP (display only) -->
+    <section id="inflection-section" class="card p-4 mb-6 hidden">
+      <h2 class="text-lg font-semibold mb-3">业务转折点 <span id="inflection-status" class="text-sm font-normal text-gray-400"></span></h2>
+      <div id="inflection-scan"></div>
+      <div id="inflection-reddit" class="mt-6"></div>
+      <div id="inflection-sotp" class="mt-6"></div>
+      <p id="inflection-note" class="text-xs text-gray-500 mt-3"></p>
+    </section>
+
     <section class="card p-4 mb-6">
       <h2 class="text-lg font-semibold mb-3">Market Event Radar</h2>
       <div id="events-news" class="space-y-2 text-sm mb-2"></div>
@@ -221,18 +231,43 @@
       if (data.data_version) meta.push('Data v' + data.data_version);
       if (data.as_of) meta.push('As of ' + data.as_of);
       document.getElementById('data-meta').textContent = meta.length ? ' · ' + meta.join(' · ') : '';
-      // Regime detail: growth/inflation proxies + source label
+      // Regime detail: proxies + proxy-vs-banks combination + bank table
+      const QUADRANT_ZH = {recovery:'复苏', expansion:'扩张', stagflation:'滞胀', recession:'衰退', divergent:'分歧'};
+      const qname = q => QUADRANT_ZH[q] || q;
       const rd = data.regime_detail || null;
       const rdEl = document.getElementById('regime-detail');
       if (rd && (rd.growth_proxy !== undefined || rd.inflation_proxy !== undefined || rd.source || rd.quadrant)) {
         const parts = [];
-        if (rd.quadrant) parts.push('Quadrant: ' + rd.quadrant);
+        if (rd.quadrant) parts.push('Regime: ' + qname(rd.quadrant));
+        if (rd.proxy_quadrant) parts.push('Proxy: ' + qname(rd.proxy_quadrant));
+        const bc = rd.bank_consensus || null;
+        if (bc) parts.push('Banks: ' + (bc.label || qname(bc.quadrant)) + ` (${bc.late_count || 0}/${bc.total || 0} late)`);
         if (rd.growth_proxy !== null && rd.growth_proxy !== undefined) parts.push('Growth proxy: ' + rd.growth_proxy);
         if (rd.inflation_proxy !== null && rd.inflation_proxy !== undefined) parts.push('Inflation proxy: ' + rd.inflation_proxy);
         if (rd.source) parts.push('Source: ' + rd.source);
-        rdEl.textContent = parts.join(' · ');
+        if (rd.weights_source) parts.push('Weights: ' + rd.weights_source);
+        let html = `<p>${esc(parts.join(' · '))}</p>`;
+        if (bc && bc.banks && bc.banks.length) {
+          const anyAmb = bc.banks.some(b => b.ambiguous);
+          html += `<div class="overflow-x-auto mt-2"><table class="w-full text-xs"><thead><tr>
+            <th class="text-left text-gray-400 font-medium py-1 pr-2">Bank</th>
+            <th class="text-left text-gray-400 font-medium py-1 pr-2">Region</th>
+            <th class="text-left text-gray-400 font-medium py-1 pr-2">Call</th>
+            <th class="text-left text-gray-400 font-medium py-1 pr-2">Quadrant</th>
+            <th class="text-left text-gray-400 font-medium py-1">As of</th>
+          </tr></thead><tbody>` +
+          bc.banks.map(b => `<tr class="border-b border-gray-800/60">
+            <td class="py-1 pr-2 text-gray-300">${esc(b.bank)}</td>
+            <td class="py-1 pr-2">${esc(b.region)}</td>
+            <td class="py-1 pr-2">${esc(b.call)}${b.ambiguous ? ' <span class="text-amber-400">*</span>' : ''}</td>
+            <td class="py-1 pr-2">${esc(b.quadrant_zh || b.quadrant)}${b.late ? ' (late)' : ''}</td>
+            <td class="py-1">${esc(b.as_of || '')}</td>
+          </tr>`).join('') + `</tbody></table>` +
+          (anyAmb ? `<p class="mt-1">* Quadrant mapping is the researcher's inference from the bank's wording, not the bank's own label. Consensus = majority quadrant across ${bc.total} banks.</p>` : '') + `</div>`;
+        }
+        rdEl.innerHTML = html;
       } else {
-        rdEl.textContent = '';
+        rdEl.innerHTML = '';
       }
       if (data.disclaimer) document.getElementById('disclaimer').textContent = data.disclaimer;
 
@@ -242,8 +277,19 @@
           <div class="text-gray-400 text-xs mb-1">${FNAME[k]}</div>
           <div class="text-xl font-semibold">${Math.round((w[k]||0)*100)}%</div>
         </div>`).join('');
+      // Weights source: proxy / blended 50-50 / override
+      const wsEl = document.getElementById('weights-source');
+      if (wsEl) {
+        const bc2 = (data.regime_detail && data.regime_detail.bank_consensus) || null;
+        const ws = data.regime_detail ? data.regime_detail.weights_source : null;
+        if (ws === 'blended') wsEl.textContent = `权重来源：混合 50/50（proxy ${qname(data.regime_detail.proxy_quadrant)} × 大行 ${bc2 ? (bc2.label || qname(bc2.quadrant)) : ''}）`;
+        else if (ws === 'override') wsEl.textContent = '权重来源：手动覆盖（REGIME_OVERRIDE）';
+        else if (data.regime_detail && data.regime_detail.agreement === true) wsEl.textContent = `权重来源：proxy（大行一致：${bc2 ? (bc2.label || qname(bc2.quadrant)) : ''}）`;
+        else if (ws) wsEl.textContent = '权重来源：' + ws;
+        else wsEl.textContent = '';
+      }
 
-      renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderEvents();
+      renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderInflection(); renderEvents();
     }
 
     function renderRows() {
@@ -541,6 +587,130 @@
       }
       const notes = [fl.method, fl.note].filter(Boolean);
       document.getElementById('flows-note').textContent = notes.join(' ') + (fl.as_of ? ' · As of ' + fl.as_of : '');
+    }
+
+    // Inflection points: Tier 1 scan + Tier 2 SOTP (display only, never a factor input)
+    function renderInflection() {
+      const sec = document.getElementById('inflection-section');
+      const sc = data.inflection_scan || null;
+      const sp = data.sotp || null;
+      if (!sc && !sp) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      const statusBits = [];
+      if (sc && sc.status) statusBits.push('扫描 · ' + sc.status);
+      if (sp && sp.status) statusBits.push('SOTP · ' + sp.status);
+      document.getElementById('inflection-status').textContent = statusBits.length ? '· ' + statusBits.join(' · ') : '';
+
+      // Tier 1 scan table
+      const scanEl = document.getElementById('inflection-scan');
+      if (!sc) {
+        scanEl.innerHTML = '';
+      } else if (sc.status !== 'ok' || !(sc.candidates || []).length) {
+        scanEl.innerHTML = `<h3 class="text-gray-400 text-xs mb-2 uppercase">转折扫描</h3>
+          <p class="text-sm text-gray-400">${esc(sc.note || 'No inflection candidates this run.')}</p>`;
+      } else {
+        scanEl.innerHTML =
+          `<h3 class="text-gray-400 text-xs mb-2 uppercase">转折扫描</h3>
+          <p class="text-sm mb-2"><span class="num font-semibold text-emerald-400">${sc.count}</span>
+          <span class="text-gray-400"> / ${sc.total_scanned} 有转折信号</span>
+          <span class="text-gray-500 text-xs"> · 数据不足 ${sc.insufficient || 0} · 未取到 ${sc.unavailable || 0}</span></p>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">Ticker</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">最新季收入 YoY</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">去年全年增速</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">利润率变化 (pp)</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">状态</th>
+          </tr></thead><tbody>` +
+          sc.candidates.map(r => `<tr class="border-b border-gray-800/60">
+            <td class="px-2 py-2 num font-semibold">${esc(r.ticker)} <span class="text-gray-500 font-normal text-xs">${esc(r.market || '')}</span></td>
+            <td class="px-2 py-2 text-right num">${decPct(r.rev_growth_yoy, 1)}</td>
+            <td class="px-2 py-2 text-right num">${decPct(r.rev_growth_prev, 1)}</td>
+            <td class="px-2 py-2 text-right num ${r.oi_margin_change_pp > 0 ? 'text-emerald-400' : 'text-red-400'}">${r.oi_margin_change_pp == null ? '—' : (r.oi_margin_change_pp > 0 ? '+' : '') + Number(r.oi_margin_change_pp).toFixed(2) + ' pp'}</td>
+            <td class="px-2 py-2 text-center"><span class="text-emerald-400 text-xs">● 转折信号</span></td>
+          </tr>`).join('') + `</tbody></table></div>`;
+      }
+
+      // Reddit top-10 scan (excl. ETFs) — same signal as the universe scan
+      const rdEl = document.getElementById('inflection-reddit');
+      const rdRows = (sc && sc.reddit_rows) || [];
+      const rdStatus = r => {
+        if (r.status === 'candidate') return '<span class="text-emerald-400 text-xs">● 转折信号</span>';
+        if (r.status === 'insufficient') return '<span class="text-amber-400 text-xs">● 数据不足</span>';
+        if (r.status === 'unavailable') return '<span class="text-gray-500 text-xs">● 未取到</span>';
+        return '<span class="text-gray-400 text-xs">○ 无信号</span>';
+      };
+      if (!sc || !('reddit_rows' in sc)) {
+        rdEl.innerHTML = '';
+      } else if (!rdRows.length) {
+        rdEl.innerHTML = `<h3 class="text-gray-400 text-xs mb-2 uppercase">Reddit 十大热门（除 ETF）</h3>
+          <p class="text-sm text-gray-400">本轮无 Reddit 热门股可扫描（ApeWisdom 未返回数据或全部为 ETF）。</p>`;
+      } else {
+        rdEl.innerHTML =
+          `<h3 class="text-gray-400 text-xs mb-2 uppercase">Reddit 十大热门（除 ETF）</h3>
+          <p class="text-sm mb-2"><span class="text-gray-400">已扫描 ${sc.reddit_scanned || 0} 只 Reddit 热门股</span>
+          <span class="text-gray-500 text-xs"> · ETF 已排除${sc.reddit_excluded_etf ? ' ' + sc.reddit_excluded_etf + ' 只' : ''}</span></p>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">Ticker</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">最新季收入 YoY</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">去年全年增速</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">利润率变化 (pp)</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">状态</th>
+          </tr></thead><tbody>` +
+          rdRows.map(r => `<tr class="border-b border-gray-800/60">
+            <td class="px-2 py-2 num font-semibold">${esc(r.ticker)}${r.in_universe ? ' <span class="text-gray-500 font-normal text-xs">宇宙内</span>' : ''}${r.mentions != null ? `<div class="text-gray-500 font-normal text-xs">${Number(r.mentions).toLocaleString()} mentions</div>` : ''}</td>
+            <td class="px-2 py-2 text-right num">${decPct(r.rev_growth_yoy, 1)}</td>
+            <td class="px-2 py-2 text-right num">${decPct(r.rev_growth_prev, 1)}</td>
+            <td class="px-2 py-2 text-right num ${r.oi_margin_change_pp > 0 ? 'text-emerald-400' : 'text-red-400'}">${r.oi_margin_change_pp == null ? '—' : (r.oi_margin_change_pp > 0 ? '+' : '') + Number(r.oi_margin_change_pp).toFixed(2) + ' pp'}</td>
+            <td class="px-2 py-2 text-center">${rdStatus(r)}</td>
+          </tr>`).join('') + `</tbody></table></div>`;
+      }
+
+      // Tier 2 SOTP table
+      const sotpEl = document.getElementById('inflection-sotp');
+      const statusPill = s => {
+        if (s === '已转折' || s === '已转折（收入口径）') return '<span class="text-emerald-400">● ' + esc(s) + '</span>';
+        if (s === '接近' || s === '接近（收入口径）') return '<span class="text-amber-400">● ' + esc(s) + '</span>';
+        if (s === '拖累') return '<span class="text-red-400">● 拖累</span>';
+        return '<span class="text-gray-400">● 未到</span>';
+      };
+      if (!sp || !(sp.rows || []).length) {
+        sotpEl.innerHTML = `<h3 class="text-gray-400 text-xs mb-2 uppercase">SOTP 深研</h3>
+          <p class="text-sm text-gray-400">${esc((sp && sp.note) || 'SOTP data unavailable.')}</p>`;
+      } else {
+        sotpEl.innerHTML =
+          `<h3 class="text-gray-400 text-xs mb-2 uppercase">SOTP 深研</h3>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">公司</th>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">增长分部</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">收入占比</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">利润占比</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">分部增速</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">SOTP 折让</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">状态</th>
+          </tr></thead><tbody>` +
+          sp.rows.map(r => `<tr class="border-b border-gray-800/60">
+            <td class="px-2 py-2 num font-semibold">${esc(r.ticker)}<div class="text-gray-500 font-normal text-xs">${esc(r.name || '')}</div></td>
+            <td class="px-2 py-2 text-gray-300">${esc(r.segment || '—')}${r.note ? `<div class="text-gray-500 text-xs mt-0.5">${esc(r.note)}</div>` : ''}</td>
+            <td class="px-2 py-2 text-right num">${decPct(r.seg_rev_share, 1)}</td>
+            <td class="px-2 py-2 text-right num">${decPct(r.seg_oi_share, 1)}</td>
+            <td class="px-2 py-2 text-right num">${decPct(r.seg_growth, 1)}</td>
+            <td class="px-2 py-2 text-right num ${r.sotp_discount == null ? '' : (r.sotp_discount > 0 ? 'text-emerald-400' : 'text-red-400')}">${r.sotp_discount == null ? '—' : (r.sotp_discount > 0 ? '+' : '') + (Number(r.sotp_discount) * 100).toFixed(1) + '%'}</td>
+            <td class="px-2 py-2 text-center text-sm">${statusPill(r.status)}</td>
+          </tr>`).join('') + `</tbody></table></div>` +
+          `<p class="text-xs text-gray-500 mt-2">倍数假设（EV/Sales，分部／其余）：` +
+          sp.rows.map(r => `${esc(r.ticker)} ${r.seg_multiple == null ? '—' : r.seg_multiple + 'x'}／${r.rest_multiple == null ? '—' : r.rest_multiple + 'x'}`).join('； ') +
+          `。倍数为主观假设，折让随倍数大幅变动。</p>` +
+          `<p class="text-xs text-gray-500 mt-1">分部数据为 FY2024：AMZN／GOOGL／META／SHOP／SE／MELI 截至 31 Dec 2024；MSFT 截至 30 Jun 2024；AAPL 截至 28 Sep 2024；BABA 截至 31 Mar 2024；ORCL 截至 31 May 2024。当前市值取自 yfinance。</p>`;
+      }
+      const notes = [];
+      if (sc && sc.note) notes.push(sc.note);
+      if (sc && sc.reddit_scanned != null) {
+        notes.push(`Reddit 十大热门（除 ETF）：已扫描 ${sc.reddit_scanned} 只` +
+          (sc.reddit_excluded_etf ? `，排除 ETF ${sc.reddit_excluded_etf} 只` : '') + '。');
+      }
+      if (sp && sp.method) notes.push(sp.method);
+      if (sp && sp.note) notes.push(sp.note);
+      document.getElementById('inflection-note').textContent = notes.join(' ') + ((sc && sc.as_of) ? ' · 扫描日期 ' + sc.as_of : '');
     }
 
     function renderEvents() {
