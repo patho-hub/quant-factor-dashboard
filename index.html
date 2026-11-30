@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Multi-Factor Quant Dashboard · US / CA / EU / Gold</title>
-  <script src="https://fastly.jsdelivr.net/npm/tailwindcss@3.4.17/dist/tailwind.min.css"></script>
+  <script src="https://fastly.jsdelivr.net/npm/tailwindcss@3.4.17/dist/tailwind.min.js"></script>
   <style>
     body { background:#0a0e17; color:#e5e7eb; font-family:Inter,system-ui,-apple-system,sans-serif; }
     .card { background:#111827; border:1px solid #1f2937; border-radius:.75rem; }
@@ -419,13 +419,13 @@
           <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div class="bg-gray-900 rounded p-3 border border-gray-800">
               <div class="text-gray-400 text-xs mb-1">Split-half · 1st half excess</div>
-              <div class="text-lg font-semibold num">${decPct(sh.first_half_ann_excess)}</div></div>
+              <div class="text-lg font-semibold num">${pct(sh.first_half_ann_excess, 2)}</div></div>
             <div class="bg-gray-900 rounded p-3 border border-gray-800">
               <div class="text-gray-400 text-xs mb-1">Split-half · 2nd half excess</div>
-              <div class="text-lg font-semibold num">${decPct(sh.second_half_ann_excess)}</div></div>
+              <div class="text-lg font-semibold num">${pct(sh.second_half_ann_excess, 2)}</div></div>
             ${tpKeys.map(k => `<div class="bg-gray-900 rounded p-3 border border-gray-800">
               <div class="text-gray-400 text-xs mb-1">Top ${esc(k)}% excess</div>
-              <div class="text-lg font-semibold num">${decPct(tp[k])}</div></div>`).join('')}
+              <div class="text-lg font-semibold num">${pct(tp[k], 2)}</div></div>`).join('')}
           </div>`;
       }
 
