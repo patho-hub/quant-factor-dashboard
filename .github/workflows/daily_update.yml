@@ -5,6 +5,8 @@ on:
     # Vancouver (PT) weekdays ~16:30 close.
     # PST (UTC-8) -> 00:30 UTC next day; PDT (UTC-7) shifts to 23:30 UTC. Cron below targets PST.
     - cron: '30 0 * * 1-5'
+  push:
+    branches: [main]
   workflow_dispatch: {}
 
 permissions:
