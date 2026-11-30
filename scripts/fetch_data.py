@@ -235,7 +235,8 @@ DIV_YIELD_MAX = 0.20                  # dividend yield above 20% is treated as i
 
 
 def zscore_to_score(series: pd.Series) -> pd.Series:
-    """Cross-sectional z-score, winsorized, mapped to 0-10 (mean 5, std 2.5)."""
+    """Cross-sectional z-score, winsorized, mapped to 0-10 (mean 5, std 2.5).
+    Missing inputs fall back to the neutral 5.0 rather than leaking NaN."""
     s = pd.to_numeric(series, errors="coerce")
     if s.dropna().empty:
         return pd.Series([5.0] * len(s), index=s.index)
@@ -243,7 +244,8 @@ def zscore_to_score(series: pd.Series) -> pd.Series:
     if sd == 0 or np.isnan(sd):
         return pd.Series([5.0] * len(s), index=s.index)
     z = ((s - mu) / sd).clip(-3, 3)
-    return (z * 2.5 + 5).clip(0, 10)
+    score = (z * 2.5 + 5).clip(0, 10)
+    return score.fillna(5.0)
 
 
 def safe_float(v):
@@ -377,7 +379,12 @@ def build_market(market: str, stocks: list) -> list:
             "momentum": round(float(r["momentum"]), 2),
             "low_vol": round(float(r["low_vol"]), 2),
         }
+        # Neutralize any residual NaN in a factor to the mid score before weighting.
+        factors = {k: (5.0 if (v is None or (isinstance(v, float) and np.isnan(v))) else v)
+                   for k, v in factors.items()}
         total = sum(factors[k] * ACTIVE_WEIGHTS[k] for k in FACTOR_KEYS)
+        if total is None or np.isnan(total):
+            total = 5.0
         total = round(total, 2)
         if total >= 6.5:
             rating = "Core"
@@ -385,18 +392,30 @@ def build_market(market: str, stocks: list) -> list:
             rating = "Watch"
         else:
             rating = "Exclude"
+        dy = safe_float(r["div_yield"])
         out.append({
             "ticker": r["ticker"],
             "name": r["name"],
             "price": safe_float(r["price"]),
             "pe": safe_float(r["pe"]),
-            "div_yield": None if r["div_yield"] is None else round(float(r["div_yield"]) * 100, 2),
+            "div_yield": None if dy is None else round(dy * 100, 2),
             "factors": factors,
             "total_score": total,
             "rating": rating,
         })
     out.sort(key=lambda x: x["total_score"], reverse=True)
     return out
+
+
+def sanitize(obj):
+    """Recursively replace any NaN/Inf with None so the JSON is browser-safe."""
+    if isinstance(obj, dict):
+        return {k: sanitize(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [sanitize(v) for v in obj]
+    if isinstance(obj, float):
+        return None if (np.isnan(obj) or np.isinf(obj)) else obj
+    return obj
 
 
 def main():
@@ -412,8 +431,9 @@ def main():
         result["stocks"][market] = build_market(market, stocks)
         print(f"[{market}] {len(result['stocks'][market])} stocks scored")
 
+    result = sanitize(result)
     with open("data/market_data.json", "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2, ensure_ascii=False)
+        json.dump(result, f, indent=2, ensure_ascii=False, allow_nan=False)
     print("Written data/market_data.json")
 
 
