@@ -168,6 +168,7 @@
           <span><span class="inline-block w-3 h-2 bg-blue-500 rounded mr-1"></span>Portfolio</span>
           <span><span class="inline-block w-3 h-2 bg-gray-500 rounded mr-1"></span>Benchmark</span>
         </div>
+        <div id="bt-events-legend" class="flex flex-wrap gap-4 text-xs text-gray-400 mt-2"></div>
       </div>
       <div id="bt-robustness" class="mt-4"></div>
       <p id="bt-note" class="text-xs text-gray-500 mt-3"></p>
@@ -472,8 +473,9 @@
       // Method label: US is the 4-factor PIT backtest (E batch); other
       // markets keep the 2-factor price-only backtest.
       document.getElementById('bt-method').textContent = bt.method_label || (bt.metrics ? '2-factor · price only' : '');
-      // Primary vs full window (US 4-factor only): headline metrics are
-      // the primary window; the full window is shown for reference.
+      // Primary vs recent vs full window (US 4-factor only): headline metrics
+      // are the primary window; recent (the old 23-month E-batch primary) and
+      // full are shown for reference. Recent is guarded: older JSON has none.
       const wEl = document.getElementById('bt-windows');
       const w = bt.windows || null;
       if (!w || !w.primary || !w.full) { wEl.innerHTML = ''; }
@@ -481,7 +483,9 @@
         const pm = w.primary.metrics || {}, fm = w.full.metrics || {};
         const fmtWin = (label, mm) =>
           `${esc(label)}: Sharpe ${fmt(mm.sharpe)} · excess ${sign(mm.ann_excess)} · ${mm.periods || '—'} mo`;
-        wEl.innerHTML = `<span class="text-gray-500">Windows — </span>${fmtWin('Primary ' + (w.primary.label || ''), pm)}<span class="text-gray-600"> &nbsp;|&nbsp; </span>${fmtWin('Full ' + (w.full.label || ''), fm)}`;
+        const rm = w.recent && w.recent.metrics;
+        const recentPart = rm ? `<span class="text-gray-600"> &nbsp;|&nbsp; </span>${fmtWin('Recent ' + (w.recent.label || ''), rm)}` : '';
+        wEl.innerHTML = `<span class="text-gray-500">Windows — </span>${fmtWin('Primary ' + (w.primary.label || ''), pm)}${recentPart}<span class="text-gray-600"> &nbsp;|&nbsp; </span>${fmtWin('Full ' + (w.full.label || ''), fm)}`;
       }
       // Sharpe is now the Rf-adjusted value; sharpe_rf0 shown as reference on the same card
       const sharpeSub = (m.sharpe_rf0 !== null && m.sharpe_rf0 !== undefined)
@@ -524,17 +528,61 @@
 
       const nav = bt.nav || [];
       const svg = document.getElementById('bt-nav');
-      if (nav.length < 2) { svg.innerHTML = '<text x="300" y="110" fill="#6b7280" text-anchor="middle">Not enough history</text>'; return; }
+      if (nav.length < 2) { svg.innerHTML = '<text x="300" y="110" fill="#6b7280" text-anchor="middle">Not enough history</text>'; document.getElementById('bt-events-legend').innerHTML = ''; return; }
       const vals = nav.flatMap(d => [d.port, d.bench]);
       const min = Math.min(...vals), max = Math.max(...vals);
       const span = (max - min) || 1;
       const X = i => 20 + (i / (nav.length - 1)) * 560;
       const Y = v => 200 - ((v - min) / span) * 170;
       const line = key => nav.map((d,i) => `${X(i).toFixed(1)},${Y(d[key]).toFixed(1)}`).join(' ');
+      // Event markers (H batch): vertical dashed lines on the US 4-factor
+      // chart only, from data.backtest_events. Colours by type; labels are
+      // staggered over three rows by a greedy pass so adjacent labels never
+      // overlap — the Aug 2024–Apr 2025 cluster is three labels within 54px,
+      // so a two-row alternation would collide. The third row (y=40) sits
+      // above the chart lines at those x positions (the NAV there is
+      // mid-range, y≈130+). Guard: absent key or a non-US market renders
+      // the plain chart.
+      const EV_COLORS = {crash: '#ef4444', geopolitical: '#f59e0b', banking: '#f97316', election: '#3b82f6', policy: '#a855f7'};
+      const EV_TYPE_LABELS = {crash: 'Crash', geopolitical: 'Geopolitical', banking: 'Banking', election: 'Election', policy: 'Policy'};
+      const evs = (market === 'us' && bt.method === '4-factor-pit' && Array.isArray(data.backtest_events))
+        ? data.backtest_events : [];
+      let markers = '';
+      if (evs.length) {
+        const navIdx = {};
+        nav.forEach((d, i) => { navIdx[d.date] = i; });
+        const rows = [12, 26, 40];
+        const placed = [];
+        const items = evs.map(ev => {
+          const idx = navIdx[(ev.date || '').slice(0, 7)];
+          return idx === undefined ? null : {ev, x: X(idx)};
+        }).filter(Boolean).sort((a, b) => a.x - b.x);
+        for (const {ev, x} of items) {
+          const w = Math.max(24, (ev.label || '').length * 6);
+          const x0 = Math.max(4, x - w / 2), x1 = Math.min(596, x + w / 2);
+          let row = 0;
+          while (row < rows.length && placed.some(p => p.row === row && x0 < p.x1 + 6 && x1 > p.x0 - 6)) row++;
+          if (row >= rows.length) row = rows.length - 1;
+          placed.push({x0, x1, row});
+          const c = EV_COLORS[ev.type] || '#9ca3af';
+          const anchor = x < 60 ? 'start' : (x > 540 ? 'end' : 'middle');
+          const tx = anchor === 'start' ? Math.max(4, x) : (anchor === 'end' ? Math.min(596, x) : x);
+          const tip = esc(`${ev.label} — ${ev.note || ''}`);
+          markers += `<line x1="${x.toFixed(1)}" y1="30" x2="${x.toFixed(1)}" y2="200" stroke="${c}" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"><title>${tip}</title></line>`
+            + `<text x="${tx.toFixed(1)}" y="${rows[row]}" fill="${c}" font-size="10" text-anchor="${anchor}">${esc(ev.label)}<title>${tip}</title></text>`;
+        }
+        const typesUsed = [...new Set(items.map(({ev}) => ev.type))];
+        document.getElementById('bt-events-legend').innerHTML =
+          `<span class="text-gray-500">Events:</span>` + typesUsed.map(t =>
+            `<span><span class="inline-block w-3 h-2 rounded mr-1" style="background:${EV_COLORS[t] || '#9ca3af'}"></span>${EV_TYPE_LABELS[t] || t}</span>`).join('');
+      } else {
+        document.getElementById('bt-events-legend').innerHTML = '';
+      }
       svg.innerHTML = `
         <line x1="20" y1="200" x2="580" y2="200" stroke="#1f2937" stroke-width="1"/>
         <polyline fill="none" stroke="#6b7280" stroke-width="1.5" points="${line('bench')}"/>
         <polyline fill="none" stroke="#3b82f6" stroke-width="2" points="${line('port')}"/>
+        ${markers}
         <text x="20" y="18" fill="#6b7280" font-size="10">${nav[0].date}</text>
         <text x="580" y="18" fill="#6b7280" font-size="10" text-anchor="end">${nav[nav.length-1].date}</text>`;
     }

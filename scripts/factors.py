@@ -292,9 +292,12 @@ def load_prices():
     tickers = US_TICKERS + REGIME_TICKERS
     # Price history must extend past today: the end date is dynamic (the
     # prototype hard-coded end="2026-12-01", which would cap the grid).
+    # Start 2018-01-01 (H batch): the Dec 2019 signal then has 24 months
+    # of price history, so the 252-trading-day momentum branch is used
+    # properly from the first extended signal onward.
     end = (date.today() + timedelta(days=1)).strftime("%Y-%m-%d")
-    print(f"[prices] downloading {len(tickers)} tickers 2023-01-01..{end} (yfinance)")
-    data = yf.download(tickers, start="2023-01-01", end=end,
+    print(f"[prices] downloading {len(tickers)} tickers 2018-01-01..{end} (yfinance)")
+    data = yf.download(tickers, start="2018-01-01", end=end,
                        interval="1d", progress=False, group_by="ticker",
                        auto_adjust=True)
     try:
