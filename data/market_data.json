@@ -225,9 +225,9 @@
     "eu": "IEUR",
     "gold": "GLD"
   },
-  "update_time": "2026-12-01 02:38 UTC",
+  "update_time": "2026-12-01 06:50 UTC",
   "as_of": "2026-11-30",
-  "data_version": "74510b518b71",
+  "data_version": "b01c0e596c47",
   "stocks": {
     "us": [
       {
@@ -236,11 +236,11 @@
         "sector": "Technology",
         "industry": "Consumer Electronics",
         "price": 354.0,
-        "pe": 39.11602,
+        "pe": 38.901096,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 2.31,
+          "value": 2.33,
           "quality": 7.45,
           "momentum": 9.51,
           "low_vol": 8.73
@@ -259,7 +259,7 @@
         "div_yield": 1.23,
         "currency": "USD",
         "factors": {
-          "value": 7.8,
+          "value": 7.81,
           "quality": 5.68,
           "momentum": 7.58,
           "low_vol": 6.92
@@ -274,8 +274,8 @@
         "sector": "Consumer",
         "industry": "Restaurants",
         "price": 278.42,
-        "pe": 22.096827,
-        "div_yield": 2.73,
+        "pe": 22.0269,
+        "div_yield": 2.77,
         "currency": "USD",
         "factors": {
           "value": 10.0,
@@ -294,15 +294,15 @@
         "industry": "Oil & Gas E&P",
         "price": 151.52,
         "pe": 9.7817955,
-        "div_yield": 2.96,
+        "div_yield": 2.9,
         "currency": "USD",
         "factors": {
-          "value": 7.27,
+          "value": 7.25,
           "quality": 7.58,
           "momentum": 7.11,
           "low_vol": 5.5
         },
-        "total_score": 6.83,
+        "total_score": 6.82,
         "total_regime": 6.88,
         "rating": "Core"
       },
@@ -312,17 +312,17 @@
         "sector": "Industrials",
         "industry": "Railroads",
         "price": 299.06,
-        "pe": 23.364061,
-        "div_yield": 1.91,
+        "pe": 23.327614,
+        "div_yield": 1.9,
         "currency": "USD",
         "factors": {
-          "value": 6.25,
+          "value": 6.27,
           "quality": 6.29,
           "momentum": 6.67,
           "low_vol": 7.72
         },
-        "total_score": 6.68,
-        "total_regime": 6.7,
+        "total_score": 6.69,
+        "total_regime": 6.71,
         "rating": "Core"
       },
       {
@@ -335,13 +335,13 @@
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 6.0,
+          "value": 6.02,
           "quality": 4.65,
           "momentum": 7.67,
           "low_vol": 8.28
         },
         "total_score": 6.54,
-        "total_regime": 6.49,
+        "total_regime": 6.5,
         "rating": "Core"
       },
       {
@@ -351,7 +351,7 @@
         "industry": "Drug Manufacturers - General",
         "price": 291.1,
         "pe": 50.01718,
-        "div_yield": 2.37,
+        "div_yield": 2.38,
         "currency": "USD",
         "factors": {
           "value": 9.54,
@@ -388,8 +388,8 @@
         "sector": "Consumer",
         "industry": "Home Improvement Retail",
         "price": 355.29,
-        "pe": 24.604572,
-        "div_yield": 2.57,
+        "pe": 24.672918,
+        "div_yield": 2.62,
         "currency": "USD",
         "factors": {
           "value": 4.48,
@@ -407,17 +407,17 @@
         "sector": "Communication",
         "industry": "Entertainment",
         "price": 128.59,
-        "pe": 22.559649,
-        "div_yield": 1.57,
+        "pe": 22.324652,
+        "div_yield": 1.56,
         "currency": "USD",
         "factors": {
-          "value": 4.31,
+          "value": 4.43,
           "quality": 2.57,
           "momentum": 9.3,
           "low_vol": 8.24
         },
-        "total_score": 6.11,
-        "total_regime": 5.69,
+        "total_score": 6.13,
+        "total_regime": 5.72,
         "rating": "Watch"
       },
       {
@@ -426,11 +426,11 @@
         "sector": "Consumer",
         "industry": "Discount Stores",
         "price": 1079.73,
-        "pe": 52.010113,
+        "pe": 51.48927,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 4.08,
+          "value": 4.09,
           "quality": 4.52,
           "momentum": 7.95,
           "low_vol": 7.87
@@ -465,10 +465,10 @@
         "industry": "Specialty Chemicals",
         "price": 530.34,
         "pe": 34.685417,
-        "div_yield": 1.2,
+        "div_yield": 1.21,
         "currency": "USD",
         "factors": {
-          "value": 4.53,
+          "value": 4.54,
           "quality": 4.03,
           "momentum": 7.3,
           "low_vol": 7.38
@@ -502,17 +502,17 @@
         "sector": "Consumer",
         "industry": "Discount Stores",
         "price": 130.03,
-        "pe": 47.11232,
+        "pe": 49.253784,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 4.27,
+          "value": 4.25,
           "quality": 3.78,
           "momentum": 7.94,
           "low_vol": 6.95
         },
         "total_score": 5.78,
-        "total_regime": 5.45,
+        "total_regime": 5.44,
         "rating": "Watch"
       },
       {
@@ -521,8 +521,8 @@
         "sector": "Communication",
         "industry": "Telecom Services",
         "price": 47.25,
-        "pe": 12.053571,
-        "div_yield": 5.95,
+        "pe": 11.992386,
+        "div_yield": 5.99,
         "currency": "USD",
         "factors": {
           "value": 8.14,
@@ -540,16 +540,16 @@
         "sector": "Energy",
         "industry": "Oil & Gas Integrated",
         "price": 211.99,
-        "pe": 15.564611,
-        "div_yield": 3.35,
+        "pe": 15.451166,
+        "div_yield": 3.36,
         "currency": "USD",
         "factors": {
-          "value": 4.77,
+          "value": 4.79,
           "quality": 3.3,
           "momentum": 6.27,
           "low_vol": 7.61
         },
-        "total_score": 5.71,
+        "total_score": 5.72,
         "total_regime": 5.34,
         "rating": "Watch"
       },
@@ -563,12 +563,12 @@
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 3.92,
+          "value": 3.93,
           "quality": 4.99,
           "momentum": 6.69,
           "low_vol": 5.93
         },
-        "total_score": 5.7,
+        "total_score": 5.71,
         "total_regime": 5.2,
         "rating": "Watch"
       },
@@ -597,17 +597,17 @@
         "sector": "Energy",
         "industry": "Oil & Gas E&P",
         "price": 138.48,
-        "pe": 14.592202,
-        "div_yield": 2.72,
+        "pe": 14.39501,
+        "div_yield": 2.69,
         "currency": "USD",
         "factors": {
-          "value": 5.47,
+          "value": 5.51,
           "quality": 4.72,
           "momentum": 6.71,
           "low_vol": 5.04
         },
-        "total_score": 5.62,
-        "total_regime": 5.37,
+        "total_score": 5.63,
+        "total_regime": 5.39,
         "rating": "Watch"
       },
       {
@@ -635,7 +635,7 @@
         "sector": "Technology",
         "industry": "Semiconductors",
         "price": 152.55,
-        "pe": 16.263327,
+        "pe": 16.617647,
         "div_yield": null,
         "currency": "USD",
         "factors": {
@@ -654,11 +654,11 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 322.31,
-        "pe": 13.25833,
-        "div_yield": 2.04,
+        "pe": 13.519714,
+        "div_yield": 2.05,
         "currency": "USD",
         "factors": {
-          "value": 6.28,
+          "value": 6.27,
           "quality": 4.24,
           "momentum": 4.43,
           "low_vol": 7.43
@@ -674,7 +674,7 @@
         "industry": "Utilities - Regulated Electric",
         "price": 94.4,
         "pe": 21.552511,
-        "div_yield": 3.2,
+        "div_yield": 3.22,
         "currency": "USD",
         "factors": {
           "value": 5.02,
@@ -693,15 +693,15 @@
         "industry": "REIT - Industrial",
         "price": 126.68,
         "pe": 27.903084,
-        "div_yield": 3.37,
+        "div_yield": 3.38,
         "currency": "USD",
         "factors": {
-          "value": 4.73,
+          "value": 4.74,
           "quality": 4.42,
           "momentum": 4.48,
           "low_vol": 7.05
         },
-        "total_score": 5.31,
+        "total_score": 5.32,
         "total_regime": 5.18,
         "rating": "Watch"
       },
@@ -711,17 +711,36 @@
         "sector": "Real Estate",
         "industry": "REIT - Specialty",
         "price": 184.57,
-        "pe": 25.959213,
-        "div_yield": 3.87,
+        "pe": 25.995775,
+        "div_yield": 3.88,
         "currency": "USD",
         "factors": {
-          "value": 4.27,
+          "value": 4.28,
           "quality": 5.04,
           "momentum": 6.53,
           "low_vol": 5.65
         },
         "total_score": 5.29,
-        "total_regime": 5.22,
+        "total_regime": 5.23,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "MU",
+        "name": "Micron Technology",
+        "sector": "Technology",
+        "industry": "Semiconductors",
+        "price": 690.46,
+        "pe": 9.289116,
+        "div_yield": 9.0,
+        "currency": "USD",
+        "factors": {
+          "value": 7.71,
+          "quality": 7.47,
+          "momentum": 3.44,
+          "low_vol": 3.18
+        },
+        "total_score": 5.24,
+        "total_regime": 5.76,
         "rating": "Watch"
       },
       {
@@ -730,16 +749,16 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 81.39,
-        "pe": 11.288488,
-        "div_yield": 2.43,
+        "pe": 11.479548,
+        "div_yield": 2.46,
         "currency": "USD",
         "factors": {
-          "value": 6.56,
+          "value": 6.55,
           "quality": 3.85,
           "momentum": 4.55,
           "low_vol": 5.84
         },
-        "total_score": 5.24,
+        "total_score": 5.23,
         "total_regime": 5.28,
         "rating": "Watch"
       },
@@ -750,35 +769,16 @@
         "industry": "Oil & Gas Integrated",
         "price": 161.5,
         "pe": 16.395939,
-        "div_yield": 2.67,
+        "div_yield": 2.65,
         "currency": "USD",
         "factors": {
-          "value": 4.02,
+          "value": 4.0,
           "quality": 3.37,
           "momentum": 6.09,
           "low_vol": 6.8
         },
-        "total_score": 5.24,
-        "total_regime": 4.9,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "MU",
-        "name": "Micron Technology",
-        "sector": "Technology",
-        "industry": "Semiconductors",
-        "price": 690.46,
-        "pe": 8.632908,
-        "div_yield": 9.0,
-        "currency": "USD",
-        "factors": {
-          "value": 7.72,
-          "quality": 7.47,
-          "momentum": 3.44,
-          "low_vol": 3.18
-        },
-        "total_score": 5.24,
-        "total_regime": 5.77,
+        "total_score": 5.23,
+        "total_regime": 4.89,
         "rating": "Watch"
       },
       {
@@ -787,11 +787,11 @@
         "sector": "Healthcare",
         "industry": "Drug Manufacturers - General",
         "price": 466.52,
-        "pe": 26.765347,
-        "div_yield": 2.13,
+        "pe": 26.612663,
+        "div_yield": 2.16,
         "currency": "USD",
         "factors": {
-          "value": 4.21,
+          "value": 4.22,
           "quality": 7.47,
           "momentum": 4.88,
           "low_vol": 2.23
@@ -810,13 +810,13 @@
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 4.45,
+          "value": 4.46,
           "quality": 4.33,
           "momentum": 6.99,
           "low_vol": 5.98
         },
-        "total_score": 5.15,
-        "total_regime": 5.24,
+        "total_score": 5.16,
+        "total_regime": 5.25,
         "rating": "Watch"
       },
       {
@@ -825,17 +825,17 @@
         "sector": "Industrials",
         "industry": "Aerospace & Defense",
         "price": 331.7,
-        "pe": 37.102913,
+        "pe": 37.908573,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 3.58,
+          "value": 3.55,
           "quality": 5.88,
           "momentum": 5.94,
           "low_vol": 4.98
         },
         "total_score": 5.14,
-        "total_regime": 4.98,
+        "total_regime": 4.97,
         "rating": "Watch"
       },
       {
@@ -844,7 +844,7 @@
         "sector": "Financials",
         "industry": "Capital Markets",
         "price": 93.82,
-        "pe": 15.928693,
+        "pe": 15.9829645,
         "div_yield": 1.36,
         "currency": "USD",
         "factors": {
@@ -863,18 +863,18 @@
         "sector": "Communication",
         "industry": "Telecom Services",
         "price": 23.1,
-        "pe": 12.222222,
-        "div_yield": 4.78,
+        "pe": 12.3529415,
+        "div_yield": 4.81,
         "currency": "USD",
         "factors": {
-          "value": 8.19,
+          "value": 8.14,
           "quality": 2.7,
           "momentum": 4.12,
           "low_vol": 4.99
         },
-        "total_score": 5.0,
-        "total_regime": 5.17,
-        "rating": "Watch"
+        "total_score": 4.99,
+        "total_regime": 5.15,
+        "rating": "Exclude"
       },
       {
         "ticker": "CRM",
@@ -882,17 +882,17 @@
         "sector": "Technology",
         "industry": "Software - Application",
         "price": 193.56,
-        "pe": 17.709057,
+        "pe": 17.612375,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 6.83,
+          "value": 6.86,
           "quality": 3.52,
           "momentum": 4.42,
           "low_vol": 7.39
         },
         "total_score": 4.79,
-        "total_regime": 5.64,
+        "total_regime": 5.65,
         "rating": "Exclude"
       },
       {
@@ -901,8 +901,8 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 48.64,
-        "pe": 11.471699,
-        "div_yield": 2.61,
+        "pe": 11.580953,
+        "div_yield": 2.63,
         "currency": "USD",
         "factors": {
           "value": 6.57,
@@ -920,17 +920,17 @@
         "sector": "Financials",
         "industry": "Asset Management",
         "price": 1163.8,
-        "pe": 25.925598,
-        "div_yield": 1.96,
+        "pe": 26.49818,
+        "div_yield": 1.97,
         "currency": "USD",
         "factors": {
-          "value": 4.93,
+          "value": 4.91,
           "quality": 3.79,
           "momentum": 6.96,
           "low_vol": 3.31
         },
-        "total_score": 4.75,
-        "total_regime": 4.57,
+        "total_score": 4.74,
+        "total_regime": 4.56,
         "rating": "Exclude"
       },
       {
@@ -939,17 +939,36 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 117.12,
-        "pe": 11.196941,
-        "div_yield": 2.32,
+        "pe": 11.415205,
+        "div_yield": 2.29,
         "currency": "USD",
         "factors": {
-          "value": 6.62,
+          "value": 6.61,
           "quality": 3.59,
           "momentum": 3.56,
           "low_vol": 4.13
         },
-        "total_score": 4.73,
+        "total_score": 4.72,
         "total_regime": 4.63,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "GOOGL",
+        "name": "Alphabet (A)",
+        "sector": "Communication",
+        "industry": "Internet Content & Information",
+        "price": 295.16,
+        "pe": 15.309128,
+        "div_yield": null,
+        "currency": "USD",
+        "factors": {
+          "value": 3.52,
+          "quality": 7.98,
+          "momentum": 3.5,
+          "low_vol": 3.34
+        },
+        "total_score": 4.58,
+        "total_regime": 4.7,
         "rating": "Exclude"
       },
       {
@@ -978,35 +997,16 @@
         "industry": "Oil & Gas Refining & Marketing",
         "price": 339.65,
         "pe": 7.7245846,
-        "div_yield": 1.46,
+        "div_yield": 1.41,
         "currency": "USD",
         "factors": {
-          "value": 7.68,
+          "value": 7.66,
           "quality": 8.55,
           "momentum": 2.88,
           "low_vol": 0.44
         },
-        "total_score": 4.56,
-        "total_regime": 5.27,
-        "rating": "Exclude"
-      },
-      {
-        "ticker": "GOOGL",
-        "name": "Alphabet (A)",
-        "sector": "Communication",
-        "industry": "Internet Content & Information",
-        "price": 295.16,
-        "pe": 15.413055,
-        "div_yield": null,
-        "currency": "USD",
-        "factors": {
-          "value": 3.43,
-          "quality": 7.98,
-          "momentum": 3.5,
-          "low_vol": 3.34
-        },
-        "total_score": 4.56,
-        "total_regime": 4.67,
+        "total_score": 4.55,
+        "total_regime": 5.26,
         "rating": "Exclude"
       },
       {
@@ -1015,17 +1015,17 @@
         "sector": "Technology",
         "industry": "Semiconductor Equipment & Materials",
         "price": 331.63,
-        "pe": 25.392801,
+        "pe": 27.071836,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 5.64,
+          "value": 5.56,
           "quality": 4.66,
           "momentum": 4.17,
           "low_vol": 4.41
         },
         "total_score": 4.52,
-        "total_regime": 4.81,
+        "total_regime": 4.78,
         "rating": "Exclude"
       },
       {
@@ -1034,17 +1034,17 @@
         "sector": "Communication",
         "industry": "Entertainment",
         "price": 61.58,
-        "pe": 17.34648,
+        "pe": 17.953354,
         "div_yield": 0.0,
         "currency": "USD",
         "factors": {
-          "value": 2.8,
+          "value": 2.73,
           "quality": 7.54,
           "momentum": 2.08,
           "low_vol": 5.28
         },
-        "total_score": 4.42,
-        "total_regime": 4.6,
+        "total_score": 4.41,
+        "total_regime": 4.58,
         "rating": "Exclude"
       },
       {
@@ -1054,7 +1054,7 @@
         "industry": "Drug Manufacturers - General",
         "price": 28.59,
         "pe": 40.842857,
-        "div_yield": 6.03,
+        "div_yield": 6.02,
         "currency": "USD",
         "factors": {
           "value": 4.71,
@@ -1072,17 +1072,17 @@
         "sector": "Consumer",
         "industry": "Restaurants",
         "price": 109.26,
-        "pe": 48.995518,
-        "div_yield": 2.32,
+        "pe": 49.663635,
+        "div_yield": 2.31,
         "currency": "USD",
         "factors": {
-          "value": 4.52,
+          "value": 4.51,
           "quality": 3.22,
           "momentum": 3.81,
           "low_vol": 5.83
         },
         "total_score": 4.24,
-        "total_regime": 4.37,
+        "total_regime": 4.36,
         "rating": "Exclude"
       },
       {
@@ -1095,12 +1095,12 @@
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 4.83,
+          "value": 4.84,
           "quality": 5.64,
           "momentum": 2.95,
           "low_vol": 3.92
         },
-        "total_score": 4.22,
+        "total_score": 4.23,
         "total_regime": 4.5,
         "rating": "Exclude"
       },
@@ -1129,17 +1129,17 @@
         "sector": "Communication",
         "industry": "Internet Content & Information",
         "price": 633.47,
-        "pe": 20.899702,
+        "pe": 21.612759,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 3.14,
+          "value": 3.04,
           "quality": 6.09,
           "momentum": 6.09,
           "low_vol": 1.23
         },
-        "total_score": 4.14,
-        "total_regime": 3.99,
+        "total_score": 4.11,
+        "total_regime": 3.96,
         "rating": "Exclude"
       },
       {
@@ -1149,10 +1149,10 @@
         "industry": "Capital Markets",
         "price": 172.13,
         "pe": 13.650278,
-        "div_yield": 2.69,
+        "div_yield": 2.67,
         "currency": "USD",
         "factors": {
-          "value": 6.24,
+          "value": 6.25,
           "quality": 3.96,
           "momentum": 2.47,
           "low_vol": 1.35
@@ -1186,17 +1186,17 @@
         "sector": "Financials",
         "industry": "Capital Markets",
         "price": 830.53,
-        "pe": 11.941481,
-        "div_yield": 2.46,
+        "pe": 11.767215,
+        "div_yield": 2.41,
         "currency": "USD",
         "factors": {
-          "value": 6.42,
+          "value": 6.45,
           "quality": 4.11,
           "momentum": 2.55,
           "low_vol": 0.03
         },
-        "total_score": 3.99,
-        "total_regime": 3.51,
+        "total_score": 4.0,
+        "total_regime": 3.52,
         "rating": "Exclude"
       },
       {
@@ -1224,17 +1224,17 @@
         "sector": "Industrials",
         "industry": "Farm & Heavy Construction Machinery",
         "price": 572.28,
-        "pe": 21.734905,
-        "div_yield": 1.16,
+        "pe": 22.45997,
+        "div_yield": 1.14,
         "currency": "USD",
         "factors": {
-          "value": 5.94,
+          "value": 5.91,
           "quality": 6.58,
           "momentum": 1.63,
           "low_vol": 1.41
         },
-        "total_score": 3.9,
-        "total_regime": 4.23,
+        "total_score": 3.89,
+        "total_regime": 4.22,
         "rating": "Exclude"
       },
       {
@@ -1244,7 +1244,7 @@
         "industry": "Footwear & Accessories",
         "price": 36.27,
         "pe": 17.4375,
-        "div_yield": 4.39,
+        "div_yield": 4.52,
         "currency": "USD",
         "factors": {
           "value": 4.79,
@@ -1281,11 +1281,11 @@
         "sector": "Healthcare",
         "industry": "Healthcare Plans",
         "price": 355.13,
-        "pe": 19.973566,
-        "div_yield": 2.64,
+        "pe": 20.269978,
+        "div_yield": 2.61,
         "currency": "USD",
         "factors": {
-          "value": 5.48,
+          "value": 5.47,
           "quality": 3.24,
           "momentum": 0.92,
           "low_vol": 2.34
@@ -1300,17 +1300,17 @@
         "sector": "Industrials",
         "industry": "Aerospace & Defense",
         "price": 171.02,
-        "pe": 17.362436,
+        "pe": 17.649124,
         "div_yield": 0.0,
         "currency": "USD",
         "factors": {
-          "value": 1.44,
+          "value": 1.46,
           "quality": 0.57,
           "momentum": 3.18,
           "low_vol": 3.98
         },
-        "total_score": 2.25,
-        "total_regime": 2.14,
+        "total_score": 2.26,
+        "total_regime": 2.15,
         "rating": "Exclude"
       },
       {
@@ -1320,16 +1320,16 @@
         "industry": "Oil & Gas Equipment & Services",
         "price": 49.42,
         "pe": 23.990292,
-        "div_yield": 2.38,
+        "div_yield": 2.39,
         "currency": "USD",
         "factors": {
-          "value": 0.8,
+          "value": 0.78,
           "quality": 2.48,
           "momentum": 0.93,
           "low_vol": 4.62
         },
-        "total_score": 2.05,
-        "total_regime": 2.24,
+        "total_score": 2.04,
+        "total_regime": 2.23,
         "rating": "Exclude"
       },
       {
@@ -1342,13 +1342,13 @@
         "div_yield": 0.0,
         "currency": "USD",
         "factors": {
-          "value": 6.9,
+          "value": 6.92,
           "quality": 0.0,
           "momentum": 1.42,
           "low_vol": 1.01
         },
         "total_score": 1.41,
-        "total_regime": 2.57,
+        "total_regime": 2.58,
         "rating": "Exclude"
       }
     ],
@@ -1359,17 +1359,17 @@
         "sector": "Industrials",
         "industry": "Railroads",
         "price": 181.24,
-        "pe": 22.768845,
-        "div_yield": 2.03,
+        "pe": 22.854982,
+        "div_yield": 2.02,
         "currency": "CAD",
         "factors": {
-          "value": 5.74,
+          "value": 5.73,
           "quality": 9.23,
           "momentum": 5.79,
           "low_vol": 7.89
         },
         "total_score": 7.06,
-        "total_regime": 7.25,
+        "total_regime": 7.24,
         "rating": "Core"
       },
       {
@@ -1382,13 +1382,13 @@
         "div_yield": 0.0,
         "currency": "CAD",
         "factors": {
-          "value": 5.26,
+          "value": 5.23,
           "quality": 6.68,
           "momentum": 6.88,
           "low_vol": 6.99
         },
         "total_score": 6.66,
-        "total_regime": 6.37,
+        "total_regime": 6.36,
         "rating": "Core"
       },
       {
@@ -1401,13 +1401,13 @@
         "div_yield": 3.25,
         "currency": "CAD",
         "factors": {
-          "value": 7.4,
+          "value": 7.49,
           "quality": 3.94,
           "momentum": 6.6,
           "low_vol": 7.78
         },
-        "total_score": 6.54,
-        "total_regime": 6.4,
+        "total_score": 6.57,
+        "total_regime": 6.43,
         "rating": "Core"
       },
       {
@@ -1416,8 +1416,8 @@
         "sector": "Energy",
         "industry": "Oil & Gas E&P",
         "price": 24.99,
-        "pe": 9.35955,
-        "div_yield": 6.28,
+        "pe": 9.430188,
+        "div_yield": 6.24,
         "currency": "CAD",
         "factors": {
           "value": 6.76,
@@ -1430,6 +1430,25 @@
         "rating": "Watch"
       },
       {
+        "ticker": "GWO.TO",
+        "name": "Great-West Lifeco",
+        "sector": "Financials",
+        "industry": "Insurance - Life",
+        "price": 94.24,
+        "pe": 19.35113,
+        "div_yield": 2.84,
+        "currency": "CAD",
+        "factors": {
+          "value": 7.87,
+          "quality": 3.48,
+          "momentum": 5.82,
+          "low_vol": 5.78
+        },
+        "total_score": 5.83,
+        "total_regime": 5.78,
+        "rating": "Watch"
+      },
+      {
         "ticker": "WPM.TO",
         "name": "Wheaton Precious Metals",
         "sector": "Materials",
@@ -1439,13 +1458,13 @@
         "div_yield": null,
         "currency": "CAD",
         "factors": {
-          "value": 5.2,
+          "value": 5.02,
           "quality": 7.86,
           "momentum": 6.28,
           "low_vol": 4.3
         },
-        "total_score": 5.88,
-        "total_regime": 5.9,
+        "total_score": 5.82,
+        "total_regime": 5.84,
         "rating": "Watch"
       },
       {
@@ -1454,7 +1473,7 @@
         "sector": "Consumer",
         "industry": "Discount Stores",
         "price": 221.49,
-        "pe": 44.475906,
+        "pe": 44.121513,
         "div_yield": null,
         "currency": "CAD",
         "factors": {
@@ -1468,60 +1487,41 @@
         "rating": "Watch"
       },
       {
-        "ticker": "TRP.TO",
-        "name": "TC Energy",
-        "sector": "Energy",
-        "industry": "Oil & Gas Midstream",
-        "price": 92.0,
-        "pe": 24.797844,
-        "div_yield": 3.91,
-        "currency": "CAD",
-        "factors": {
-          "value": 1.59,
-          "quality": 5.21,
-          "momentum": 8.67,
-          "low_vol": 7.75
-        },
-        "total_score": 5.8,
-        "total_regime": 5.36,
-        "rating": "Watch"
-      },
-      {
         "ticker": "CP.TO",
         "name": "CP Kansas City",
         "sector": "Industrials",
         "industry": "Railroads",
         "price": 133.45,
-        "pe": 30.81986,
+        "pe": 30.748846,
         "div_yield": null,
         "currency": "CAD",
         "factors": {
-          "value": 4.23,
+          "value": 4.24,
           "quality": 6.14,
           "momentum": 5.54,
           "low_vol": 7.74
         },
         "total_score": 5.8,
-        "total_regime": 5.86,
+        "total_regime": 5.87,
         "rating": "Watch"
       },
       {
-        "ticker": "GWO.TO",
-        "name": "Great-West Lifeco",
-        "sector": "Financials",
-        "industry": "Insurance - Life",
-        "price": 94.24,
-        "pe": 19.84,
-        "div_yield": 2.85,
+        "ticker": "TRP.TO",
+        "name": "TC Energy",
+        "sector": "Energy",
+        "industry": "Oil & Gas Midstream",
+        "price": 92.0,
+        "pe": 25.414366,
+        "div_yield": 3.82,
         "currency": "CAD",
         "factors": {
-          "value": 7.77,
-          "quality": 3.48,
-          "momentum": 5.82,
-          "low_vol": 5.78
+          "value": 1.54,
+          "quality": 5.21,
+          "momentum": 8.67,
+          "low_vol": 7.75
         },
-        "total_score": 5.79,
-        "total_regime": 5.75,
+        "total_score": 5.78,
+        "total_regime": 5.35,
         "rating": "Watch"
       },
       {
@@ -1530,17 +1530,17 @@
         "sector": "Utilities",
         "industry": "Utilities - Regulated Electric",
         "price": 56.32,
-        "pe": 24.068377,
-        "div_yield": 2.47,
+        "pe": 23.763714,
+        "div_yield": 2.51,
         "currency": "CAD",
         "factors": {
-          "value": 3.48,
+          "value": 3.52,
           "quality": 8.11,
           "momentum": 3.48,
           "low_vol": 6.28
         },
-        "total_score": 5.76,
-        "total_regime": 5.45,
+        "total_score": 5.77,
+        "total_regime": 5.47,
         "rating": "Watch"
       },
       {
@@ -1549,8 +1549,8 @@
         "sector": "Energy",
         "industry": "Oil & Gas Integrated",
         "price": 94.24,
-        "pe": 10.014877,
-        "div_yield": 2.82,
+        "pe": 10.089935,
+        "div_yield": 2.8,
         "currency": "CAD",
         "factors": {
           "value": 6.57,
@@ -1568,17 +1568,17 @@
         "sector": "Technology",
         "industry": "Software - Infrastructure",
         "price": 13.63,
-        "pe": 80.17647,
+        "pe": 75.72222,
         "div_yield": 0.0,
         "currency": "CAD",
         "factors": {
-          "value": 3.4,
+          "value": 3.45,
           "quality": 5.03,
           "momentum": 8.38,
           "low_vol": 1.48
         },
-        "total_score": 5.67,
-        "total_regime": 4.24,
+        "total_score": 5.68,
+        "total_regime": 4.25,
         "rating": "Watch"
       },
       {
@@ -1588,10 +1588,10 @@
         "industry": "Utilities - Regulated Electric",
         "price": 83.86,
         "pe": 23.823864,
-        "div_yield": 3.18,
+        "div_yield": 3.17,
         "currency": "CAD",
         "factors": {
-          "value": 3.87,
+          "value": 3.86,
           "quality": 5.91,
           "momentum": 4.8,
           "low_vol": 6.82
@@ -1606,17 +1606,17 @@
         "sector": "Financials",
         "industry": "Insurance - Life",
         "price": 94.76,
-        "pe": 20.73523,
-        "div_yield": 2.85,
+        "pe": 20.964602,
+        "div_yield": 2.82,
         "currency": "CAD",
         "factors": {
-          "value": 8.31,
+          "value": 8.26,
           "quality": 2.68,
           "momentum": 5.33,
           "low_vol": 5.02
         },
-        "total_score": 5.53,
-        "total_regime": 5.42,
+        "total_score": 5.51,
+        "total_regime": 5.4,
         "rating": "Watch"
       },
       {
@@ -1644,11 +1644,11 @@
         "sector": "Energy",
         "industry": "Oil & Gas E&P",
         "price": 67.16,
-        "pe": 9.905605,
-        "div_yield": 3.77,
+        "pe": 10.023881,
+        "div_yield": 3.72,
         "currency": "CAD",
         "factors": {
-          "value": 6.14,
+          "value": 6.13,
           "quality": 7.51,
           "momentum": 4.49,
           "low_vol": 4.58
@@ -1663,11 +1663,11 @@
         "sector": "Industrials",
         "industry": "Tools & Accessories",
         "price": 38.91,
-        "pe": 23.160715,
-        "div_yield": 1.62,
+        "pe": 23.299402,
+        "div_yield": 1.61,
         "currency": "CAD",
         "factors": {
-          "value": 6.29,
+          "value": 6.27,
           "quality": 3.55,
           "momentum": 6.24,
           "low_vol": 5.31
@@ -1682,17 +1682,17 @@
         "sector": "Consumer",
         "industry": "Restaurants",
         "price": 109.04,
-        "pe": 17.253164,
-        "div_yield": 3.41,
+        "pe": 17.335453,
+        "div_yield": 3.4,
         "currency": "CAD",
         "factors": {
-          "value": 5.84,
+          "value": 5.81,
           "quality": 5.78,
           "momentum": 3.92,
           "low_vol": 6.37
         },
-        "total_score": 5.36,
-        "total_regime": 5.62,
+        "total_score": 5.35,
+        "total_regime": 5.61,
         "rating": "Watch"
       },
       {
@@ -1701,36 +1701,17 @@
         "sector": "Consumer",
         "industry": "Grocery Stores",
         "price": 70.93,
-        "pe": 31.807175,
+        "pe": 31.384956,
         "div_yield": null,
         "currency": "CAD",
         "factors": {
-          "value": 4.87,
+          "value": 4.89,
           "quality": 4.35,
           "momentum": 5.63,
           "low_vol": 6.63
         },
         "total_score": 5.32,
-        "total_regime": 5.3,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "CSU.TO",
-        "name": "Constellation Software",
-        "sector": "Technology",
-        "industry": "Software - Application",
-        "price": 3123.12,
-        "pe": 49.510464,
-        "div_yield": 19.0,
-        "currency": "CAD",
-        "factors": {
-          "value": 5.0,
-          "quality": 6.13,
-          "momentum": 3.98,
-          "low_vol": 7.01
-        },
-        "total_score": 5.29,
-        "total_regime": 5.63,
+        "total_regime": 5.31,
         "rating": "Watch"
       },
       {
@@ -1743,13 +1724,32 @@
         "div_yield": 2.48,
         "currency": "CAD",
         "factors": {
-          "value": 5.69,
+          "value": 5.71,
           "quality": 5.48,
           "momentum": 5.0,
           "low_vol": 5.0
         },
+        "total_score": 5.29,
+        "total_regime": 5.35,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "CSU.TO",
+        "name": "Constellation Software",
+        "sector": "Technology",
+        "industry": "Software - Application",
+        "price": 3123.12,
+        "pe": 49.510464,
+        "div_yield": 18.0,
+        "currency": "CAD",
+        "factors": {
+          "value": 4.96,
+          "quality": 6.13,
+          "momentum": 3.98,
+          "low_vol": 7.01
+        },
         "total_score": 5.28,
-        "total_regime": 5.34,
+        "total_regime": 5.62,
         "rating": "Watch"
       },
       {
@@ -1762,7 +1762,7 @@
         "div_yield": 2.18,
         "currency": "CAD",
         "factors": {
-          "value": 7.71,
+          "value": 7.69,
           "quality": 1.73,
           "momentum": 5.6,
           "low_vol": 6.21
@@ -1777,17 +1777,17 @@
         "sector": "Consumer",
         "industry": "Grocery Stores",
         "price": 95.49,
-        "pe": 22.844498,
-        "div_yield": 1.67,
+        "pe": 22.104166,
+        "div_yield": 1.71,
         "currency": "CAD",
         "factors": {
-          "value": 6.17,
+          "value": 6.21,
           "quality": 3.54,
           "momentum": 4.87,
           "low_vol": 6.87
         },
-        "total_score": 5.26,
-        "total_regime": 5.39,
+        "total_score": 5.27,
+        "total_regime": 5.41,
         "rating": "Watch"
       },
       {
@@ -1800,13 +1800,13 @@
         "div_yield": 0.0,
         "currency": "CAD",
         "factors": {
-          "value": 3.87,
+          "value": 3.85,
           "quality": 6.4,
           "momentum": 7.56,
           "low_vol": 1.21
         },
-        "total_score": 5.08,
-        "total_regime": 4.55,
+        "total_score": 5.07,
+        "total_regime": 4.54,
         "rating": "Watch"
       },
       {
@@ -1816,7 +1816,7 @@
         "industry": "Banks - Diversified",
         "price": 148.9,
         "pe": 14.289826,
-        "div_yield": 2.9,
+        "div_yield": 2.87,
         "currency": "CAD",
         "factors": {
           "value": 5.34,
@@ -1835,16 +1835,16 @@
         "industry": "Banks - Diversified",
         "price": 268.74,
         "pe": 16.944513,
-        "div_yield": 2.63,
+        "div_yield": 2.62,
         "currency": "CAD",
         "factors": {
-          "value": 4.28,
+          "value": 4.29,
           "quality": 5.66,
           "momentum": 3.11,
           "low_vol": 8.04
         },
-        "total_score": 5.02,
-        "total_regime": 5.39,
+        "total_score": 5.03,
+        "total_regime": 5.4,
         "rating": "Watch"
       },
       {
@@ -1854,7 +1854,7 @@
         "industry": "Asset Management",
         "price": 77.79,
         "pe": 19.01956,
-        "div_yield": 3.74,
+        "div_yield": 3.68,
         "currency": "CAD",
         "factors": {
           "value": 0.0,
@@ -1872,11 +1872,11 @@
         "sector": "Energy",
         "industry": "Oil & Gas Midstream",
         "price": 67.97,
-        "pe": 23.600695,
-        "div_yield": 5.8,
+        "pe": 23.9331,
+        "div_yield": 5.71,
         "currency": "CAD",
         "factors": {
-          "value": 2.2,
+          "value": 2.19,
           "quality": 3.69,
           "momentum": 5.44,
           "low_vol": 8.35
@@ -1891,17 +1891,17 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 165.7,
-        "pe": 17.740898,
+        "pe": 17.684097,
         "div_yield": 2.7,
         "currency": "CAD",
         "factors": {
-          "value": 4.22,
+          "value": 4.24,
           "quality": 4.66,
           "momentum": 5.03,
           "low_vol": 6.61
         },
-        "total_score": 4.87,
-        "total_regime": 5.08,
+        "total_score": 4.88,
+        "total_regime": 5.09,
         "rating": "Exclude"
       },
       {
@@ -1910,17 +1910,17 @@
         "sector": "Energy",
         "industry": "Oil & Gas Integrated",
         "price": 174.43,
-        "pe": 13.87669,
-        "div_yield": 2.04,
+        "pe": 14.215973,
+        "div_yield": 2.0,
         "currency": "CAD",
         "factors": {
-          "value": 5.11,
+          "value": 5.08,
           "quality": 5.67,
           "momentum": 4.85,
           "low_vol": 4.06
         },
-        "total_score": 4.85,
-        "total_regime": 4.96,
+        "total_score": 4.84,
+        "total_regime": 4.95,
         "rating": "Exclude"
       },
       {
@@ -1929,11 +1929,11 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 120.89,
-        "pe": 15.802614,
-        "div_yield": 3.78,
+        "pe": 15.844036,
+        "div_yield": 3.77,
         "currency": "CAD",
         "factors": {
-          "value": 4.99,
+          "value": 4.98,
           "quality": 4.69,
           "momentum": 3.5,
           "low_vol": 6.45
@@ -1948,17 +1948,17 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 201.46,
-        "pe": 16.844482,
-        "div_yield": 2.63,
+        "pe": 16.929413,
+        "div_yield": 2.62,
         "currency": "CAD",
         "factors": {
-          "value": 4.45,
+          "value": 4.43,
           "quality": 5.41,
           "momentum": 3.19,
           "low_vol": 6.62
         },
-        "total_score": 4.81,
-        "total_regime": 5.04,
+        "total_score": 4.8,
+        "total_regime": 5.03,
         "rating": "Exclude"
       },
       {
@@ -1967,8 +1967,8 @@
         "sector": "Financials",
         "industry": "Insurance - Life",
         "price": 60.69,
-        "pe": 17.389685,
-        "div_yield": 3.21,
+        "pe": 17.439655,
+        "div_yield": 3.2,
         "currency": "CAD",
         "factors": {
           "value": 4.45,
@@ -1987,16 +1987,16 @@
         "industry": "Oil & Gas E&P",
         "price": 64.87,
         "pe": 31.03828,
-        "div_yield": 3.27,
+        "div_yield": 3.24,
         "currency": "CAD",
         "factors": {
-          "value": 0.95,
+          "value": 1.01,
           "quality": 3.94,
           "momentum": 7.33,
           "low_vol": 6.05
         },
-        "total_score": 4.59,
-        "total_regime": 4.16,
+        "total_score": 4.61,
+        "total_regime": 4.18,
         "rating": "Exclude"
       },
       {
@@ -2005,17 +2005,17 @@
         "sector": "Financials",
         "industry": "Insurance - Diversified",
         "price": 101.47,
-        "pe": 19.001873,
-        "div_yield": 3.96,
+        "pe": 19.109228,
+        "div_yield": 3.94,
         "currency": "CAD",
         "factors": {
-          "value": 7.69,
+          "value": 7.67,
           "quality": 2.86,
           "momentum": 2.71,
           "low_vol": 3.24
         },
-        "total_score": 4.58,
-        "total_regime": 4.38,
+        "total_score": 4.57,
+        "total_regime": 4.37,
         "rating": "Exclude"
       },
       {
@@ -2024,17 +2024,17 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 227.09,
-        "pe": 18.507742,
-        "div_yield": 3.03,
+        "pe": 18.629204,
+        "div_yield": 3.01,
         "currency": "CAD",
         "factors": {
-          "value": 4.08,
+          "value": 4.05,
           "quality": 4.34,
           "momentum": 3.54,
           "low_vol": 7.0
         },
-        "total_score": 4.49,
-        "total_regime": 4.79,
+        "total_score": 4.48,
+        "total_regime": 4.78,
         "rating": "Exclude"
       },
       {
@@ -2047,13 +2047,13 @@
         "div_yield": null,
         "currency": "CAD",
         "factors": {
-          "value": 0.4,
+          "value": 0.38,
           "quality": 5.26,
           "momentum": 7.33,
           "low_vol": 4.31
         },
-        "total_score": 4.48,
-        "total_regime": 3.93,
+        "total_score": 4.47,
+        "total_regime": 3.92,
         "rating": "Exclude"
       },
       {
@@ -2062,17 +2062,17 @@
         "sector": "Industrials",
         "industry": "Engineering & Construction",
         "price": 190.55,
-        "pe": 26.067032,
+        "pe": 25.784845,
         "div_yield": null,
         "currency": "CAD",
         "factors": {
-          "value": 5.76,
+          "value": 5.82,
           "quality": 3.63,
           "momentum": 4.94,
           "low_vol": 3.07
         },
-        "total_score": 4.44,
-        "total_regime": 4.36,
+        "total_score": 4.46,
+        "total_regime": 4.38,
         "rating": "Exclude"
       },
       {
@@ -2081,17 +2081,17 @@
         "sector": "Utilities",
         "industry": "Utilities - Regulated Electric",
         "price": 72.94,
-        "pe": 24.39465,
-        "div_yield": 4.08,
+        "pe": 24.476511,
+        "div_yield": 4.06,
         "currency": "CAD",
         "factors": {
-          "value": 3.91,
+          "value": 3.89,
           "quality": 3.29,
           "momentum": 3.13,
           "low_vol": 5.57
         },
         "total_score": 4.34,
-        "total_regime": 4.02,
+        "total_regime": 4.01,
         "rating": "Exclude"
       },
       {
@@ -2104,13 +2104,13 @@
         "div_yield": 0.0,
         "currency": "CAD",
         "factors": {
-          "value": 7.27,
+          "value": 7.3,
           "quality": 0.0,
           "momentum": 10.0,
           "low_vol": 0.0
         },
-        "total_score": 4.32,
-        "total_regime": 3.93,
+        "total_score": 4.33,
+        "total_regime": 3.94,
         "rating": "Exclude"
       },
       {
@@ -2120,7 +2120,7 @@
         "industry": "Asset Management",
         "price": 84.83,
         "pe": 14.676471,
-        "div_yield": 2.89,
+        "div_yield": 2.92,
         "currency": "CAD",
         "factors": {
           "value": 4.91,
@@ -2139,10 +2139,10 @@
         "industry": "Oil & Gas Integrated",
         "price": 39.82,
         "pe": 8.472341,
-        "div_yield": 2.24,
+        "div_yield": 2.21,
         "currency": "CAD",
         "factors": {
-          "value": 6.95,
+          "value": 6.96,
           "quality": 6.25,
           "momentum": 1.31,
           "low_vol": 3.42
@@ -2176,7 +2176,7 @@
         "sector": "Technology",
         "industry": "Software - Application",
         "price": 196.02,
-        "pe": 86.73451,
+        "pe": 83.76923,
         "div_yield": 0.0,
         "currency": "CAD",
         "factors": {
@@ -2199,7 +2199,7 @@
         "div_yield": 0.0,
         "currency": "CAD",
         "factors": {
-          "value": 8.95,
+          "value": 8.97,
           "quality": 0.68,
           "momentum": 2.78,
           "low_vol": 6.27
@@ -2214,8 +2214,8 @@
         "sector": "Consumer",
         "industry": "Apparel Manufacturing",
         "price": 51.39,
-        "pe": 19.689655,
-        "div_yield": 2.74,
+        "pe": 19.539923,
+        "div_yield": 2.76,
         "currency": "CAD",
         "factors": {
           "value": 6.5,
@@ -2233,17 +2233,17 @@
         "sector": "Industrials",
         "industry": "Airlines",
         "price": 21.89,
-        "pe": 22.11111,
+        "pe": 22.336733,
         "div_yield": 0.0,
         "currency": "CAD",
         "factors": {
-          "value": 7.58,
+          "value": 7.56,
           "quality": 2.17,
           "momentum": 0.17,
           "low_vol": 1.67
         },
         "total_score": 2.82,
-        "total_regime": 3.32,
+        "total_regime": 3.31,
         "rating": "Exclude"
       },
       {
@@ -2253,16 +2253,16 @@
         "industry": "Oil & Gas E&P",
         "price": 15.65,
         "pe": null,
-        "div_yield": 3.55,
+        "div_yield": 3.45,
         "currency": "CAD",
         "factors": {
-          "value": 8.04,
+          "value": 8.05,
           "quality": 0.0,
           "momentum": 1.1,
           "low_vol": 0.15
         },
         "total_score": 2.78,
-        "total_regime": 2.64,
+        "total_regime": 2.65,
         "rating": "Exclude"
       },
       {
@@ -2271,17 +2271,17 @@
         "sector": "Materials",
         "industry": "Copper",
         "price": 27.54,
-        "pe": 94.96552,
+        "pe": 86.06251,
         "div_yield": 0.0,
         "currency": "CAD",
         "factors": {
-          "value": 2.41,
+          "value": 2.49,
           "quality": 3.2,
           "momentum": 2.12,
           "low_vol": 2.92
         },
-        "total_score": 2.58,
-        "total_regime": 2.7,
+        "total_score": 2.61,
+        "total_regime": 2.73,
         "rating": "Exclude"
       }
     ],
@@ -2292,17 +2292,17 @@
         "sector": "Industrials",
         "industry": "Airports & Air Services",
         "price": 28.48,
-        "pe": 14.311558,
-        "div_yield": 3.82,
+        "pe": 14.169154,
+        "div_yield": 3.83,
         "currency": "EUR",
         "factors": {
-          "value": 7.25,
+          "value": 7.28,
           "quality": 10.0,
           "momentum": 5.0,
           "low_vol": 8.33
         },
-        "total_score": 7.48,
-        "total_regime": 7.88,
+        "total_score": 7.49,
+        "total_regime": 7.89,
         "rating": "Core"
       },
       {
@@ -2330,17 +2330,17 @@
         "sector": "Consumer",
         "industry": "Household & Personal Products",
         "price": 4976.5,
-        "pe": 13.486449,
-        "div_yield": 3.1,
+        "pe": 13.341823,
+        "div_yield": 3.14,
         "currency": "GBp",
         "factors": {
-          "value": 6.25,
+          "value": 6.28,
           "quality": 7.25,
           "momentum": 5.0,
           "low_vol": 7.29
         },
-        "total_score": 6.33,
-        "total_regime": 6.57,
+        "total_score": 6.34,
+        "total_regime": 6.58,
         "rating": "Watch"
       },
       {
@@ -2349,17 +2349,17 @@
         "sector": "Industrials",
         "industry": "Engineering & Construction",
         "price": 115.05,
-        "pe": 12.769145,
+        "pe": 12.72677,
         "div_yield": 4.38,
         "currency": "EUR",
         "factors": {
-          "value": 8.68,
+          "value": 8.69,
           "quality": 3.23,
           "momentum": 5.0,
           "low_vol": 9.06
         },
         "total_score": 6.29,
-        "total_regime": 6.63,
+        "total_regime": 6.64,
         "rating": "Watch"
       },
       {
@@ -2368,7 +2368,7 @@
         "sector": "Utilities",
         "industry": "Utilities - Diversified",
         "price": 25.26,
-        "pe": 15.496933,
+        "pe": 15.689441,
         "div_yield": 5.4,
         "currency": "EUR",
         "factors": {
@@ -2388,16 +2388,16 @@
         "industry": "Banks - Diversified",
         "price": 1259.4,
         "pe": 11.047368,
-        "div_yield": 2.41,
+        "div_yield": 2.43,
         "currency": "GBp",
         "factors": {
-          "value": 4.96,
+          "value": 4.99,
           "quality": 8.96,
           "momentum": 5.0,
           "low_vol": 4.71
         },
-        "total_score": 6.13,
-        "total_regime": 6.0,
+        "total_score": 6.14,
+        "total_regime": 6.01,
         "rating": "Watch"
       },
       {
@@ -2407,10 +2407,10 @@
         "industry": "Drug Manufacturers - General",
         "price": 1946.0,
         "pe": 18.186914,
-        "div_yield": 3.5,
+        "div_yield": 3.49,
         "currency": "GBp",
         "factors": {
-          "value": 7.71,
+          "value": 7.72,
           "quality": 5.1,
           "momentum": 5.0,
           "low_vol": 6.84
@@ -2426,7 +2426,7 @@
         "industry": "Oil & Gas Integrated",
         "price": 3691.5,
         "pe": 8.584884,
-        "div_yield": 3.27,
+        "div_yield": 3.23,
         "currency": "GBp",
         "factors": {
           "value": 6.51,
@@ -2444,17 +2444,17 @@
         "sector": "Materials",
         "industry": "Other Industrial Metals & Mining",
         "price": 5894.0,
-        "pe": 10.716363,
-        "div_yield": 6.01,
+        "pe": 10.89464,
+        "div_yield": 5.91,
         "currency": "GBp",
         "factors": {
-          "value": 7.03,
+          "value": 7.01,
           "quality": 6.07,
           "momentum": 5.0,
           "low_vol": 5.59
         },
         "total_score": 5.94,
-        "total_regime": 6.05,
+        "total_regime": 6.04,
         "rating": "Watch"
       },
       {
@@ -2482,17 +2482,17 @@
         "sector": "Technology",
         "industry": "Semiconductor Equipment & Materials",
         "price": 1222.0,
-        "pe": 34.93425,
+        "pe": 38.044834,
         "div_yield": null,
         "currency": "EUR",
         "factors": {
-          "value": 1.4,
+          "value": 1.41,
           "quality": 8.42,
           "momentum": 5.0,
           "low_vol": 5.01
         },
         "total_score": 5.84,
-        "total_regime": 4.86,
+        "total_regime": 4.87,
         "rating": "Watch"
       },
       {
@@ -2501,8 +2501,8 @@
         "sector": "Financials",
         "industry": "Banks - Diversified",
         "price": 27.465,
-        "pe": 11.73718,
-        "div_yield": 4.15,
+        "pe": 11.787554,
+        "div_yield": 4.14,
         "currency": "EUR",
         "factors": {
           "value": 4.52,
@@ -2515,41 +2515,22 @@
         "rating": "Watch"
       },
       {
-        "ticker": "BBVA.MC",
-        "name": "Banco Bilbao Vizcaya",
-        "sector": "Financials",
-        "industry": "Banks - Diversified",
-        "price": 22.15,
-        "pe": 11.30102,
-        "div_yield": 4.36,
-        "currency": "EUR",
-        "factors": {
-          "value": 4.44,
-          "quality": 8.32,
-          "momentum": 5.0,
-          "low_vol": 4.78
-        },
-        "total_score": 5.77,
-        "total_regime": 5.69,
-        "rating": "Watch"
-      },
-      {
         "ticker": "BNP.PA",
         "name": "BNP Paribas",
         "sector": "Financials",
         "industry": "Banks - Regional",
         "price": 91.34,
-        "pe": 7.9912505,
+        "pe": 7.9357076,
         "div_yield": 7.03,
         "currency": "EUR",
         "factors": {
-          "value": 7.87,
+          "value": 7.92,
           "quality": 4.09,
           "momentum": 5.0,
           "low_vol": 5.11
         },
-        "total_score": 5.75,
-        "total_regime": 5.64,
+        "total_score": 5.77,
+        "total_regime": 5.65,
         "rating": "Watch"
       },
       {
@@ -2562,7 +2543,7 @@
         "div_yield": 4.31,
         "currency": "EUR",
         "factors": {
-          "value": 1.66,
+          "value": 1.65,
           "quality": 7.86,
           "momentum": 5.0,
           "low_vol": 8.48
@@ -2591,6 +2572,25 @@
         "rating": "Watch"
       },
       {
+        "ticker": "BBVA.MC",
+        "name": "Banco Bilbao Vizcaya",
+        "sector": "Financials",
+        "industry": "Banks - Diversified",
+        "price": 22.15,
+        "pe": 11.596859,
+        "div_yield": 4.38,
+        "currency": "EUR",
+        "factors": {
+          "value": 4.26,
+          "quality": 8.32,
+          "momentum": 5.0,
+          "low_vol": 4.78
+        },
+        "total_score": 5.7,
+        "total_regime": 5.64,
+        "rating": "Watch"
+      },
+      {
         "ticker": "BARC.L",
         "name": "Barclays",
         "sector": "Financials",
@@ -2600,13 +2600,13 @@
         "div_yield": 2.8,
         "currency": "GBp",
         "factors": {
-          "value": 7.67,
+          "value": 7.68,
           "quality": 4.41,
           "momentum": 5.0,
           "low_vol": 4.34
         },
         "total_score": 5.66,
-        "total_regime": 5.47,
+        "total_regime": 5.48,
         "rating": "Watch"
       },
       {
@@ -2615,17 +2615,17 @@
         "sector": "Consumer",
         "industry": "Luxury Goods",
         "price": 395.75,
-        "pe": 18.03783,
+        "pe": 17.810532,
         "div_yield": 3.24,
         "currency": "EUR",
         "factors": {
-          "value": 6.53,
+          "value": 6.58,
           "quality": 4.95,
           "momentum": 5.0,
           "low_vol": 6.3
         },
-        "total_score": 5.63,
-        "total_regime": 5.77,
+        "total_score": 5.64,
+        "total_regime": 5.79,
         "rating": "Watch"
       },
       {
@@ -2634,17 +2634,17 @@
         "sector": "Technology",
         "industry": "Software - Application",
         "price": 192.36,
-        "pe": 28.246696,
+        "pe": 27.837917,
         "div_yield": 1.28,
         "currency": "EUR",
         "factors": {
-          "value": 7.15,
+          "value": 7.18,
           "quality": 4.11,
           "momentum": 5.0,
           "low_vol": 8.53
         },
-        "total_score": 5.43,
-        "total_regime": 6.28,
+        "total_score": 5.44,
+        "total_regime": 6.29,
         "rating": "Watch"
       },
       {
@@ -2653,11 +2653,11 @@
         "sector": "Financials",
         "industry": "Banks - Regional",
         "price": 64.53,
-        "pe": 7.917792,
+        "pe": 7.937269,
         "div_yield": 2.72,
         "currency": "EUR",
         "factors": {
-          "value": 8.07,
+          "value": 8.06,
           "quality": 3.49,
           "momentum": 5.0,
           "low_vol": 3.55
@@ -2673,15 +2673,15 @@
         "industry": "Packaged Foods",
         "price": 86.82,
         "pe": 30.041521,
-        "div_yield": 3.55,
+        "div_yield": 3.57,
         "currency": "CHF",
         "factors": {
-          "value": 3.08,
+          "value": 3.1,
           "quality": 5.32,
           "momentum": 5.0,
           "low_vol": 8.42
         },
-        "total_score": 5.28,
+        "total_score": 5.29,
         "total_regime": 5.37,
         "rating": "Watch"
       },
@@ -2691,17 +2691,17 @@
         "sector": "Industrials",
         "industry": "Aerospace & Defense",
         "price": 193.54,
-        "pe": 24.812819,
+        "pe": 24.529783,
         "div_yield": 1.64,
         "currency": "EUR",
         "factors": {
-          "value": 4.76,
+          "value": 4.81,
           "quality": 4.4,
           "momentum": 5.0,
           "low_vol": 6.39
         },
-        "total_score": 5.07,
-        "total_regime": 5.11,
+        "total_score": 5.08,
+        "total_regime": 5.13,
         "rating": "Watch"
       },
       {
@@ -2714,13 +2714,13 @@
         "div_yield": 1.4,
         "currency": "EUR",
         "factors": {
-          "value": 3.2,
+          "value": 3.22,
           "quality": 8.72,
           "momentum": 5.0,
           "low_vol": 2.88
         },
         "total_score": 5.06,
-        "total_regime": 4.95,
+        "total_regime": 4.96,
         "rating": "Watch"
       },
       {
@@ -2729,17 +2729,17 @@
         "sector": "Consumer",
         "industry": "Footwear & Accessories",
         "price": 170.4,
-        "pe": 18.381876,
+        "pe": 19.189188,
         "div_yield": 1.61,
         "currency": "EUR",
         "factors": {
-          "value": 6.13,
+          "value": 6.02,
           "quality": 5.16,
           "momentum": 5.0,
           "low_vol": 3.56
         },
-        "total_score": 5.03,
-        "total_regime": 5.02,
+        "total_score": 5.01,
+        "total_regime": 4.99,
         "rating": "Watch"
       },
       {
@@ -2749,10 +2749,10 @@
         "industry": "Oil & Gas Integrated",
         "price": 28.53,
         "pe": 5.0674953,
-        "div_yield": 3.78,
+        "div_yield": 3.68,
         "currency": "EUR",
         "factors": {
-          "value": 7.63,
+          "value": 7.62,
           "quality": 5.41,
           "momentum": 5.0,
           "low_vol": 1.59
@@ -2767,17 +2767,17 @@
         "sector": "Materials",
         "industry": "Chemicals",
         "price": 51.02,
-        "pe": 22.675556,
+        "pe": 22.878923,
         "div_yield": 4.45,
         "currency": "EUR",
         "factors": {
-          "value": 5.2,
+          "value": 5.19,
           "quality": 2.67,
           "momentum": 5.0,
           "low_vol": 6.99
         },
         "total_score": 4.99,
-        "total_regime": 4.92,
+        "total_regime": 4.91,
         "rating": "Exclude"
       },
       {
@@ -2786,11 +2786,11 @@
         "sector": "Communication",
         "industry": "Telecom Services",
         "price": 27.07,
-        "pe": 14.553763,
+        "pe": 14.398936,
         "div_yield": 3.66,
         "currency": "EUR",
         "factors": {
-          "value": 4.5,
+          "value": 4.53,
           "quality": 6.31,
           "momentum": 5.0,
           "low_vol": 4.02
@@ -2805,7 +2805,7 @@
         "sector": "Consumer",
         "industry": "Auto Manufacturers",
         "price": 58.52,
-        "pe": 5.7883286,
+        "pe": 5.7769003,
         "div_yield": 7.5,
         "currency": "EUR",
         "factors": {
@@ -2825,10 +2825,10 @@
         "industry": "Electrical Equipment & Parts",
         "price": 67.6,
         "pe": 30.727272,
-        "div_yield": 1.43,
+        "div_yield": 1.39,
         "currency": "CHF",
         "factors": {
-          "value": 3.4,
+          "value": 3.41,
           "quality": 7.45,
           "momentum": 5.0,
           "low_vol": 3.55
@@ -2843,17 +2843,17 @@
         "sector": "Industrials",
         "industry": "Engineering & Construction",
         "price": 83.8,
-        "pe": 17.207394,
-        "div_yield": 2.8,
+        "pe": 17.422039,
+        "div_yield": 2.77,
         "currency": "EUR",
         "factors": {
-          "value": 7.31,
+          "value": 7.28,
           "quality": 3.76,
           "momentum": 5.0,
           "low_vol": 3.19
         },
-        "total_score": 4.91,
-        "total_regime": 4.9,
+        "total_score": 4.9,
+        "total_regime": 4.89,
         "rating": "Exclude"
       },
       {
@@ -2863,16 +2863,16 @@
         "industry": "Telecom Services",
         "price": 104.3,
         "pe": null,
-        "div_yield": 3.81,
+        "div_yield": 3.79,
         "currency": "GBp",
         "factors": {
-          "value": 7.05,
+          "value": 7.04,
           "quality": 2.64,
           "momentum": 5.0,
           "low_vol": 4.88
         },
         "total_score": 4.89,
-        "total_regime": 4.94,
+        "total_regime": 4.93,
         "rating": "Exclude"
       },
       {
@@ -2882,10 +2882,10 @@
         "industry": "Drug Manufacturers - General",
         "price": 125.74,
         "pe": 30.153477,
-        "div_yield": 2.88,
+        "div_yield": 2.94,
         "currency": "CHF",
         "factors": {
-          "value": 2.78,
+          "value": 2.81,
           "quality": 7.45,
           "momentum": 5.0,
           "low_vol": 2.15
@@ -2901,16 +2901,16 @@
         "industry": "Banks - Diversified",
         "price": 10.848,
         "pe": 11.920878,
-        "div_yield": 2.33,
+        "div_yield": 2.34,
         "currency": "EUR",
         "factors": {
-          "value": 4.52,
+          "value": 4.55,
           "quality": 6.34,
           "momentum": 5.0,
           "low_vol": 2.35
         },
-        "total_score": 4.84,
-        "total_regime": 4.56,
+        "total_score": 4.85,
+        "total_regime": 4.57,
         "rating": "Exclude"
       },
       {
@@ -2919,7 +2919,7 @@
         "sector": "Technology",
         "industry": "Semiconductor Equipment & Materials",
         "price": 633.4,
-        "pe": 31.18661,
+        "pe": 31.925404,
         "div_yield": null,
         "currency": "EUR",
         "factors": {
@@ -2933,31 +2933,12 @@
         "rating": "Exclude"
       },
       {
-        "ticker": "SREN.SW",
-        "name": "Swiss Re",
-        "sector": "Financials",
-        "industry": "Insurance - Reinsurance",
-        "price": 156.25,
-        "pe": 11.991558,
-        "div_yield": 4.05,
-        "currency": "CHF",
-        "factors": {
-          "value": 3.7,
-          "quality": 3.2,
-          "momentum": 5.0,
-          "low_vol": 8.86
-        },
-        "total_score": 4.58,
-        "total_regime": 5.08,
-        "rating": "Exclude"
-      },
-      {
         "ticker": "SIE.DE",
         "name": "Siemens AG",
         "sector": "Industrials",
         "industry": "Specialty Industrial Machinery",
         "price": 252.9,
-        "pe": 23.569431,
+        "pe": 23.591417,
         "div_yield": 2.12,
         "currency": "EUR",
         "factors": {
@@ -2971,21 +2952,40 @@
         "rating": "Exclude"
       },
       {
+        "ticker": "SREN.SW",
+        "name": "Swiss Re",
+        "sector": "Financials",
+        "industry": "Insurance - Reinsurance",
+        "price": 156.25,
+        "pe": 12.150078,
+        "div_yield": 4.0,
+        "currency": "CHF",
+        "factors": {
+          "value": 3.66,
+          "quality": 3.2,
+          "momentum": 5.0,
+          "low_vol": 8.86
+        },
+        "total_score": 4.57,
+        "total_regime": 5.07,
+        "rating": "Exclude"
+      },
+      {
         "ticker": "OR.PA",
         "name": "L'Oréal",
         "sector": "Consumer",
         "industry": "Household & Personal Products",
         "price": 446.1,
-        "pe": 37.74112,
+        "pe": 37.965958,
         "div_yield": 1.62,
         "currency": "EUR",
         "factors": {
-          "value": 0.92,
+          "value": 0.91,
           "quality": 5.5,
           "momentum": 5.0,
           "low_vol": 6.76
         },
-        "total_score": 4.46,
+        "total_score": 4.45,
         "total_regime": 4.35,
         "rating": "Exclude"
       },
@@ -2999,7 +2999,7 @@
         "div_yield": 3.29,
         "currency": "EUR",
         "factors": {
-          "value": 7.09,
+          "value": 7.1,
           "quality": 2.54,
           "momentum": 5.0,
           "low_vol": 1.3
@@ -3015,15 +3015,15 @@
         "industry": "Telecom Services",
         "price": 3.376,
         "pe": null,
-        "div_yield": 4.36,
+        "div_yield": 4.44,
         "currency": "EUR",
         "factors": {
-          "value": 6.78,
+          "value": 6.77,
           "quality": 3.19,
           "momentum": 5.0,
           "low_vol": 2.62
         },
-        "total_score": 4.4,
+        "total_score": 4.39,
         "total_regime": 4.44,
         "rating": "Exclude"
       },
@@ -3033,16 +3033,16 @@
         "sector": "Energy",
         "industry": "Oil & Gas Integrated",
         "price": 387.7,
-        "pe": 8.293049,
-        "div_yield": 4.01,
+        "pe": 8.465066,
+        "div_yield": 3.95,
         "currency": "NOK",
         "factors": {
-          "value": 1.98,
+          "value": 1.95,
           "quality": 8.8,
           "momentum": 5.0,
           "low_vol": 3.74
         },
-        "total_score": 4.35,
+        "total_score": 4.34,
         "total_regime": 4.82,
         "rating": "Exclude"
       },
@@ -3052,17 +3052,17 @@
         "sector": "Industrials",
         "industry": "Aerospace & Defense",
         "price": 304.2,
-        "pe": 32.67454,
+        "pe": 32.569595,
         "div_yield": 1.1,
         "currency": "EUR",
         "factors": {
-          "value": 2.61,
+          "value": 2.63,
           "quality": 5.86,
           "momentum": 5.0,
           "low_vol": 3.57
         },
-        "total_score": 4.33,
-        "total_regime": 4.16,
+        "total_score": 4.34,
+        "total_regime": 4.17,
         "rating": "Exclude"
       },
       {
@@ -3071,17 +3071,17 @@
         "sector": "Healthcare",
         "industry": "Drug Manufacturers - General",
         "price": 13854.0,
-        "pe": 25.992495,
-        "div_yield": 1.71,
+        "pe": 26.288424,
+        "div_yield": 1.73,
         "currency": "GBp",
         "factors": {
-          "value": 4.52,
+          "value": 4.47,
           "quality": 2.45,
           "momentum": 5.0,
           "low_vol": 6.0
         },
-        "total_score": 4.14,
-        "total_regime": 4.4,
+        "total_score": 4.12,
+        "total_regime": 4.39,
         "rating": "Exclude"
       },
       {
@@ -3090,17 +3090,17 @@
         "sector": "Industrials",
         "industry": "Specialty Industrial Machinery",
         "price": 225.35,
-        "pe": 27.085339,
+        "pe": 27.718328,
         "div_yield": 1.91,
         "currency": "EUR",
         "factors": {
-          "value": 4.56,
+          "value": 4.47,
           "quality": 4.81,
           "momentum": 5.0,
           "low_vol": 1.45
         },
-        "total_score": 4.13,
-        "total_regime": 3.93,
+        "total_score": 4.11,
+        "total_regime": 3.9,
         "rating": "Exclude"
       },
       {
@@ -3109,17 +3109,17 @@
         "sector": "Technology",
         "industry": "Semiconductors",
         "price": 44.42,
-        "pe": 38.964912,
+        "pe": 39.660713,
         "div_yield": null,
         "currency": "EUR",
         "factors": {
-          "value": 5.96,
+          "value": 5.92,
           "quality": 2.49,
           "momentum": 5.0,
           "low_vol": 3.18
         },
         "total_score": 3.94,
-        "total_regime": 4.14,
+        "total_regime": 4.13,
         "rating": "Exclude"
       },
       {
@@ -3128,16 +3128,16 @@
         "sector": "Financials",
         "industry": "Insurance - Diversified",
         "price": 652.2,
-        "pe": 16.642002,
-        "div_yield": 4.62,
+        "pe": 16.705942,
+        "div_yield": 4.6,
         "currency": "CHF",
         "factors": {
-          "value": 0.78,
+          "value": 0.81,
           "quality": 3.78,
           "momentum": 5.0,
           "low_vol": 9.91
         },
-        "total_score": 3.89,
+        "total_score": 3.9,
         "total_regime": 4.63,
         "rating": "Exclude"
       },
@@ -3148,16 +3148,16 @@
         "industry": "Oil & Gas Integrated",
         "price": 562.4,
         "pe": 22.496,
-        "div_yield": 4.61,
+        "div_yield": 4.52,
         "currency": "GBp",
         "factors": {
-          "value": 2.7,
+          "value": 2.73,
           "quality": 1.87,
           "momentum": 5.0,
           "low_vol": 4.82
         },
         "total_score": 3.8,
-        "total_regime": 3.4,
+        "total_regime": 3.41,
         "rating": "Exclude"
       },
       {
@@ -3166,11 +3166,11 @@
         "sector": "Consumer",
         "industry": "Auto Manufacturers",
         "price": 68.82,
-        "pe": 32.616116,
+        "pe": 32.77143,
         "div_yield": 7.67,
         "currency": "EUR",
         "factors": {
-          "value": 5.03,
+          "value": 5.02,
           "quality": 0.97,
           "momentum": 5.0,
           "low_vol": 1.41
@@ -3186,7 +3186,7 @@
         "industry": "Engineering & Construction",
         "price": 55.04,
         "pe": 35.282055,
-        "div_yield": 3.55,
+        "div_yield": 3.54,
         "currency": "EUR",
         "factors": {
           "value": 0.85,
@@ -3205,16 +3205,16 @@
         "industry": "Banks - Diversified",
         "price": 38.33,
         "pe": 15.904565,
-        "div_yield": 2.27,
+        "div_yield": 2.25,
         "currency": "CHF",
         "factors": {
-          "value": 1.38,
+          "value": 1.44,
           "quality": 1.79,
           "momentum": 5.0,
           "low_vol": 4.86
         },
-        "total_score": 2.75,
-        "total_regime": 3.0,
+        "total_score": 2.77,
+        "total_regime": 3.01,
         "rating": "Exclude"
       },
       {
@@ -3339,17 +3339,17 @@
         "sector": "Materials",
         "industry": "Gold",
         "price": 243.49,
-        "pe": 14.297709,
-        "div_yield": 1.04,
+        "pe": 14.156395,
+        "div_yield": 1.05,
         "currency": "CAD",
         "factors": {
-          "value": 5.18,
+          "value": 5.2,
           "quality": 4.69,
           "momentum": 6.12,
           "low_vol": 4.86
         },
-        "total_score": 5.3,
-        "total_regime": 5.13,
+        "total_score": 5.31,
+        "total_regime": 5.14,
         "rating": "Watch"
       },
       {
@@ -3359,16 +3359,16 @@
         "industry": "Gold",
         "price": 14.01,
         "pe": 5.1131387,
-        "div_yield": 5.34,
+        "div_yield": 5.57,
         "currency": "USD",
         "factors": {
-          "value": 7.74,
+          "value": 7.75,
           "quality": 6.61,
           "momentum": 2.74,
           "low_vol": 2.5
         },
         "total_score": 4.97,
-        "total_regime": 5.24,
+        "total_regime": 5.25,
         "rating": "Exclude"
       },
       {
@@ -3377,17 +3377,17 @@
         "sector": "Materials",
         "industry": "Gold",
         "price": 79.38,
-        "pe": 10.322496,
-        "div_yield": 5.27,
+        "pe": 9.812113,
+        "div_yield": 5.44,
         "currency": "USD",
         "factors": {
-          "value": 6.19,
+          "value": 6.26,
           "quality": 6.49,
           "momentum": 3.28,
           "low_vol": 3.85
         },
-        "total_score": 4.91,
-        "total_regime": 5.18,
+        "total_score": 4.93,
+        "total_regime": 5.2,
         "rating": "Exclude"
       },
       {
@@ -3396,17 +3396,17 @@
         "sector": "Materials",
         "industry": "Capital Markets",
         "price": 39.48,
-        "pe": 12.859935,
-        "div_yield": 1.99,
+        "pe": 13.292929,
+        "div_yield": 2.03,
         "currency": "USD",
         "factors": {
-          "value": 5.45,
+          "value": 5.4,
           "quality": 0.0,
           "momentum": 6.64,
           "low_vol": 4.78
         },
-        "total_score": 4.58,
-        "total_regime": 3.99,
+        "total_score": 4.57,
+        "total_regime": 3.98,
         "rating": "Exclude"
       },
       {
@@ -3429,25 +3429,6 @@
         "rating": "Exclude"
       },
       {
-        "ticker": "KGC",
-        "name": "Kinross Gold",
-        "sector": "Materials",
-        "industry": "Gold",
-        "price": 19.45,
-        "pe": 6.8971634,
-        "div_yield": null,
-        "currency": "USD",
-        "factors": {
-          "value": 7.03,
-          "quality": 5.83,
-          "momentum": 0.94,
-          "low_vol": 2.95
-        },
-        "total_score": 4.15,
-        "total_regime": 4.61,
-        "rating": "Exclude"
-      },
-      {
         "ticker": "WPM.TO",
         "name": "Wheaton Precious Metals",
         "sector": "Materials",
@@ -3464,6 +3445,25 @@
         },
         "total_score": 4.14,
         "total_regime": 4.02,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "KGC",
+        "name": "Kinross Gold",
+        "sector": "Materials",
+        "industry": "Gold",
+        "price": 19.45,
+        "pe": 7.367424,
+        "div_yield": null,
+        "currency": "USD",
+        "factors": {
+          "value": 6.98,
+          "quality": 5.83,
+          "momentum": 0.94,
+          "low_vol": 2.95
+        },
+        "total_score": 4.13,
+        "total_regime": 4.6,
         "rating": "Exclude"
       },
       {
@@ -3509,11 +3509,11 @@
         "n": 2,
         "mom_12m": -0.47,
         "mom_6m": -3.44,
-        "value": 4.5,
+        "value": 4.51,
         "quality": 4.73,
         "low_vol": 6.35,
         "sector_score": 5.3,
-        "median_pe": 26.93,
+        "median_pe": 26.95,
         "median_roe": 20.3,
         "median_margin": 36.6,
         "median_mom_12m": -0.47,
@@ -3528,7 +3528,7 @@
         "quality": 5.01,
         "low_vol": 5.0,
         "sector_score": 5.01,
-        "median_pe": 25.43,
+        "median_pe": 27.07,
         "median_roe": 43.8,
         "median_margin": 30.8,
         "median_mom_12m": -26.08,
@@ -3543,7 +3543,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 16.38,
+        "median_pe": 16.63,
         "median_roe": 24.0,
         "median_margin": 20.7,
         "median_mom_12m": -6.67,
@@ -3558,7 +3558,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 15.08,
+        "median_pe": 14.92,
         "median_roe": 16.6,
         "median_margin": 11.2,
         "median_mom_12m": 2.19,
@@ -3588,7 +3588,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 21.73,
+        "median_pe": 22.46,
         "median_roe": 47.3,
         "median_margin": 17.3,
         "median_mom_12m": -1.46,
@@ -3633,7 +3633,7 @@
         "quality": 4.98,
         "low_vol": 5.01,
         "sector_score": 4.97,
-        "median_pe": 24.6,
+        "median_pe": 24.67,
         "median_roe": 24.5,
         "median_margin": 6.7,
         "median_mom_12m": 9.78,
@@ -3665,7 +3665,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 27.33,
+        "median_pe": 26.74,
         "median_roe": 23.9,
         "median_margin": 4.9,
         "median_mom_12m": 12.05,
@@ -3680,7 +3680,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 24.61,
+        "median_pe": 24.54,
         "median_roe": 9.9,
         "median_margin": 8.1,
         "median_mom_12m": 6.16,
@@ -3710,7 +3710,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 64.84,
+        "median_pe": 62.62,
         "median_roe": 11.9,
         "median_margin": 13.1,
         "median_mom_12m": 3.33,
@@ -3725,7 +3725,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 24.07,
+        "median_pe": 23.82,
         "median_roe": 9.2,
         "median_margin": 12.9,
         "median_mom_12m": 8.64,
@@ -3740,7 +3740,7 @@
         "quality": 4.8,
         "low_vol": 5.0,
         "sector_score": 4.97,
-        "median_pe": 17.39,
+        "median_pe": 17.44,
         "median_roe": 14.3,
         "median_margin": 26.6,
         "median_mom_12m": -2.29,
@@ -3751,10 +3751,10 @@
         "n": 1,
         "mom_12m": 35.43,
         "mom_6m": 76.04,
-        "value": 7.27,
+        "value": 7.3,
         "quality": 0.0,
         "low_vol": 0.0,
-        "sector_score": 4.32,
+        "sector_score": 4.33,
         "median_pe": null,
         "median_roe": -11040.0,
         "median_margin": -7.6,
@@ -3768,11 +3768,11 @@
         "n": 2,
         "mom_12m": null,
         "mom_6m": null,
-        "value": 6.12,
+        "value": 6.1,
         "quality": 4.37,
         "low_vol": 6.29,
-        "sector_score": 5.47,
-        "median_pe": 16.7,
+        "sector_score": 5.46,
+        "median_pe": 16.89,
         "median_roe": 12.7,
         "median_margin": 14.3,
         "median_mom_12m": null,
@@ -3787,7 +3787,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 17.25,
+        "median_pe": 17.17,
         "median_roe": 4.0,
         "median_margin": -0.2,
         "median_mom_12m": null,
@@ -3802,7 +3802,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 23.95,
+        "median_pe": 24.35,
         "median_roe": 22.4,
         "median_margin": 11.0,
         "median_mom_12m": null,
@@ -3832,7 +3832,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 11.3,
+        "median_pe": 11.6,
         "median_roe": 13.1,
         "median_margin": 26.6,
         "median_mom_12m": -14.82,
@@ -3847,7 +3847,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 25.99,
+        "median_pe": 26.29,
         "median_roe": 24.3,
         "median_margin": 17.5,
         "median_mom_12m": 12.47,
@@ -3862,7 +3862,7 @@
         "quality": 4.98,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 24.81,
+        "median_pe": 24.53,
         "median_roe": 23.5,
         "median_margin": 10.2,
         "median_mom_12m": null,
@@ -3877,7 +3877,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 33.06,
+        "median_pe": 34.99,
         "median_roe": 20.8,
         "median_margin": 23.6,
         "median_mom_12m": null,
@@ -3892,7 +3892,7 @@
         "quality": 5.0,
         "low_vol": 5.0,
         "sector_score": 5.0,
-        "median_pe": 18.73,
+        "median_pe": 18.83,
         "median_roe": 11.3,
         "median_margin": 5.7,
         "median_mom_12m": null,
@@ -3909,7 +3909,7 @@
         "quality": 5.11,
         "low_vol": 5.0,
         "sector_score": 5.02,
-        "median_pe": 12.55,
+        "median_pe": 12.77,
         "median_roe": 25.2,
         "median_margin": 36.2,
         "median_mom_12m": -15.7,
@@ -3937,12 +3937,12 @@
       "factor_corr": {
         "value": {
           "value": 1.0,
-          "quality": -0.09,
+          "quality": -0.1,
           "momentum": -0.28,
           "low_vol": -0.01
         },
         "quality": {
-          "value": -0.09,
+          "value": -0.1,
           "quality": 1.0,
           "momentum": 0.2,
           "low_vol": 0.01
@@ -4000,7 +4000,7 @@
           "value": 1.0,
           "quality": -0.53,
           "momentum": -0.25,
-          "low_vol": -0.17
+          "low_vol": -0.18
         },
         "quality": {
           "value": -0.53,
@@ -4015,7 +4015,7 @@
           "low_vol": -0.05
         },
         "low_vol": {
-          "value": -0.17,
+          "value": -0.18,
           "quality": 0.25,
           "momentum": -0.05,
           "low_vol": 1.0
@@ -4888,6 +4888,20 @@
   "events": {
     "news": [
       {
+        "title": "McDonald’s is selling holiday socks with a side of pizza fries",
+        "publisher": "TheStreet",
+        "date": "2026-12-01T03:41:28+00:00",
+        "ticker": "MCD",
+        "url": "https://www.thestreet.com/restaurants/mcdonalds-home-alone-meal-socks-pizza-fries"
+      },
+      {
+        "title": "Ranking the Best \"Magnificent Seven\" Stocks to Buy for 2027. Here's My No. 5 Pick.",
+        "publisher": "Motley Fool",
+        "date": "2026-12-01T02:35:02+00:00",
+        "ticker": "AAPL",
+        "url": "https://www.fool.com/investing/2026/11/30/ranking-the-best-magnificent-seven-stocks-to-buy-for-2027-here-s-my-no-5-pick/"
+      },
+      {
         "title": "Ranking the Best \"Magnificent Seven\" Stocks to Buy for 2027. Here's My No. 6 Pick.",
         "publisher": "Motley Fool",
         "date": "2026-12-01T00:05:01+00:00",
@@ -4977,20 +4991,6 @@
         "date": "2026-11-30T18:47:02+00:00",
         "ticker": "SPY",
         "url": "https://247wallst.com/investing/2026/11/30/costco-just-paid-another-special-dividend-heres-what-a-1000-investment-20-years-ago-would-be-worth/"
-      },
-      {
-        "title": "Apple Partners With CNN, BBC and AP to Upgrade Siri AI",
-        "publisher": "GuruFocus.com",
-        "date": "2026-11-30T17:56:23+00:00",
-        "ticker": "AAPL",
-        "url": "https://finance.yahoo.com/technology/ai/articles/apple-partners-cnn-bbc-ap-175623965.html"
-      },
-      {
-        "title": "Honeywell and 3M Both Raised Their 2026 Outlooks, but Their Dividends Are Heading in Opposite Directions",
-        "publisher": "24/7 Wall St.",
-        "date": "2026-11-30T17:47:04+00:00",
-        "ticker": "HON",
-        "url": "https://247wallst.com/investing/2026/11/30/honeywell-and-3m-both-raised-their-2026-outlooks-but-their-dividends-are-heading-in-opposite-directions/"
       }
     ],
     "calendar": [
@@ -5030,9 +5030,9 @@
       {
         "ticker": "NVDA",
         "metric": "pe",
-        "yfinance": 16.263327,
+        "yfinance": 16.617647,
         "finviz": 16.39,
-        "diff_pct": 0.78
+        "diff_pct": -1.37
       },
       {
         "ticker": "JPM",
@@ -5044,9 +5044,9 @@
       {
         "ticker": "JPM",
         "metric": "pe",
-        "yfinance": 13.25833,
+        "yfinance": 13.519714,
         "finviz": 13.52,
-        "diff_pct": 1.97
+        "diff_pct": 0.0
       },
       {
         "ticker": "RY.TO",
@@ -5072,7 +5072,7 @@
       {
         "ticker": "ASML.AS",
         "metric": "pe",
-        "yfinance": 34.93425,
+        "yfinance": 38.044834,
         "finviz": null,
         "diff_pct": null
       },
@@ -5098,88 +5098,88 @@
     "rows": [
       {
         "ticker": "NVDA",
-        "mentions": 508,
-        "mentions_24h_ago": 133,
-        "change_24h_pct": 282.0,
-        "upvotes": 1203,
+        "mentions": 510,
+        "mentions_24h_ago": 164,
+        "change_24h_pct": 211.0,
+        "upvotes": 1237,
         "in_universe": true
       },
       {
         "ticker": "SPY",
-        "mentions": 222,
-        "mentions_24h_ago": 93,
-        "change_24h_pct": 138.7,
-        "upvotes": 502,
+        "mentions": 221,
+        "mentions_24h_ago": 108,
+        "change_24h_pct": 104.6,
+        "upvotes": 527,
         "in_universe": false
       },
       {
         "ticker": "MU",
         "mentions": 109,
-        "mentions_24h_ago": 31,
-        "change_24h_pct": 251.6,
-        "upvotes": 254,
+        "mentions_24h_ago": 36,
+        "change_24h_pct": 202.8,
+        "upvotes": 277,
         "in_universe": true
       },
       {
         "ticker": "QQQ",
-        "mentions": 104,
-        "mentions_24h_ago": 35,
-        "change_24h_pct": 197.1,
-        "upvotes": 218,
+        "mentions": 106,
+        "mentions_24h_ago": 44,
+        "change_24h_pct": 140.9,
+        "upvotes": 242,
         "in_universe": false
       },
       {
         "ticker": "TSLA",
-        "mentions": 103,
-        "mentions_24h_ago": 15,
-        "change_24h_pct": 586.7,
-        "upvotes": 299,
+        "mentions": 88,
+        "mentions_24h_ago": 40,
+        "change_24h_pct": 120.0,
+        "upvotes": 189,
         "in_universe": true
       },
       {
         "ticker": "GOOG",
-        "mentions": 83,
-        "mentions_24h_ago": 4,
-        "change_24h_pct": 1975.0,
-        "upvotes": 195,
-        "in_universe": false
-      },
-      {
-        "ticker": "SPCX",
-        "mentions": 81,
-        "mentions_24h_ago": 16,
-        "change_24h_pct": 406.2,
-        "upvotes": 281,
-        "in_universe": false
-      },
-      {
-        "ticker": "BE",
-        "mentions": 77,
-        "mentions_24h_ago": 1,
-        "change_24h_pct": 7600.0,
-        "upvotes": 310,
+        "mentions": 87,
+        "mentions_24h_ago": 8,
+        "change_24h_pct": 987.5,
+        "upvotes": 206,
         "in_universe": false
       },
       {
         "ticker": "GOOGL",
-        "mentions": 77,
-        "mentions_24h_ago": 4,
-        "change_24h_pct": 1825.0,
-        "upvotes": 212,
+        "mentions": 80,
+        "mentions_24h_ago": 3,
+        "change_24h_pct": 2566.7,
+        "upvotes": 251,
         "in_universe": true
       },
       {
+        "ticker": "BE",
+        "mentions": 79,
+        "mentions_24h_ago": 1,
+        "change_24h_pct": 7800.0,
+        "upvotes": 398,
+        "in_universe": false
+      },
+      {
+        "ticker": "SPCX",
+        "mentions": 79,
+        "mentions_24h_ago": 26,
+        "change_24h_pct": 203.8,
+        "upvotes": 209,
+        "in_universe": false
+      },
+      {
         "ticker": "AAPL",
-        "mentions": 57,
-        "mentions_24h_ago": 11,
-        "change_24h_pct": 418.2,
-        "upvotes": 99,
+        "mentions": 61,
+        "mentions_24h_ago": 12,
+        "change_24h_pct": 408.3,
+        "upvotes": 106,
         "in_universe": true
       }
     ],
     "note": "Mentions only — no sentiment. Display only; not a factor input.",
     "source": "ApeWisdom (reddit mentions, 24h)",
-    "as_of": "2026-12-01 02:40 UTC"
+    "as_of": "2026-12-01 06:52 UTC"
   },
   "flows": {
     "status": "collecting",
@@ -5215,7 +5215,7 @@
         "region": "Emerging / Asia-Pacific",
         "etf": "EEM",
         "name": "Emerging / Asia-Pacific equities",
-        "shares": 487114443.7377819,
+        "shares": 752400000.0,
         "flow_5d_usd": null,
         "flow_30d_usd": null,
         "signal_5d": null,
@@ -5227,7 +5227,7 @@
         "region": "Japan",
         "etf": "EWJ",
         "name": "Japan equities",
-        "shares": 263143839.35529065,
+        "shares": 227850000.0,
         "flow_5d_usd": null,
         "flow_30d_usd": null,
         "signal_5d": null,
@@ -6479,21 +6479,21 @@
       "as_of": "2026-11-30",
       "q_end": "2026-09-30"
     },
-    "SPCX": {
-      "rev_t": 14575000000.0,
-      "rev_t4": 5576000000.0,
-      "oi_t": 2794000000.0,
-      "oi_t4": 5000000.0,
-      "rev_growth_prev": 0.3324295397788084,
-      "as_of": "2026-11-30",
-      "q_end": "2026-09-30"
-    },
     "BE": {
       "rev_t": 1235837000.0,
       "rev_t4": 519048000.0,
       "oi_t": 225449000.0,
       "oi_t4": 7846000.0,
       "rev_growth_prev": 0.37326441660515,
+      "as_of": "2026-11-30",
+      "q_end": "2026-09-30"
+    },
+    "SPCX": {
+      "rev_t": 14575000000.0,
+      "rev_t4": 5576000000.0,
+      "oi_t": 2794000000.0,
+      "oi_t4": 5000000.0,
+      "rev_growth_prev": 0.3324295397788084,
       "as_of": "2026-11-30",
       "q_end": "2026-09-30"
     }
@@ -6677,7 +6677,7 @@
         "signal": false,
         "status": "unavailable",
         "in_universe": true,
-        "mentions": 508
+        "mentions": 510
       },
       {
         "ticker": "MU",
@@ -6703,7 +6703,7 @@
         "signal": false,
         "status": "no_signal",
         "in_universe": true,
-        "mentions": 103
+        "mentions": 88
       },
       {
         "ticker": "GOOG",
@@ -6716,33 +6716,7 @@
         "signal": true,
         "status": "candidate",
         "in_universe": false,
-        "mentions": 83
-      },
-      {
-        "ticker": "SPCX",
-        "market": null,
-        "name": null,
-        "rev_growth_yoy": 1.6139,
-        "rev_growth_prev": 0.3324,
-        "oi_margin_t": 0.1917,
-        "oi_margin_change_pp": 19.08,
-        "signal": true,
-        "status": "candidate",
-        "in_universe": false,
-        "mentions": 81
-      },
-      {
-        "ticker": "BE",
-        "market": null,
-        "name": null,
-        "rev_growth_yoy": 1.381,
-        "rev_growth_prev": 0.3733,
-        "oi_margin_t": 0.1824,
-        "oi_margin_change_pp": 16.73,
-        "signal": true,
-        "status": "candidate",
-        "in_universe": false,
-        "mentions": 77
+        "mentions": 87
       },
       {
         "ticker": "GOOGL",
@@ -6755,7 +6729,33 @@
         "signal": true,
         "status": "candidate",
         "in_universe": true,
-        "mentions": 77
+        "mentions": 80
+      },
+      {
+        "ticker": "BE",
+        "market": null,
+        "name": null,
+        "rev_growth_yoy": 1.381,
+        "rev_growth_prev": 0.3733,
+        "oi_margin_t": 0.1824,
+        "oi_margin_change_pp": 16.73,
+        "signal": true,
+        "status": "candidate",
+        "in_universe": false,
+        "mentions": 79
+      },
+      {
+        "ticker": "SPCX",
+        "market": null,
+        "name": null,
+        "rev_growth_yoy": 1.6139,
+        "rev_growth_prev": 0.3324,
+        "oi_margin_t": 0.1917,
+        "oi_margin_change_pp": 19.08,
+        "signal": true,
+        "status": "candidate",
+        "in_universe": false,
+        "mentions": 79
       },
       {
         "ticker": "AAPL",
@@ -6768,7 +6768,7 @@
         "signal": false,
         "status": "no_signal",
         "in_universe": true,
-        "mentions": 57
+        "mentions": 61
       }
     ],
     "note": "Signal = latest-quarter revenue YoY growth above last fiscal-year annual growth AND operating margin above the year-ago quarter. A flag is a candidate, not a verdict — a cyclical upswing trips the same two conditions."
@@ -7010,6 +7010,149 @@
     ],
     "method": "SOTP: segment revenue (TTM, $B) x segment EV/Sales + rest revenue x rest EV/Sales = implied EV; current EV = market cap + total debt - cash (yfinance info, today). Multiples are assumptions, not facts.",
     "note": "Segment figures are FY2024 (fiscal year-ends differ per name — see each row's as_of). Display only; not a factor input, not a target price. Current EV is nulled when Yahoo's reported cash exceeds market cap — that means cash/debt are in local currency, not USD (BABA)."
+  },
+  "combined_screen": {
+    "status": "ok",
+    "as_of": "2026-12-01",
+    "rows": [
+      {
+        "ticker": "AMZN",
+        "sotp_discount": -0.357,
+        "sotp_status": "Inflected",
+        "seg_growth": 0.19,
+        "seg_rev_share": 0.1687,
+        "total_score": 4.06,
+        "rating": "Exclude",
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Neither"
+      },
+      {
+        "ticker": "GOOGL",
+        "sotp_discount": -0.3777,
+        "sotp_status": "Not yet",
+        "seg_growth": 0.306,
+        "seg_rev_share": 0.1235,
+        "total_score": 4.58,
+        "rating": "Exclude",
+        "inflection_signal": true,
+        "inflection_rev_yoy": 0.2465,
+        "inflection_margin_pp": 1.29,
+        "read": "Timely only"
+      },
+      {
+        "ticker": "MSFT",
+        "sotp_discount": -0.4869,
+        "sotp_status": "Approaching",
+        "seg_growth": 0.199,
+        "seg_rev_share": 0.4298,
+        "total_score": 6.54,
+        "rating": "Core",
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Timely only"
+      },
+      {
+        "ticker": "AAPL",
+        "sotp_discount": -0.6437,
+        "sotp_status": "Approaching (revenue basis)",
+        "seg_growth": 0.129,
+        "seg_rev_share": 0.2459,
+        "total_score": 7.95,
+        "rating": "Core",
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Timely only"
+      },
+      {
+        "ticker": "META",
+        "sotp_discount": -0.4089,
+        "sotp_status": "Drag",
+        "seg_growth": 0.132,
+        "seg_rev_share": 0.0131,
+        "total_score": 4.11,
+        "rating": "Exclude",
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Neither"
+      },
+      {
+        "ticker": "BABA",
+        "sotp_discount": null,
+        "sotp_status": "Not yet",
+        "seg_growth": 0.028,
+        "seg_rev_share": 0.113,
+        "total_score": null,
+        "rating": null,
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Neither"
+      },
+      {
+        "ticker": "ORCL",
+        "sotp_discount": -0.3893,
+        "sotp_status": "Approaching (revenue basis)",
+        "seg_growth": 0.25,
+        "seg_rev_share": 0.3733,
+        "total_score": null,
+        "rating": null,
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Neither"
+      },
+      {
+        "ticker": "SHOP",
+        "sotp_discount": -0.6833,
+        "sotp_status": "Approaching (revenue basis)",
+        "seg_growth": 0.279,
+        "seg_rev_share": 0.2646,
+        "total_score": 4.18,
+        "rating": "Exclude",
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Neither"
+      },
+      {
+        "ticker": "SE",
+        "sotp_discount": 0.5424,
+        "sotp_status": "Approaching (revenue basis)",
+        "seg_growth": 0.379,
+        "seg_rev_share": 0.7384,
+        "total_score": null,
+        "rating": null,
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Long-term only"
+      },
+      {
+        "ticker": "MELI",
+        "sotp_discount": 0.1541,
+        "sotp_status": "Not yet",
+        "seg_growth": 0.248,
+        "seg_rev_share": 0.4148,
+        "total_score": null,
+        "rating": null,
+        "inflection_signal": false,
+        "inflection_rev_yoy": null,
+        "inflection_margin_pp": null,
+        "read": "Long-term only"
+      }
+    ],
+    "counts": {
+      "both": 0,
+      "long_term_only": 2,
+      "timely_only": 3,
+      "neither": 5
+    },
+    "note": "SOTP discount is the long-term leg; quant score and inflection signal are the timely leg. Display only; not a factor input, not investment advice."
   },
   "disclaimer": "For quantitative research only. Does not constitute investment advice."
 }
