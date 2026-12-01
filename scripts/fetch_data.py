@@ -1677,6 +1677,76 @@ def build_sotp():
             "rows": rows, "method": SOTP_METHOD, "note": SOTP_NOTE}
 
 
+COMBINED_SCREEN_NOTE = ("SOTP discount is the long-term leg; quant score and "
+                        "inflection signal are the timely leg. Display only; "
+                        "not a factor input, not investment advice.")
+
+
+def build_combined_screen(sotp, stocks_by_market, scan):
+    """Combined SOTP x Quant screen (F batch). One row per SOTP name, with
+    the SOTP discount as the long-term leg and the quant score + inflection
+    signal as the timely leg. The two legs sit side by side; no blended
+    score is computed. Names outside the factor universe get null quant
+    fields. Never raises."""
+    today_s = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # Flatten the factor universe by ticker; SHOP's universe ticker is SHOP.TO.
+    by_ticker = {}
+    for lst in (stocks_by_market or {}).values():
+        for r in lst or []:
+            by_ticker[r.get("ticker")] = r
+    # Inflection signals: universe top-15 candidates + Reddit rows.
+    sig = {}
+    for c in (scan or {}).get("candidates", []) or []:
+        sig[c.get("ticker")] = {
+            "rev_growth_yoy": c.get("rev_growth_yoy"),
+            "oi_margin_change_pp": c.get("oi_margin_change_pp"),
+        }
+    for r in (scan or {}).get("reddit_rows", []) or []:
+        if (r.get("signal") or r.get("status") == "candidate") and r.get("ticker") not in sig:
+            sig[r.get("ticker")] = {
+                "rev_growth_yoy": r.get("rev_growth_yoy"),
+                "oi_margin_change_pp": r.get("oi_margin_change_pp"),
+            }
+    rows = []
+    counts = {"both": 0, "long_term_only": 0, "timely_only": 0, "neither": 0}
+    read_key = {"Both": "both", "Long-term only": "long_term_only",
+                "Timely only": "timely_only", "Neither": "neither"}
+    for s in (sotp or {}).get("rows", []) or []:
+        t = s.get("ticker")
+        q = by_ticker.get(t) or by_ticker.get((t or "") + ".TO") or {}
+        total_score = q.get("total_score")
+        rating = q.get("rating")
+        sgn = sig.get(t)
+        inflection = sgn is not None
+        discount = s.get("sotp_discount")
+        long_term = discount is not None and discount > 0
+        timely = (rating == "Core") or inflection
+        if long_term and timely:
+            read = "Both"
+        elif long_term:
+            read = "Long-term only"
+        elif timely:
+            read = "Timely only"
+        else:
+            read = "Neither"
+        counts[read_key[read]] += 1
+        rows.append({
+            "ticker": t,
+            "sotp_discount": discount,
+            "sotp_status": s.get("status"),
+            "seg_growth": s.get("seg_growth"),
+            "seg_rev_share": s.get("seg_rev_share"),
+            "total_score": total_score,
+            "rating": rating,
+            "inflection_signal": inflection,
+            "inflection_rev_yoy": sgn["rev_growth_yoy"] if sgn else None,
+            "inflection_margin_pp": sgn["oi_margin_change_pp"] if sgn else None,
+            "read": read,
+        })
+    return {"status": "ok" if rows else "unavailable", "as_of": today_s,
+            "rows": rows, "counts": counts, "note": COMBINED_SCREEN_NOTE}
+
+
 def fetch_one(stock: dict, market: str = None) -> dict:
     t = yf.Ticker(stock["ticker"])
     info, hist = {}, pd.DataFrame()
@@ -2014,6 +2084,10 @@ def main():
                             "note": "inflection scan not run"},
         "sotp": {"status": "unavailable", "as_of": None, "rows": [],
                  "method": SOTP_METHOD, "note": "SOTP not run"},
+        "combined_screen": {"status": "unavailable", "as_of": None, "rows": [],
+                            "counts": {"both": 0, "long_term_only": 0,
+                                       "timely_only": 0, "neither": 0},
+                            "note": COMBINED_SCREEN_NOTE},
         "disclaimer": "For quantitative research only. Does not constitute investment advice.",
     }
     for market, stocks in UNIVERSE.items():
@@ -2103,6 +2177,20 @@ def main():
         print(f"[warn] sotp failed: {e}")
         result["sotp"] = {"status": "unavailable", "as_of": None, "rows": [],
                           "method": SOTP_METHOD, "note": f"SOTP unavailable: {e}"}
+
+    # Combined SOTP x Quant screen (F batch; display only); never fails the run.
+    try:
+        result["combined_screen"] = build_combined_screen(
+            result["sotp"], result["stocks"], result["inflection_scan"])
+        print(f"[combined] status={result['combined_screen']['status']} "
+              f"rows={len(result['combined_screen']['rows'])} "
+              f"counts={result['combined_screen']['counts']}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] combined screen failed: {e}")
+        result["combined_screen"] = {"status": "unavailable", "as_of": None, "rows": [],
+                                     "counts": {"both": 0, "long_term_only": 0,
+                                                "timely_only": 0, "neither": 0},
+                                     "note": COMBINED_SCREEN_NOTE}
 
     result = sanitize(result)
     # Data version: first 12 hex chars of sha256 of the canonical JSON bytes

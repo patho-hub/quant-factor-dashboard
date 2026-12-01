@@ -186,6 +186,7 @@
       <div id="inflection-scan"></div>
       <div id="inflection-reddit" class="mt-6"></div>
       <div id="inflection-sotp" class="mt-6"></div>
+      <div id="combined-screen" class="mt-6"></div>
       <p id="inflection-note" class="text-xs text-gray-500 mt-3"></p>
     </section>
 
@@ -726,6 +727,46 @@
           sp.rows.map(r => `${esc(r.ticker)} ${r.seg_multiple == null ? '—' : r.seg_multiple + 'x'}/${r.rest_multiple == null ? '—' : r.rest_multiple + 'x'}`).join('; ') +
           `. Multiples are subjective assumptions; the discount moves sharply with multiples.</p>` +
           `<p class="text-xs text-gray-500 mt-1">Segment data is FY2024: AMZN / GOOGL / META / SHOP / SE / MELI ended 31 Dec 2024; MSFT ended 30 Jun 2024; AAPL ended 28 Sep 2024; BABA ended 31 Mar 2024; ORCL ended 31 May 2024. Current market cap from yfinance.</p>`;
+      }
+
+      // Combined SOTP x Quant screen (F batch; display only)
+      const csEl = document.getElementById('combined-screen');
+      const cs = data.combined_screen || null;
+      const readPill = r => {
+        if (r === 'Both') return '<span class="text-emerald-400">● Both</span>';
+        if (r === 'Long-term only') return '<span class="text-amber-400">● Long-term only</span>';
+        if (r === 'Timely only') return '<span class="text-blue-400">● Timely only</span>';
+        return '<span class="text-gray-400">● Neither</span>';
+      };
+      if (!cs || !(cs.rows || []).length) {
+        csEl.innerHTML = `<h3 class="text-gray-400 text-xs mb-2 uppercase">SOTP x Quant</h3>
+          <p class="text-sm text-gray-400">SOTP discount is the long-term leg; quant score and inflection signal are the timely leg.</p>`;
+      } else {
+        const c = cs.counts || {};
+        csEl.innerHTML =
+          `<h3 class="text-gray-400 text-xs mb-2 uppercase">SOTP x Quant</h3>
+          <p class="text-sm text-gray-400 mb-2">SOTP discount is the long-term leg; quant score and inflection signal are the timely leg.
+          <span class="text-gray-500 text-xs"> · Both ${c.both || 0} · Long-term only ${c.long_term_only || 0} · Timely only ${c.timely_only || 0} · Neither ${c.neither || 0}</span></p>
+          <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">Ticker</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">SOTP discount</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">SOTP status</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">Segment growth</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">Quant score</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">Rating</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">Inflection</th>
+            <th class="text-center text-gray-400 font-medium py-1 px-2">Read</th>
+          </tr></thead><tbody>` +
+          cs.rows.map(r => `<tr class="border-b border-gray-800/60">
+            <td class="px-2 py-2 num font-semibold">${esc(r.ticker)}</td>
+            <td class="px-2 py-2 text-right num ${r.sotp_discount == null ? '' : (r.sotp_discount > 0 ? 'text-emerald-400' : 'text-red-400')}">${r.sotp_discount == null ? '—' : (r.sotp_discount > 0 ? '+' : '') + (Number(r.sotp_discount) * 100).toFixed(1) + '%'}</td>
+            <td class="px-2 py-2 text-center text-sm">${statusPill(r.sotp_status)}</td>
+            <td class="px-2 py-2 text-right num">${decPct(r.seg_growth, 1)}</td>
+            <td class="px-2 py-2 text-right num">${r.total_score == null ? '—' : Number(r.total_score).toFixed(2)}</td>
+            <td class="px-2 py-2 text-center">${r.rating == null ? '—' : esc(r.rating)}</td>
+            <td class="px-2 py-2 text-center text-sm">${r.inflection_signal ? '<span class="text-emerald-400 text-xs">● Inflection signal</span>' + (r.inflection_rev_yoy != null ? `<div class="text-gray-500 text-xs">${decPct(r.inflection_rev_yoy, 1)} YoY · ${r.inflection_margin_pp == null ? '—' : (r.inflection_margin_pp > 0 ? '+' : '') + Number(r.inflection_margin_pp).toFixed(2) + ' pp'}</div>` : '') : '<span class="text-gray-400 text-xs">○ No signal</span>'}</td>
+            <td class="px-2 py-2 text-center text-sm">${readPill(r.read)}</td>
+          </tr>`).join('') + `</tbody></table></div>`;
       }
       const notes = [];
       if (sc && sc.note) notes.push(sc.note);
