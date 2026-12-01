@@ -34,6 +34,10 @@ jobs:
       - name: Run factor calculation
         # Includes the US 4-factor PIT backtest (EDGAR refresh ~160 s cold,
         # prices ~50 s) — the full run takes ~10 min.
+        # FRED_API_KEY (repo secret): feeds the G-batch market-liquidity panel.
+        # Without it the panel falls back to stale/unavailable; the run still succeeds.
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/fetch_data.py
 
       - name: Commit updated market data
