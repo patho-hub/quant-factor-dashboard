@@ -5,7 +5,7 @@ US equities (59), Canadian TSX stocks (49), European (incl. infrastructure) stoc
 gold ETFs / miners (13) — 171 rows, 170 unique (WPM.TO is duplicated in CA and gold; known,
 left as is) — on four factors — **Value, Quality, Momentum, Low Volatility** — with
 regime-aware factor weights. It also shows Reddit hot stocks, estimated regional
-ETF fund flows, and a two-tier inflection-point panel as display-only context panels.
+ETF fund flows, a market-liquidity gauge, and a two-tier inflection-point panel as display-only context panels.
 
 > For quantitative research only. Does not constitute investment advice.
 
@@ -34,6 +34,7 @@ quant-factor-dashboard/
 - **US historical fundamentals (E batch):** SEC EDGAR `companyfacts` (XBRL, no key) — point-in-time quarterly fundamentals for the 59 US names, via `scripts/fetch_edgar.py` + `scripts/factors.py`. See the Backtest section below for the PIT rules and the defect history.
 - **Reddit hot stocks:** ApeWisdom free API (`apewisdom.io/api/v1.0/filter/all-stocks`, no key) — 24h mention counts, upvotes, mentions 24h ago. Mentions only; no sentiment is returned or inferred.
 - **Hot-money flows (estimated):** yfinance shares-outstanding snapshots per region ETF (see below) — an estimated proxy, NOT official flow data.
+- **Market liquidity (G batch):** FRED API v1 (free key) — HY OAS, SOFR, 3m T-bill, Fed balance sheet, TGA, ON RRP — plus VIX from yfinance. See the Market liquidity section below.
 - **Cross-check:** Finviz snapshot (finvizfinance) to validate valuation multiples.
 - **Fallback:** a failed ticker is skipped with a logged reason; missing fields stay `null`.
   No numbers are fabricated.
@@ -181,6 +182,81 @@ Neither panel feeds factor scores or the backtest; both are context only.
 - **Future upgrade:** ORTEX ETF Fund Data publishes true daily fund flows by region, but it
   is a paid enterprise API (a trial key `TEST` exists, restricted by date range and region).
   Wiring it would replace the snapshot proxy with real flows.
+
+## Market liquidity (display only, G batch)
+
+A context panel next to the regime panel. It does **not** feed factor scores, factor
+weights, gold guidance or the regime blend — display only, like Reddit Hot and Fund Flows.
+It exists to adjudicate the regime call: when the proxy and the bank consensus disagree
+(currently Divergent — proxy Recession vs banks Late expansion), credit and funding stress
+is the third input that tells which side the plumbing supports.
+
+**Series (all FRED, verified against the FRED series pages before coding, 2026-12-01):**
+
+| Indicator | FRED series | Unit / frequency |
+|---|---|---|
+| HY OAS (ICE BofA US High Yield Index Option-Adjusted Spread) | `BAMLH0A0HYM2` | %, daily — level withheld, gauge points only (see licensing below) |
+| Funding spread = SOFR − 3m T-bill | `SOFR`, `DTB3` | pp, daily |
+| Fed net liquidity = WALCL − WTREGEN − RRPONTSYD × 1000 (all in $M) | `WALCL`, `WTREGEN`, `RRPONTSYD` | $M / $M / $B, weekly (Wed) / weekly (Wed) / daily |
+| VIX (context only, not scored) | yfinance `^VIX` | index, daily |
+
+**TED spread correction.** The spec's original funding series, `TEDRATE`, is **discontinued**
+— last observation 2022-01-21; 3-month USD LIBOR was removed from FRED on 2022-01-31,
+and FRED itself points users at SOFR for a similar credit-risk read. The panel therefore
+uses the **SOFR minus 3-month T-bill spread** (SOFR 3.95% vs DTB3 4.17% in late Nov 2026,
+spread ≈ −0.22pp). A positive spike is the stress signal (SOFR ran above +3pp over T-bills
+in the September 2019 repo stress).
+
+**Net liquidity.** WALCL is Fed total assets (H.4.1, Wednesday level, $M); WTREGEN is the
+Treasury General Account (H.4.1, Wednesday, $M); RRPONTSYD is overnight reverse repo
+(daily, $B — hence ×1000). The weekly value is computed on Wednesdays, taking RRP on the
+same Wednesday (else the latest observation on or before it). Latest verified week:
+Nov 25, 2026 — WALCL $6.73T − TGA $0.90T − RRP $0.3B ≈ **$5.83T**. Net liquidity is a
+derived estimate, not an official Federal Reserve series.
+
+**Gauge rule (computed in `scripts/fetch_data.py`, not in JS).** Three components, each
+0/1/2 points, total 0–6: **Loose** 0–1, **Neutral** 2–3, **Tight** 4–6.
+
+| Component | 0 pts | 1 pt | 2 pts |
+|---|---|---|---|
+| HY OAS (%) | < 3.0 | 3.0–5.0 | > 5.0 |
+| Funding spread (pp) | < 0.25 | 0.25–0.75 | > 0.75 |
+| Net-liquidity 4-week change ($B) | > 0 | −100 to 0 | < −100 |
+
+Worked example (late Nov 2026 values): HY OAS in the 3.0–5.0% band → 1; funding spread −0.22pp → 0;
+net liquidity +$84B over 4 weeks → 0; total 1 → **Loose**.
+
+**Thresholds are initial values, not validated.** FRED serves only a trailing ~3 years of
+observations for the ICE BofA series (since April 2026), so percentile history is too
+short to calibrate from; the levels above are set from the series' recent range and
+long-run average. Revisit after a year of history accumulates. The thresholds live in `LIQ_THRESHOLDS` in
+`scripts/fetch_data.py` and are also stored in the JSON block.
+
+**Fallback (same discipline as the EDGAR fallback).** If `FRED_API_KEY` is missing or a
+FRED call fails, the panel shows the previous committed liquidity block marked `stale`,
+or `unavailable` when there is no previous block; a partial fresh fetch (some series
+missing) shows the available values with gauge `null` and status `partial`. The daily
+run never fails over liquidity.
+
+**Setup — repo secret (required after merge).** The workflow reads the key from the
+`FRED_API_KEY` environment variable, set from the repo secret of the same name:
+repo **Settings → Secrets and variables → Actions → New repository secret**,
+name `FRED_API_KEY`, value = the free FRED API key (register a free account at
+fredaccount.stlouisfed.org; 32-character key; 120 requests/minute; no paid tier).
+Without the secret the panel stays `unavailable`/`stale` and everything else still updates.
+
+**Attribution and licensing.** The panel's source line reads "Source: Federal Reserve Bank
+of St. Louis, FRED; ICE BofA data via FRED", and the JSON carries the ICE notice verbatim.
+FRED asks applications to state they use the FRED API and are not endorsed by the Federal
+Reserve Bank of St. Louis. The ICE BofA series notes state the index data is the property
+of ICE Data Indices, LLC, provided "for your internal use only", and that users are "not
+authorized or permitted to publish, distribute or otherwise furnish" the end-of-day index
+values to any third party without prior written approval of ICE Data. **Decided 2026-12-01:
+gauge-only display.** The OAS end-of-day level is withheld from both the published JSON
+and the panel — only the gauge points (0/1/2) derived from it are shown, and the panel
+shows a qualitative band (Low / Elevated / High) instead of a value. The daily run still
+fetches the series to compute the gauge; the fetch is internal and the level is never
+published. The stale fallback strips any OAS value from older blocks too.
 
 ## Inflection points (display only, D batch)
 
@@ -353,7 +429,10 @@ to a quadrant key to force that regime instead.
 3. Repo **Settings → Actions → General → Workflow permissions**: allow read and write
    (the workflow also declares `permissions: contents: write`).
 4. **Actions → Daily Factor Update → Run workflow** once to generate the first JSON.
-5. Site URL: `https://<your-username>.github.io/quant-factor-dashboard/`
+5. Add the `FRED_API_KEY` repo secret (free FRED key) so the Market Liquidity panel
+   populates — repo **Settings → Secrets and variables → Actions → New repository secret**.
+   Without it the panel shows `unavailable`/`stale` and everything else still updates.
+6. Site URL: `https://<your-username>.github.io/quant-factor-dashboard/`
 
 ## Scheduling
 
@@ -370,6 +449,10 @@ It pulls data, scores the universe, commits the updated `market_data.json` (and
   deployment show "collecting" (5d), and 30d flows need ~30 days of snapshots. If the
   committed `market_data.json` is ever regenerated from scratch, the history restarts.
 - Reddit 24h change % is noisy on a tiny base; read it with the raw mention counts.
+- Market liquidity: without the `FRED_API_KEY` repo secret the panel is `unavailable`
+  (or `stale` with last-known values); the gauge thresholds are initial values, not
+  validated — see the Market liquidity section. The ICE BofA OAS level is withheld by
+  decision (2026-12-01, gauge-only display) — see the same section.
 - Event radar is a placeholder; connect Jin10 calendar / StockTitan public feeds in
   `fetch_data.py` (`EVENTS`) when an API/RSS source is available.
 - Backtest any signal with walk-forward out-of-sample validation before capital use.

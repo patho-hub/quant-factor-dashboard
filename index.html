@@ -38,6 +38,13 @@
       <p id="weights-source" class="text-xs text-gray-500 mt-3"></p>
     </section>
 
+    <!-- Market liquidity (G batch; FRED + VIX; display only, never a factor input) -->
+    <section id="liquidity-section" class="card p-4 mb-6 hidden">
+      <h2 class="text-lg font-semibold mb-3">Market Liquidity <span id="liquidity-status" class="text-sm font-normal text-gray-400"></span> <span id="liquidity-gauge" class="text-sm font-semibold"></span></h2>
+      <div id="liquidity-body"></div>
+      <p id="liquidity-note" class="text-xs text-gray-500 mt-3"></p>
+    </section>
+
     <div class="flex gap-6 border-b border-gray-800 mb-4 overflow-x-auto">
       <button class="tab tab-active pb-2 px-1 whitespace-nowrap" data-m="us">US Equities</button>
       <button class="tab pb-2 px-1 text-gray-400 whitespace-nowrap" data-m="ca">Canada TSX</button>
@@ -294,7 +301,7 @@
         else wsEl.textContent = '';
       }
 
-      renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderInflection(); renderEvents();
+      renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderLiquidity(); renderInflection(); renderEvents();
     }
 
     function renderRows() {
@@ -613,6 +620,56 @@
       }
       const notes = [fl.method, fl.note].filter(Boolean);
       document.getElementById('flows-note').textContent = notes.join(' ') + (fl.as_of ? ' · As of ' + fl.as_of : '');
+    }
+
+    // Market liquidity: FRED credit/funding/reserves + VIX (display only, never a factor input)
+    function renderLiquidity() {
+      const sec = document.getElementById('liquidity-section');
+      const lq = data.liquidity || null;
+      if (!lq) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      document.getElementById('liquidity-status').textContent = lq.status ? '· ' + lq.status : '';
+      const gEl = document.getElementById('liquidity-gauge');
+      const gauge = lq.gauge || null;
+      gEl.textContent = gauge ? '· ' + gauge + (lq.gauge_points != null ? ` (${lq.gauge_points}/${lq.gauge_max || 6} pts)` : '') : '';
+      gEl.className = 'text-sm font-semibold ' + (gauge === 'Loose' ? 'text-emerald-400' : gauge === 'Tight' ? 'text-red-400' : gauge === 'Neutral' ? 'text-amber-400' : 'text-gray-400');
+      const body = document.getElementById('liquidity-body');
+      const s = lq.series || {};
+      const rows = [];
+      if (s.hy_oas) rows.push({ label: 'HY OAS (ICE BofA)', sub: 'Level withheld — ICE licensing; gauge points only', value: s.hy_oas.points == null ? '—' : (s.hy_oas.points === 0 ? 'Low' : s.hy_oas.points === 1 ? 'Elevated' : 'High'), date: s.hy_oas.date, points: s.hy_oas.points });
+      if (s.funding_spread) {
+        const c = s.funding_spread.components || {};
+        const sub = (c.sofr && c.sofr.value != null && c.dtb3 && c.dtb3.value != null)
+          ? `SOFR ${Number(c.sofr.value).toFixed(2)}% · 3m T-bill ${Number(c.dtb3.value).toFixed(2)}%` : '';
+        rows.push({ label: 'Funding spread (SOFR − 3m T-bill)', sub, value: s.funding_spread.value == null ? '—' : (s.funding_spread.value > 0 ? '+' : '') + Number(s.funding_spread.value).toFixed(2) + ' pp', date: s.funding_spread.date, points: s.funding_spread.points });
+      }
+      if (s.net_liquidity) {
+        const chg = s.net_liquidity.change_4w_usd_b;
+        const val = s.net_liquidity.value_usd_t == null ? '—'
+          : '$' + Number(s.net_liquidity.value_usd_t).toFixed(2) + 'T' + (chg == null ? '' : ` (${chg > 0 ? '+' : ''}${Number(chg).toFixed(1)}B / 4w)`);
+        rows.push({ label: 'Fed net liquidity', sub: 'WALCL − TGA − ON RRP', value: val, date: s.net_liquidity.date, points: s.net_liquidity.points });
+      }
+      if (s.vix) rows.push({ label: 'VIX', sub: 'Context only, not scored', value: s.vix.value == null ? '—' : Number(s.vix.value).toFixed(2), date: s.vix.date, points: null });
+      if (!rows.length) {
+        body.innerHTML = `<p class="text-sm text-gray-400">${esc(lq.note || 'Liquidity data unavailable.')}</p>`;
+      } else {
+        body.innerHTML =
+          `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr>
+            <th class="text-left text-gray-400 font-medium py-1 px-2">Indicator</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">Value</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">As of</th>
+            <th class="text-right text-gray-400 font-medium py-1 px-2">Gauge pts</th>
+          </tr></thead><tbody>` +
+          rows.map(r => `<tr class="border-b border-gray-800/60">
+            <td class="px-2 py-2 text-gray-200">${esc(r.label)}${r.sub ? `<div class="text-gray-500 text-xs">${esc(r.sub)}</div>` : ''}</td>
+            <td class="px-2 py-2 text-right num">${esc(r.value)}</td>
+            <td class="px-2 py-2 text-right num text-gray-400">${esc(r.date || '—')}</td>
+            <td class="px-2 py-2 text-right num">${r.points == null ? '—' : r.points + ' / 2'}</td>
+          </tr>`).join('') + `</tbody></table></div>` +
+          (lq.gauge_reason ? `<p class="text-sm text-gray-300 mt-3">${esc(lq.gauge_reason)}</p>` : '');
+      }
+      const notes = [lq.method, lq.note, lq.source, lq.ice_notice].filter(Boolean);
+      document.getElementById('liquidity-note').textContent = notes.join(' ') + (lq.as_of ? ' · As of ' + lq.as_of : '');
     }
 
     // Inflection points: Tier 1 scan + Tier 2 SOTP (display only, never a factor input)
