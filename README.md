@@ -94,13 +94,18 @@ Value/Quality come from SEC EDGAR `companyfacts` (10-Q/10-K XBRL) through
 - **Shares:** EDGAR period-end shares where available and fresh; META, CRWV
   (no shares tag) and MA, V, NKE (EDGAR shares end 2010/2010/2015) use
   yfinance latest `sharesOutstanding` — flagged non-PIT.
-- **Windows:** headline metrics are the **primary** window (returns from
-  2025-01, currently 23 months — the same window as the old 2-factor
-  reference); the **full** window (returns from 2024-03, currently 33 months)
-  is shown alongside. As of the E-batch verification: primary Sharpe **1.62**,
-  ann. excess **+9.20%**, max DD **−5.71%**, win rate **60.9%**; full Sharpe
-  **1.38**, ann. excess **+4.99%**. Factor ICs (full window): value +0.058,
-  quality −0.018, momentum +0.004, low-vol −0.061 — all near zero.
+- **Windows (H batch, Dec 2026 — primary extended back to 2020-01):**
+  headline metrics are the **primary** window (returns 2020-01–2026-11,
+  83 months); the **recent** window (returns 2025-01–2026-11, 23 months —
+  the old E-batch primary) is kept for continuity; the **full** window
+  (returns 2019-03–2026-11, 93 months, every return month the grid allows)
+  is shown alongside. As of the H-batch verification: primary Sharpe **1.10**,
+  ann. excess **+7.92%**, max DD **−17.16%**, win rate **60.2%**; recent Sharpe
+  **1.62**, ann. excess **+9.20%**, max DD **−5.71%**, win rate **60.9%**; full
+  Sharpe **1.18**, ann. excess **+7.64%**. Factor ICs (93 months): value
+  +0.029, quality −0.003, momentum +0.019, low-vol −0.039 — all near zero.
+  See the H-batch section below for the per-year breakdown and the honest
+  read on the regime edge.
 - **Design decisions:** (1) the monthly factor grid persists as
   `data/factors_monthly.json`, committed to the repo like `market_data.json`
   (it changes only ~monthly — PIT snapshots for past month-ends are stable —
@@ -114,7 +119,7 @@ Value/Quality come from SEC EDGAR `companyfacts` (10-Q/10-K XBRL) through
   else the old 2-factor backtest. The 4-factor pipeline never fails the
   daily run. (3) The US block keeps the 2-factor block's shape (benchmark /
   avg_holdings / metrics / nav / ic / robustness / note) and adds `method`,
-  `windows` {primary, full} and a `pit` metadata block.
+  `windows` {primary, recent, full} and a `pit` metadata block.
 - **Defect history (Nov 30, 2026 — fixed same day, must not regress):**
   (1) the first extraction picked tags by "most distinct period ends",
   which systematically selected stale pre-2018 tags (ASC 606 switch) for
@@ -132,9 +137,77 @@ Value/Quality come from SEC EDGAR `companyfacts` (10-Q/10-K XBRL) through
 - **Coverage gaps (by design, missing = null):** 13 tickers have no
   `OperatingIncomeLoss` tag at all (7 banks + CVX/COP/XOM/LLY/NKE/PFE) —
   EV/EBIT and operating margin are null for them; Value rests on PE/PB,
-  Quality on ROE/ROA. 52/59 names have complete Value+Quality at every
-  primary signal. `companyfacts` PIT lags 8-K earnings releases by
-  days–weeks (MU: 9 days).
+  Quality on ROE/ROA. 50/59 names have complete Value+Quality at every
+  primary signal (Dec 2019–Oct 2026); missing at some signal: BA, BLK, C,
+  CEG, CRWV, DIS, NEE, PLD, SO. `companyfacts` PIT lags 8-K earnings
+  releases by days–weeks (MU: 9 days).
+
+### Backtest window and event markers (H batch, Dec 2026)
+
+The primary window was extended from 2025-01 back to **2020-01** (83
+monthly returns) so the chart covers the COVID crash and the 2022 bear
+market. The only code change was the price-download start in
+`scripts/factors.py` (2023-01-01 → 2018-01-01, so the Dec 2019 signal has
+24 months of price history) plus `PRIMARY_START` in
+`scripts/backtest4.py` (2025-01 → 2020-01); PIT rules, tag chains, the
+184-day staleness guard, z-scoring and regime weights are identical to E
+batch, and the old 23m/33m headline stats reproduce exactly.
+
+**Per-year ann. excess, regime-weighted 4-factor (a) vs 2-factor replication:**
+
+| Year | (a) ann excess | 2f ann excess | (a) Sharpe | (a) max DD |
+|---|---|---|---|---|
+| 2019 (10m stub) | +5.19% | +7.64% | 2.50 | −4.24% |
+| 2020 | +14.75% | +22.31% | 1.18 | −13.09% |
+| 2021 | +6.45% | −14.06% | 2.39 | −4.81% |
+| 2022 | +16.78% | +22.16% | −0.26 | −17.16% |
+| 2023 | −4.24% | −6.65% | 1.17 | −7.04% |
+| 2024 | −0.55% | +10.85% | 1.47 | −4.06% |
+| 2025 | +3.71% | −5.41% | 1.55 | −5.71% |
+| 2026 (11m) | +15.03% | +22.58% | 1.61 | −3.31% |
+
+**Honest read:** on 83 months the regime-weight edge over 2-factor mostly
+disappears — excess +7.92% vs +7.70%, Sharpe 1.10 vs 1.00, with a **deeper**
+max drawdown (−17.16% vs −13.97%). The 23-month edge (Sharpe 1.62 vs 1.04)
+was window-specific. The value is year-diversification: (a) wins the years
+2-factor loses badly (2021: +6.45% vs −14.06% — the momentum crash /
+reopening rotation; 2025: +3.71% vs −5.41% — tariff shock) and loses the
+years momentum dominates (2020, 2022, 2024, 2026). Endpoints converge: over
+the full 93-month grid variant (a) NAV ends at 4.85×, 2-factor at 4.87×,
+SPY at 2.95×. Drawdown episodes differ: (a) max DD −17.16% is the Mar–Sep
+2022 bear-market grind; 2-factor max DD −13.97% is the Jan–Mar 2020 COVID
+crash.
+
+**Survivorship / selection bias (disclosed, not hidden):** the 59 names are
+today's dashboard universe applied back to 2020. Names dropped from the
+index or delisted since 2020 never enter; CRWV (IPO Mar 2025) and CEG
+(spin-off Feb 2022) enter only once they exist. The 2020–2023 backtest is
+therefore a "today's winners, back then" test, not a true historical-universe
+test. Regime is proxy-only in every window (no monthly history exists for
+the 14-bank table), so the live blended weights never apply to the backtest.
+
+**Event markers:** six hand-maintained events (`BACKTEST_EVENTS` in
+`scripts/fetch_data.py`, emitted as top-level `backtest_events` in
+`market_data.json`), drawn as vertical dashed lines on the US 4-factor
+chart only (colours by type; hover shows label + note). Each date was
+verified against a source before listing; the marker date is the trading
+day the market felt it:
+
+| Date | Label | Type | Source |
+|---|---|---|---|
+| 2020-03-12 | COVID crash | crash | Wikipedia, "Black Thursday (2020)": S&P −9.5%, circuit breaker tripped, index closed into bear market |
+| 2022-02-24 | Russia invades Ukraine | geopolitical | TheStreet, 24 Feb 2022: futures plunged on the full-scale invasion; WTI $100.01 |
+| 2023-03-10 | SVB collapse | banking | Schroders, 15 Mar 2023: SVB failed Fri 10 Mar, largest US bank failure since 2008 |
+| 2024-08-05 | Yen carry unwind | crash | BIS Bulletin No. 90 (27 Aug 2024): peak of stress 5 Aug, TOPIX −12%, VIX at COVID-era levels |
+| 2024-11-05 | US presidential election | election | LPL Research, 11 Nov 2024: S&P +2.5% on 6 Nov, best post-Election Day performance on record |
+| 2025-04-02 | Liberation Day tariffs | policy | AMRO Analytical Note, 22 Apr 2025: S&P −10% over 3–4 Apr, largest two-day loss in its history |
+
+One marker per episode (2020-03-12 is "Black Thursday" — the largest
+single-day fall since 1987 at the time and the bear-market confirmation —
+not 03-09 or 03-16). Deliberately excluded: 2020-03-23 Fed unlimited QE
+(a policy response inside the COVID episode), 2022-06-16 Fed 75bp hike
+(inside the 2022 bear grind), and the 2008 financial crisis (outside any
+feasible EDGAR window for this universe).
 
 ### CA / EU / Gold backtest — 2-factor (unchanged)
 
