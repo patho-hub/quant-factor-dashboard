@@ -22,19 +22,19 @@ history, so no blend is possible here). Variant (b) equal-weighted and the
 2-factor replication exist only in run_variants() (standalone verification
 against the prototype's results.json).
 
-Windows:
-  - primary: returns from 2025-01 through the latest return month
-    (currently 23 months). This is the window that matches the live
-    2-factor reference the dashboard showed before E batch, so the
-    headline metrics stay period-comparable with the old US numbers
-    (2-factor replication 1.05 / +7.68% on the same 23 months).
-  - full: every return month the factor grid allows (currently 33 months,
-    returns 2024-03..2026-11).
+Windows (H batch, Dec 2026 — primary extended back to 2020-01):
+  - primary: returns from 2020-01 through the latest return month
+    (currently 83 months, 2020-01–2026-11). Headline metrics, NAV and
+    robustness are computed on this window.
+  - recent: returns from 2025-01 (currently 23 months) — the old E-batch
+    primary, kept for continuity so the E-batch headline stays visible.
+  - full: every return month the factor grid allows (currently 93 months,
+    returns 2019-03..2026-11).
 
 The dashboard block (build_us_backtest_block) keeps the same shape as the
 old 2-factor blocks (benchmark / avg_holdings / metrics / nav / ic /
 robustness / note) so the frontend needs no structural change, and adds:
-method + method_label, windows {primary, full}, and a pit metadata block
+method + method_label, windows {primary, recent, full}, and a pit metadata block
 (source, coverage, staleness guard, shares fallback).
 
 Pipeline entry point for scripts/fetch_data.py:
@@ -73,9 +73,10 @@ RESULTS_PATH = BASE / "results.json"
 MIN_NAMES = 5
 TOP_PCT = 0.30
 FACTOR_KEYS = ["value", "quality", "momentum", "low_vol"]
-# Primary window: returns from Jan 2025 (matches the live 2-factor
-# reference window the dashboard showed before E batch).
-PRIMARY_START = "2025-01"
+# Primary window (H batch): returns from Jan 2020 (extended back to the
+# COVID crash). The old E-batch primary (Jan 2025) is kept as RECENT_START.
+PRIMARY_START = "2020-01"
+RECENT_START = "2025-01"
 
 METHOD_LABEL = ("4-factor · PIT fundamentals (SEC EDGAR) · "
                 "proxy-regime weights")
@@ -253,6 +254,8 @@ def build_us_backtest_block(tickers, risk_free=None):
 
     metrics = _metrics(primary, risk_free)
     full_metrics = _metrics(records, risk_free)
+    recent = [r for r in records if r["return_month"] >= RECENT_START]
+    recent_metrics = _metrics(recent, risk_free)
     periods = metrics.get("periods", 0)
 
     # Coverage over the primary signals: names with both Value+Quality at
@@ -273,8 +276,15 @@ def build_us_backtest_block(tickers, risk_free=None):
         "bank-consensus blend — no monthly history exists). EV/EBIT uses "
         "TTM operating income as EBIT proxy (EBITDA unavailable in "
         "companyfacts). Costs, taxes and slippage are not modeled. "
-        f"Small-sample caveat: only {periods} monthly periods in the "
-        "primary window — feasibility, not a verdict (factor ICs near zero)."
+        f"Primary window: {periods} monthly periods (2020-01–latest). "
+        "Survivorship caveat: the 59 names are today's universe applied "
+        "back to 2020 — names delisted since then never enter; CRWV (IPO "
+        "2025) and CEG (spin-off 2022) enter only once they exist. Honest "
+        "read: on the long window the regime-weight edge over the 2-factor "
+        "replication is small, with a deeper max drawdown — the 23-month "
+        "edge was window-specific; the value is year-diversification (it "
+        "wins the years momentum loses badly). Factor ICs near zero — "
+        "feasibility, not a verdict. See README for the H-batch numbers."
     )
     block = {
         "benchmark": "SPY",
@@ -289,6 +299,8 @@ def build_us_backtest_block(tickers, risk_free=None):
         "windows": {
             "primary": {"label": f"{metrics.get('first_month')}–{metrics.get('last_month')}",
                         "metrics": metrics},
+            "recent": {"label": f"{recent_metrics.get('first_month')}–{recent_metrics.get('last_month')}",
+                       "metrics": recent_metrics},
             "full": {"label": f"{full_metrics.get('first_month')}–{full_metrics.get('last_month')}",
                      "metrics": full_metrics},
         },
@@ -311,6 +323,10 @@ def build_us_backtest_block(tickers, risk_free=None):
     print(f"[bt4] US 4F full {full_metrics.get('first_month')}..{full_metrics.get('last_month')}: "
           f"periods={full_metrics.get('periods')} sharpe={full_metrics.get('sharpe')} "
           f"ann_excess={full_metrics.get('ann_excess')}%")
+    print(f"[bt4] US 4F recent {recent_metrics.get('first_month')}..{recent_metrics.get('last_month')}: "
+          f"periods={recent_metrics.get('periods')} sharpe={recent_metrics.get('sharpe')} "
+          f"ann_excess={recent_metrics.get('ann_excess')}% maxDD={recent_metrics.get('max_drawdown')}% "
+          f"winrate={recent_metrics.get('monthly_winrate')}%")
     return block
 
 
@@ -338,18 +354,25 @@ def run_variants():
 
     def metrics_for(recs):
         prim = [r for r in recs if r["return_month"] >= PRIMARY_START]
+        rec = [r for r in recs if r["return_month"] >= RECENT_START]
         return {
             "primary": _metrics(prim, risk_free),
+            "recent": _metrics(rec, risk_free),
             "full": _metrics(recs, risk_free),
         }
 
     out = {
         "risk_free": risk_free,
         "windows": {
-            "primary_2025-01_to_latest": {
+            "primary_2020-01_to_latest": {
                 "variant_a_regime_4f": metrics_for(rec_a)["primary"],
                 "variant_b_equal_4f": metrics_for(rec_b)["primary"],
                 "variant_2f_replication": metrics_for(rec_2f)["primary"],
+            },
+            "recent_2025-01_to_latest": {
+                "variant_a_regime_4f": metrics_for(rec_a)["recent"],
+                "variant_b_equal_4f": metrics_for(rec_b)["recent"],
+                "variant_2f_replication": metrics_for(rec_2f)["recent"],
             },
             "full": {
                 "variant_a_regime_4f": metrics_for(rec_a)["full"],

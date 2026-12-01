@@ -40,6 +40,9 @@ Scoring model:
     trend) — plus VIX from yfinance. A 0-6 point gauge (Loose / Neutral / Tight)
     is computed here, in Python. Display only, never a factor input, never
     feeds factor weights or the regime blend.
+  - Backtest event markers (H batch): six hand-maintained market events
+    (BACKTEST_EVENTS), emitted verbatim as top-level "backtest_events";
+    the frontend draws them on the US 4-factor backtest chart only.
   - Inflection points (D batch): Tier 1 broad scan — revenue growth accelerating
     + operating margin expanding on the latest quarter, for every stock in the
     universe (ETFs skipped); Tier 2 SOTP deep dive on a curated watchlist
@@ -532,6 +535,31 @@ def classify_regime():
         "as_of": as_of,
     }
 
+
+# ---------------------------------------------------------------------------
+# Backtest event markers (H batch, 2026-12-01). Hand-maintained, like
+# BANK_CONSENSUS. Each date was verified against a source before listing;
+# the marker date is the trading day the market felt it (not the weekend
+# announcement, where they differ). One marker per episode keeps the chart
+# readable; the 2008 financial crisis is outside any feasible EDGAR window
+# for this universe and is deliberately not listed. Emitted verbatim as
+# top-level "backtest_events" in market_data.json; the frontend draws them
+# on the US 4-factor backtest chart only (CA/EU/Gold keep the plain chart).
+# ---------------------------------------------------------------------------
+BACKTEST_EVENTS = [
+    {"date": "2020-03-12", "label": "COVID crash", "type": "crash",
+     "note": "Black Thursday: S&P 500 -9.5%, circuit breaker tripped; index closed into bear market (>20% below 19 Feb peak)."},
+    {"date": "2022-02-24", "label": "Russia invades Ukraine", "type": "geopolitical",
+     "note": "Full-scale invasion began; global stocks fell, oil topped $100; S&P reversed intraday to close +1.5%."},
+    {"date": "2023-03-10", "label": "SVB collapse", "type": "banking",
+     "note": "Silicon Valley Bank taken over by the FDIC — largest US bank failure since 2008; regional banks sold off."},
+    {"date": "2024-08-05", "label": "Yen carry unwind", "type": "crash",
+     "note": "Nikkei -12.4%, worst day since 1987; VIX spiked above 65 intraday as leveraged yen carry trades unwound."},
+    {"date": "2024-11-05", "label": "US presidential election", "type": "election",
+     "note": "Election Day; S&P 500 rallied +2.5% on 6 Nov, the best post-Election Day performance on record."},
+    {"date": "2025-04-02", "label": "Liberation Day tariffs", "type": "policy",
+     "note": "Reciprocal tariffs announced; S&P 500 -10% over 3-4 Apr, the largest two-day loss in its history."},
+]
 
 # ---------------------------------------------------------------------------
 # Bank consensus (D batch follow-up, 2026-11-30) + proxy x banks combination.
@@ -2377,6 +2405,7 @@ def main():
         "sectors": {},
         "validation": {},
         "backtest": {},
+        "backtest_events": [dict(e) for e in BACKTEST_EVENTS],
         "events": {"news": [], "calendar": [dict(e) for e in EVENTS]},
         "finviz_check": {"status": "failed", "rows": [],
                          "note": "finviz check not run"},
