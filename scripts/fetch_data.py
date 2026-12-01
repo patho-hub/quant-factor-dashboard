@@ -35,6 +35,11 @@ Scoring model:
     (Yahoo serves no ETF shares history — get_shares_full returns None for ETFs),
     accumulated inside market_data.json; flow = share change x average close.
     Estimated proxy only, display only, never a factor input.
+  - Market liquidity (G batch): FRED series — HY OAS (credit), SOFR minus 3m
+    T-bill (funding), Fed net liquidity = WALCL - WTREGEN - RRPONTSYD (reserves
+    trend) — plus VIX from yfinance. A 0-6 point gauge (Loose / Neutral / Tight)
+    is computed here, in Python. Display only, never a factor input, never
+    feeds factor weights or the regime blend.
   - Inflection points (D batch): Tier 1 broad scan — revenue growth accelerating
     + operating margin expanding on the latest quarter, for every stock in the
     universe (ETFs skipped); Tier 2 SOTP deep dive on a curated watchlist
@@ -46,7 +51,10 @@ This script is for quantitative research only; it does not constitute investment
 
 import hashlib
 import json
+import os
+import re
 import time
+import urllib.parse
 import urllib.request
 import warnings
 from datetime import datetime, timezone, timedelta
@@ -974,6 +982,53 @@ FLOW_METHOD = ("Estimated from daily shares-outstanding snapshots (yfinance) x a
                "it does not change individual stock scores.")
 
 
+# ---------------------------------------------------------------------------
+# Market liquidity (G batch, 2026-12-01). Display only; never a factor input,
+# never feeds factor weights or the regime blend.
+#
+# Sources: FRED API v1 (free key via FRED_API_KEY env, 120 req/min) + yfinance
+# VIX. Series verified against FRED before coding (2026-12-01):
+#   BAMLH0A0HYM2  ICE BofA US High Yield Index OAS, daily, %
+#   SOFR          Secured Overnight Financing Rate, daily, % (New York Fed)
+#   DTB3          3-Month Treasury Bill, secondary market, discount basis, daily, % (H.15)
+#   WALCL         Federal Reserve total assets, weekly (Wednesday, H.4.1), $M
+#   WTREGEN       Treasury General Account, weekly (Wednesday, H.4.1), $M
+#   RRPONTSYD     Overnight reverse repurchase agreements, daily, $B
+# TEDRATE (TED spread) is DISCONTINUED (last observation 2022-01-21; 3m USD
+# LIBOR was removed from FRED 2022-01-31) — the funding leg uses the
+# SOFR-minus-3m-T-bill spread instead, which FRED itself suggests as the
+# SOFR-era successor. Net liquidity = WALCL - WTREGEN - RRPONTSYD x 1000
+# (all in $M) — the standard formula; RRP is in $B, hence the x1000.
+#
+# Gauge: three 0/1/2 component scores, total 0-6 -> Loose (0-1) / Neutral
+# (2-3) / Tight (4-6). Thresholds are INITIAL values, not validated: FRED
+# serves only a trailing ~3 years of the ICE BofA series (since April 2026),
+# so percentile history is too short to calibrate from; the levels below are
+# set from the series' recent range and long-run average (HY OAS long-run
+# average ~5.2%; 2025 range 2.59-4.61%; SOFR-DTB3 spiked above +3pp in the
+# Sep 2019 repo stress). Revisit after a year of history accumulates.
+# VIX is shown for context only and is NOT scored.
+# ---------------------------------------------------------------------------
+FRED_API_URL = "https://api.stlouisfed.org/fred/series/observations"
+FRED_TIMEOUT_S = 30
+FRED_LOOKBACK_DAYS = 90
+LIQ_GAUGE_MAX = 6
+LIQ_METHOD = ("FRED daily/weekly series (free API key); funding spread = SOFR - 3m T-bill; "
+              "net liquidity = Fed assets - TGA - ON RRP; gauge = sum of three 0/1/2 "
+              "component scores (max 6). Display only — never a factor input, never feeds "
+              "factor weights or the regime blend. Thresholds are initial values, not validated.")
+LIQ_SOURCE = "Federal Reserve Bank of St. Louis, FRED; ICE BofA data via FRED"
+LIQ_ICE_NOTICE = ("ICE BofA index data (c) ICE Data Indices, LLC — provided for internal use only; "
+                  "reproduction requires prior written permission of ICE Data Indices. See README.")
+# (low, high) cut points: value < low -> 0; low <= value <= high -> 1; value > high -> 2.
+LIQ_THRESHOLDS = {
+    "hy_oas_pct": (3.0, 5.0),
+    "funding_spread_pp": (0.25, 0.75),
+    # Net-liquidity 4-week change, $B: > 0 -> 0; -100..0 -> 1; < -100 -> 2.
+    "net_liquidity_4w_usd_b": (0.0, -100.0),
+}
+
+
 def fetch_reddit_hot(universe_tickers):
     """Top-10 Reddit-mentioned tickers from ApeWisdom. Display only; never raises."""
     try:
@@ -1141,6 +1196,262 @@ def build_flows(as_of):
         note = "No shares-outstanding data for any region ETF this run."
     return {"status": status, "note": note, "method": FLOW_METHOD,
             "as_of": snap_date, "regions": rows, "history": history}
+
+
+def _fred_observations(series_id, api_key, start, limit):
+    """One FRED series/observations call. Returns [(date, value)] newest
+    first, skipping '.' (no observation) rows. Raises on API error."""
+    params = {"series_id": series_id, "api_key": api_key,
+              "file_type": "json", "observation_start": start,
+              "sort_order": "desc", "limit": str(limit)}
+    url = FRED_API_URL + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"User-Agent": "quant-dashboard/1.0"})
+    with urllib.request.urlopen(req, timeout=FRED_TIMEOUT_S) as resp:
+        data = json.load(resp)
+    if isinstance(data, dict) and data.get("error_message"):
+        raise ValueError(f"FRED {series_id}: {data['error_message']}")
+    out = []
+    for row in (data.get("observations") or []):
+        raw = row.get("value")
+        if raw in (None, ".", ""):
+            continue
+        try:
+            out.append((row.get("date"), float(raw)))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def _liq_points(value, low, high):
+    """0/1/2 score from fixed level thresholds. None in -> None out."""
+    if value is None:
+        return None
+    if value < low:
+        return 0
+    if value <= high:
+        return 1
+    return 2
+
+
+def _liq_points_reserves(change_4w_usd_b):
+    """Net-liquidity 4-week change: growing -> 0; down up to $100B -> 1;
+    down more than $100B -> 2. None in -> None out."""
+    if change_4w_usd_b is None:
+        return None
+    if change_4w_usd_b > 0:
+        return 0
+    if change_4w_usd_b >= -100.0:
+        return 1
+    return 2
+
+
+def _liq_gauge(total_points):
+    if total_points is None:
+        return None
+    if total_points <= 1:
+        return "Loose"
+    if total_points <= 3:
+        return "Neutral"
+    return "Tight"
+
+
+def _weekly_net_liquidity(walcl, wtregen, rrp):
+    """Weekly (Wednesday) net liquidity from 60-90d of observations.
+    walcl / wtregen: [(date, $M)] newest first (weekly, H.4.1 Wednesdays);
+    rrp: [(date, $B)] newest first (daily). RRP is taken on the same
+    Wednesday, else the latest observation on or before it.
+    Returns [(wed_date, net_usd_m, walcl_usd_m, wtregen_usd_m, rrp_usd_b)]
+    newest first."""
+    rrp_sorted = sorted(rrp)
+    wtregen_by_date = dict(wtregen)
+    out = []
+    for date, w in walcl:
+        t = wtregen_by_date.get(date)
+        if t is None:
+            continue
+        r = None
+        for d, v in rrp_sorted:
+            if d <= date:
+                r = v
+            else:
+                break
+        if r is None:
+            continue
+        out.append((date, w - t - r * 1000.0, w, t, r))
+    return out
+
+
+def _liquidity_stale(prev, note):
+    """Fallback: previous committed liquidity block, marked stale; or an
+    empty unavailable block when there is no previous block."""
+    if isinstance(prev, dict) and prev.get("series"):
+        out = dict(prev)
+        out["status"] = "stale"
+        out["note"] = note
+        # Never republish a withheld OAS level from an older block.
+        _hy = (out.get("series") or {}).get("hy_oas")
+        if isinstance(_hy, dict) and _hy.get("value") is not None:
+            _hy = dict(_hy)
+            _hy["value"] = None
+            _hy["level_withheld"] = True
+            out["series"] = dict(out["series"])
+            out["series"]["hy_oas"] = _hy
+        # Scrub an old-style reason that printed the OAS level.
+        if isinstance(out.get("gauge_reason"), str):
+            out["gauge_reason"] = re.sub(
+                r"HY OAS [\d.]+% ", "HY OAS ", out["gauge_reason"])
+        return out
+    return {"status": "unavailable", "as_of": None, "gauge": None,
+            "gauge_points": None, "gauge_max": LIQ_GAUGE_MAX,
+            "gauge_reason": None, "series": {}, "history": [],
+            "method": LIQ_METHOD, "source": LIQ_SOURCE,
+            "ice_notice": LIQ_ICE_NOTICE, "note": note,
+            "thresholds": {k: list(v) for k, v in LIQ_THRESHOLDS.items()}}
+
+
+def _fetch_vix():
+    """VIX last close via yfinance (^VIX). Display only, not scored.
+    Returns (value, date) or (None, None). Never raises."""
+    try:
+        hist = yf.Ticker("^VIX").history(period="5d")
+        if hist is None or hist.empty:
+            return None, None
+        closes = pd.to_numeric(hist["Close"], errors="coerce").dropna()
+        if closes.empty:
+            return None, None
+        date = closes.index[-1]
+        date = date.strftime("%Y-%m-%d") if hasattr(date, "strftime") else str(date)[:10]
+        return safe_float(closes.iloc[-1]), date
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] liquidity VIX failed: {e}")
+        return None, None
+
+
+def build_liquidity(as_of):
+    """Market liquidity panel (G batch). Display only; never raises.
+
+    FRED (free key via FRED_API_KEY) + yfinance VIX. On a missing key or a
+    failed FRED fetch, falls back to the previous committed liquidity block
+    (marked stale); the daily run never fails over liquidity."""
+    prev = {}
+    try:
+        with open("data/market_data.json", encoding="utf-8") as f:
+            prev = json.load(f).get("liquidity") or {}
+    except Exception:  # noqa: BLE001
+        prev = {}
+    if not isinstance(prev, dict):
+        prev = {}
+
+    api_key = os.environ.get("FRED_API_KEY") or ""
+    if not api_key:
+        return _liquidity_stale(
+            prev,
+            "FRED_API_KEY is not set — add it as a repo secret (see README). "
+            + ("Showing last-known values." if prev.get("series")
+               else "No liquidity data yet."))
+    start = (datetime.now(timezone.utc)
+             - timedelta(days=FRED_LOOKBACK_DAYS)).strftime("%Y-%m-%d")
+    try:
+        hy = _fred_observations("BAMLH0A0HYM2", api_key, start, 10)
+        sofr = _fred_observations("SOFR", api_key, start, 10)
+        dtb3 = _fred_observations("DTB3", api_key, start, 10)
+        walcl = _fred_observations("WALCL", api_key, start, 20)
+        wtregen = _fred_observations("WTREGEN", api_key, start, 20)
+        rrp = _fred_observations("RRPONTSYD", api_key, start, 90)
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] liquidity FRED fetch failed: {e}")
+        return _liquidity_stale(
+            prev,
+            f"FRED fetch failed ({e}); showing last-known values."
+            if prev.get("series") else f"FRED fetch failed ({e}).")
+
+    hy_v = hy[0][1] if hy else None
+    hy_d = hy[0][0] if hy else None
+    sofr_v = sofr[0][1] if sofr else None
+    sofr_d = sofr[0][0] if sofr else None
+    dtb3_v = dtb3[0][1] if dtb3 else None
+    dtb3_d = dtb3[0][0] if dtb3 else None
+    funding_v = (sofr_v - dtb3_v) if (sofr_v is not None and dtb3_v is not None) else None
+    funding_d = min(d for d in (sofr_d, dtb3_d) if d) if (sofr_d or dtb3_d) else None
+
+    weekly = _weekly_net_liquidity(walcl, wtregen, rrp)
+    net = weekly[0] if weekly else None
+    change_4w_m = None
+    if weekly and len(weekly) >= 5:
+        change_4w_m = weekly[0][1] - weekly[4][1]
+    change_4w_b = (change_4w_m / 1000.0) if change_4w_m is not None else None
+
+    hy_pts = _liq_points(hy_v, *LIQ_THRESHOLDS["hy_oas_pct"])
+    fund_pts = _liq_points(funding_v, *LIQ_THRESHOLDS["funding_spread_pp"])
+    res_pts = _liq_points_reserves(change_4w_b)
+    points = [hy_pts, fund_pts, res_pts]
+    if all(p is not None for p in points):
+        total = sum(points)
+        gauge = _liq_gauge(total)
+        status = "ok"
+    else:
+        total = None
+        gauge = None
+        status = "partial"
+    vix_v, vix_d = _fetch_vix()
+
+    def _fmt_pct(v):
+        return f"{v:.2f}%" if v is not None else "n/a"
+
+    if gauge is not None:
+        # ICE licensing (decided 2026-12-01): the OAS level is never
+        # published — the reason carries points only, no value.
+        reason = (f"HY OAS ({hy_pts} pt); "
+                  f"funding spread {funding_v:+.2f}pp ({fund_pts} pt); "
+                  f"net liquidity {change_4w_b:+.1f}B over 4 weeks ({res_pts} pt).")
+    else:
+        missing = [n for n, p in (("HY OAS", hy_pts), ("funding spread", fund_pts),
+                                  ("net liquidity trend", res_pts)) if p is None]
+        reason = f"Gauge not computed — missing: {', '.join(missing)}."
+    note = ("Thresholds are initial values, not validated (see README). "
+            "Net liquidity is a derived estimate, not an official Fed series.")
+    if status == "partial":
+        note = "Partial data this run — " + reason + " " + note
+
+    series = {
+        # ICE licensing (decided 2026-12-01): the OAS end-of-day level is
+        # withheld from the published JSON — gauge points only. The fetch
+        # above still reads the series to compute the points.
+        "hy_oas": {"label": "ICE BofA US High Yield OAS",
+                   "series_id": "BAMLH0A0HYM2",
+                   "value": None, "level_withheld": True,
+                   "date": hy_d, "points": hy_pts},
+        "funding_spread": {"label": "SOFR minus 3-month T-bill",
+                           "series_ids": ["SOFR", "DTB3"],
+                           "value": round(funding_v, 2) if funding_v is not None else None,
+                           "unit": "pp", "date": funding_d, "points": fund_pts,
+                           "components": {
+                               "sofr": {"value": sofr_v, "date": sofr_d},
+                               "dtb3": {"value": dtb3_v, "date": dtb3_d}}},
+        "net_liquidity": {"label": "Fed net liquidity (WALCL - WTREGEN - RRPONTSYD)",
+                          "value_usd_m": round(net[1], 1) if net else None,
+                          "value_usd_t": round(net[1] / 1e6, 2) if net else None,
+                          "unit": "$M", "date": net[0] if net else None,
+                          "change_4w_usd_m": round(change_4w_m, 1) if change_4w_m is not None else None,
+                          "change_4w_usd_b": round(change_4w_b, 1) if change_4w_b is not None else None,
+                          "points": res_pts,
+                          "components": {
+                              "walcl_usd_m": net[2] if net else None,
+                              "wtregen_usd_m": net[3] if net else None,
+                              "rrp_usd_b": net[4] if net else None}},
+        "vix": {"label": "CBOE Volatility Index", "ticker": "^VIX",
+                "value": vix_v, "date": vix_d},
+    }
+    history = [[d, round(n, 1)] for d, n, _, _, _ in weekly[:12]]
+    return {"status": status,
+            "as_of": net[0] if net else (as_of or None),
+            "gauge": gauge, "gauge_points": total, "gauge_max": LIQ_GAUGE_MAX,
+            "gauge_reason": reason,
+            "method": LIQ_METHOD, "source": LIQ_SOURCE,
+            "ice_notice": LIQ_ICE_NOTICE,
+            "series": series, "history": history,
+            "thresholds": {k: list(v) for k, v in LIQ_THRESHOLDS.items()},
+            "note": note}
 
 
 # ---------------------------------------------------------------------------
@@ -2074,6 +2385,13 @@ def main():
                        "source": "ApeWisdom (reddit mentions, 24h)", "as_of": None},
         "flows": {"status": "unavailable", "regions": [], "history": {},
                   "note": "flows not run", "method": FLOW_METHOD, "as_of": None},
+        "liquidity": {"status": "unavailable", "as_of": None, "gauge": None,
+                      "gauge_points": None, "gauge_max": LIQ_GAUGE_MAX,
+                      "gauge_reason": None, "series": {}, "history": [],
+                      "method": LIQ_METHOD, "source": LIQ_SOURCE,
+                      "ice_notice": LIQ_ICE_NOTICE,
+                      "note": "liquidity not run",
+                      "thresholds": {k: list(v) for k, v in LIQ_THRESHOLDS.items()}},
         "quarterly": {},
         "inflection_scan": {"status": "unavailable", "as_of": None,
                             "total_scanned": 0, "count": 0,
@@ -2143,6 +2461,21 @@ def main():
         result["flows"] = {"status": "unavailable", "regions": [], "history": {},
                            "note": f"Flows unavailable: {e}",
                            "method": FLOW_METHOD, "as_of": regime_info["as_of"]}
+
+    # Market liquidity (G batch; FRED + VIX; display only); never fails the run.
+    try:
+        result["liquidity"] = build_liquidity(regime_info["as_of"])
+        print(f"[liquidity] status={result['liquidity']['status']} "
+              f"gauge={result['liquidity'].get('gauge')}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] liquidity build failed: {e}")
+        result["liquidity"] = {"status": "unavailable", "as_of": None, "gauge": None,
+                               "gauge_points": None, "gauge_max": LIQ_GAUGE_MAX,
+                               "gauge_reason": None, "series": {}, "history": [],
+                               "method": LIQ_METHOD, "source": LIQ_SOURCE,
+                               "ice_notice": LIQ_ICE_NOTICE,
+                               "note": f"Liquidity unavailable: {e}",
+                               "thresholds": {k: list(v) for k, v in LIQ_THRESHOLDS.items()}}
 
     # Tier 1 inflection scan (broad + Reddit top 10 excl. ETFs; display only); never fails the run.
     try:
