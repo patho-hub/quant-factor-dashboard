@@ -22,7 +22,7 @@ Scoring model:
     manual override via REGIME_OVERRIDE, fallback to the manual "Late Expansion" label.
     The proxy quadrant is combined with a 14-bank consensus (BANK_CONSENSUS): when
     they agree the headline is that quadrant; when they disagree the headline is
-    分歧 with 50/50 blended factor weights and blended gold guidance ranges.
+    Divergent with 50/50 blended factor weights and blended gold guidance ranges.
   - Events: live Yahoo news for benchmarks + top-5 names per market, plus the static
     macro calendar. No sentiment/impact is inferred — news items carry no impact field.
   - Integrity: top-level data_version (sha256 of the canonical result JSON, first 12 hex)
@@ -538,7 +538,7 @@ def classify_regime():
 # entries where the bank used no cycle-phase label at all (Citi, BlackRock)
 # or where the late-expansion reading is inferred (National Bank,
 # Scotiabank). All 14 map to expansion; 9 of them (the 8 global houses +
-# National Bank) are late-expansion, so the consensus label is 扩张后期.
+# National Bank) are late-expansion, so the consensus label is Late expansion.
 # Sources: workspace/research_notes/major-banks-macro-cycle-judgment-20261130-0650/report.md
 # and workspace/research_notes/canadian-banks-macro-cycle-judgment-20261130-2050/report.md
 # (both 30 Nov 2026; several figures rest on secondary reporting of
@@ -546,11 +546,11 @@ def classify_regime():
 # Update this table when new bank outlooks publish (roughly quarterly).
 # ---------------------------------------------------------------------------
 QUADRANT_ZH = {
-    "recovery": "复苏",
-    "expansion": "扩张",
-    "stagflation": "滞胀",
-    "recession": "衰退",
-    "divergent": "分歧",
+    "recovery": "Recovery",
+    "expansion": "Expansion",
+    "stagflation": "Stagflation",
+    "recession": "Recession",
+    "divergent": "Divergent",
 }
 
 BANK_CONSENSUS = [
@@ -617,7 +617,7 @@ def bank_consensus():
     """Majority quadrant across the 14 US-cycle calls in BANK_CONSENSUS.
     Returns {quadrant, quadrant_zh, label, counts, late_count, total, banks}.
     Label rule: expansion + a late majority (> half of the expansion calls)
-    reads as 扩张后期."""
+    reads as Late expansion."""
     counts = {}
     for b in BANK_CONSENSUS:
         counts[b["quadrant"]] = counts.get(b["quadrant"], 0) + 1
@@ -627,7 +627,7 @@ def bank_consensus():
                      if b["quadrant"] == quadrant and b.get("late"))
     label = QUADRANT_ZH.get(quadrant, quadrant)
     if quadrant == "expansion" and late_count * 2 > counts[quadrant]:
-        label = "扩张后期"
+        label = "Late expansion"
     return {
         "quadrant": quadrant,
         "quadrant_zh": QUADRANT_ZH.get(quadrant, quadrant),
@@ -662,7 +662,7 @@ def _blend_range(a, b):
 
 def combine_regime(proxy):
     """Combine the proxy quadrant with the bank consensus (user-confirmed rule:
-    分歧就用混合权重). proxy is classify_regime()'s dict. Returns the same
+    Divergent means blended weights). proxy is classify_regime()'s dict. Returns the same
     shape plus the effective quadrant/display/weights/gold, proxy_quadrant,
     bank_consensus, agreement, weights_source and gold_regime.
     REGIME_OVERRIDE (inside classify_regime, source 'manual override') wins
@@ -685,7 +685,7 @@ def combine_regime(proxy):
                 "bank_consensus": consensus,
                 "agreement": True,
                 "weights_source": "proxy"}
-    # Disagreement: headline 分歧, 50/50 blended weights + blended gold ranges.
+    # Disagreement: headline Divergent, 50/50 blended weights + blended gold ranges.
     blended_w = _blend_weights(REGIME_WEIGHTS[proxy_q], REGIME_WEIGHTS[consensus["quadrant"]])
     g1 = GOLD_GUIDANCE[proxy_q]
     g2 = GOLD_GUIDANCE[consensus["quadrant"]]
@@ -695,7 +695,7 @@ def combine_regime(proxy):
     }
     return {**proxy,
             "quadrant": "divergent",
-            "display": "分歧",
+            "display": "Divergent",
             "weights": blended_w,
             "gold": blended_gold,
             "gold_regime": "blended",
@@ -1317,32 +1317,32 @@ def _sotp_status(seg_rev_share, seg_oi_share, seg_growth, co_growth,
     """
     if seg_oi is not None and seg_oi < 0:
         if seg_rev_share is not None and seg_rev_share < 0.15:
-            return "拖累"
+            return "Drag"
         if (seg_rev_share is not None and seg_rev_share >= 0.15
                 and seg_growth is not None and co_growth is not None
                 and seg_growth > co_growth):
-            return "接近（收入口径）"
-        return "未到"
+            return "Approaching (revenue basis)"
+        return "Not yet"
     if seg_oi_share is not None and seg_oi_share > 0:
         if (seg_oi_share > 0.50
                 and seg_rev_share is not None and seg_rev_share > 0.15
                 and seg_growth is not None and co_growth is not None
                 and seg_growth > co_growth):
-            return "已转折"
+            return "Inflected"
         if 0.30 <= seg_oi_share <= 0.50:
-            return "接近"
-        return "未到"
+            return "Approaching"
+        return "Not yet"
     if (seg_rev_share is not None and seg_rev_share > 0.25
             and seg_growth is not None and co_growth is not None
             and seg_growth > co_growth
             and seg_margin is not None and co_margin is not None
             and seg_margin > co_margin):
-        return "已转折（收入口径）"
+        return "Inflected (revenue basis)"
     if (seg_rev_share is not None and seg_rev_share >= 0.15
             and seg_growth is not None and co_growth is not None
             and seg_growth > co_growth):
-        return "接近（收入口径）"
-    return "未到"
+        return "Approaching (revenue basis)"
+    return "Not yet"
 
 
 def _quarterly_snapshot(ticker):
