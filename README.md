@@ -89,7 +89,7 @@ Value/Quality come from SEC EDGAR `companyfacts` (10-Q/10-K XBRL) through
 - **Regime weights are proxy-only:** the backtest uses the market-proxy
   quadrant each month (same `REGIME_WEIGHTS` table as the snapshot). The
   14-bank consensus has no monthly history, so no blend is possible here —
-  the headline 分歧/blend rule does NOT apply to the backtest.
+  the headline Divergent/blend rule does NOT apply to the backtest.
 - **Shares:** EDGAR period-end shares where available and fresh; META, CRWV
   (no shares tag) and MA, V, NKE (EDGAR shares end 2010/2010/2015) use
   yfinance latest `sharesOutstanding` — flagged non-PIT.
@@ -161,12 +161,12 @@ return — consistent with the new US 4-factor NAV. No metric changed.
 
 Neither panel feeds factor scores or the backtest; both are context only.
 
-- **Reddit 热门:** top 10 tickers by 24h mentions on Reddit (ApeWisdom). Columns: mentions,
+- **Reddit Hot:** top 10 tickers by 24h mentions on Reddit (ApeWisdom). Columns: mentions,
   24h change % `(mentions − mentions_24h_ago) / mentions_24h_ago`, upvotes, and whether the
   ticker is already in the universe. A tiny 24h-ago base makes the % noisy (e.g. 2 → 44
   mentions reads as +2100%) — the raw counts are shown alongside so the base is visible.
   If the API fails, the panel shows an "unavailable" note instead of data.
-- **资金流向 (estimated):** net flow per region over 5 trading days and 30 calendar days,
+- **Fund Flows (estimated):** net flow per region over 5 trading days and 30 calendar days,
   from region ETFs — US=SPY, Europe=IEUR, Emerging/Asia-Pacific=EEM, Japan=EWJ,
   India=INDA, Latin America=EWZ, Gold=GLD. Flow ≈ (shares now − shares then) × average
   close over the window, with an inflow/outflow/flat signal. **Yahoo serves no ETF shares
@@ -182,19 +182,19 @@ Neither panel feeds factor scores or the backtest; both are context only.
   is a paid enterprise API (a trial key `TEST` exists, restricted by date range and region).
   Wiring it would replace the snapshot proxy with real flows.
 
-## Inflection points · 业务转折点 (display only, D batch)
+## Inflection points (display only, D batch)
 
 Two tiers. Neither feeds factor scores or the backtest; both are context only.
 
-**Tier 1 — 转折扫描 (broad, all 171 names).** For every stock in the universe (ETFs
+**Tier 1 — Inflection scan (broad, all 171 names).** For every stock in the universe (ETFs
 skipped — GLD/IAU/GLDM/GDX/GDXJ have no quarterly financials; WPM.TO scanned once),
 the loader fetches yfinance `quarterly_financials` (Total Revenue, Operating Income —
 falling back to Total Operating Income As Reported) plus annual `financials` (Total
 Revenue). A ticker flags when BOTH hold on the latest quarter:
 
-- **收入加速 (accelerating):** latest-quarter revenue YoY growth > last fiscal year's
+- **Revenue acceleration (accelerating):** latest-quarter revenue YoY growth > last fiscal year's
   annual revenue growth (and > 0).
-- **利润率扩张 (margin_expanding):** latest-quarter operating margin > year-ago
+- **Margin expansion (margin_expanding):** latest-quarter operating margin > year-ago
   operating margin.
 
 The year-ago quarter is matched by **date** (latest quarter-end minus ~365 days,
@@ -208,8 +208,8 @@ signal false; fetch failure → `unavailable`. Nothing is fabricated or imputed.
 descending, top 15 shown; the panel header shows `count / total_scanned` plus the
 insufficient/unavailable counts.
 
-**Tier 1 extension — Reddit 十大热门（除 ETF） (D2 batch).** The day's ApeWisdom
-top 10 (same source as the Reddit 热门 panel, at data-generation time) is scanned
+**Tier 1 extension — Reddit Top 10 (ex-ETF) (D2 batch).** The day's ApeWisdom
+top 10 (same source as the Reddit Hot panel, at data-generation time) is scanned
 with the identical two conditions. ETFs are excluded outright — by yfinance
 `quoteType == "ETF"` for out-of-universe names, with a hard-coded skip-list
 (`REDDIT_ETF_SKIP`: SPY/QQQ/VOO/VTI and other common ETFs) as fallback when
@@ -218,7 +218,7 @@ the 171-name universe reuse the main scan and are flagged (`reddit: true`);
 names outside the universe go through the same `_quarterly_snapshot` cache
 (7-day TTL, 0.4s pacing) and the same signal math; missing data →
 `insufficient`/`unavailable`, signal false, nothing fabricated. The panel shows
-a separate "Reddit 十大热门（除 ETF）" subsection with each name's YoY growth,
+a separate "Reddit Top 10 (ex-ETF)" subsection with each name's YoY growth,
 annual growth, OI margin change and signal, plus a note stating how many Reddit
 names were scanned and how many ETFs were excluded. Display-only, never a
 factor input.
@@ -230,7 +230,7 @@ forward while `as_of` is < 7 days old; only stale tickers are refetched, with a 
 pause between uncached yfinance calls. Quarterly data only changes after earnings, so
 a weekly refresh cadence is enough.
 
-**Tier 2 — SOTP 深研 (curated watchlist, 10 names).** AMZN, GOOGL, MSFT, AAPL, META,
+**Tier 2 — SOTP Deep Dive (curated watchlist, 10 names).** AMZN, GOOGL, MSFT, AAPL, META,
 BABA, ORCL, SHOP, SE, MELI. Names need not be in the factor universe. Segment figures
 live in the `SEGMENTS` dict in `scripts/fetch_data.py`, hand-maintained from 10-K /
 20-F / earnings releases — **all figures are FY2024** (fiscal year-ends differ per
@@ -250,12 +250,12 @@ basis is recorded in its `multiple_basis` field and shown on the panel. Status
 thresholds (the basis is labelled on the panel):
 
 - OI share disclosed and positive: OI share > 50% AND revenue share > 15% AND segment
-  growth > company growth → **已转折**; OI share 30–50% → **接近**; else **未到**.
+  growth > company growth → **Inflected**; OI share 30–50% → **Approaching**; else **Not yet**.
 - OI not disclosed: revenue share > 25% AND segment growth > company growth AND segment
-  margin > company margin → **已转折（收入口径）**; revenue share ≥ 15% AND segment
-  growth > company growth → **接近（收入口径）**; else **未到**.
-- Loss-making segment: revenue share < 15% → **拖累** (a small money-losing side bet);
-  revenue share ≥ 15% with faster growth → **接近（收入口径）** (profit not yet
+  margin > company margin → **Inflected (revenue basis)**; revenue share ≥ 15% AND segment
+  growth > company growth → **Approaching (revenue basis)**; else **Not yet**.
+- Loss-making segment: revenue share < 15% → **Drag** (a small money-losing side bet);
+  revenue share ≥ 15% with faster growth → **Approaching (revenue basis)** (profit not yet
   confirmed). META's Reality Labs is shown as a drag, not a growth engine.
 
 **Manual quarterly segment-update process.** After each earnings season, edit the
@@ -271,13 +271,32 @@ segment ($44.46B, 84% of revenue) — the sub-line is the engine; Oracle's ASC 2
 segment margin excludes R&D/G&A and is not comparable to consolidated OI, so ORCL
 segment OI is left `null`.
 
+**Combined screen — SOTP x Quant (F batch).** One row per SOTP name, with the
+two legs side by side. No blended score is computed — the panel never merges
+the legs into one number.
+
+- **Long-term leg:** the SOTP discount (`sotp_discount` = implied EV / current
+  EV − 1). Positive means the parts are worth more than the market price.
+- **Timely leg:** the quant `total_score` and `rating` (Core / Watch / Exclude)
+  plus the inflection signal (latest-quarter revenue accelerating with margin
+  expanding). The signal comes from the Tier 1 top-15 candidate list and the
+  Reddit Top 10 scan.
+- **Read:** `Both` when the discount is positive AND (rating is Core OR the
+  inflection signal is true); `Long-term only` when only the discount is
+  positive; `Timely only` when only the timely leg is positive; `Neither`
+  otherwise. A null discount (BABA: mixed-currency EV) counts as not positive.
+- **Outside the universe:** BABA, ORCL, SE and MELI are SOTP names but not in
+  the 171-name factor universe, so their quant score and rating show "—".
+  SHOP is in the universe as SHOP.TO. The panel is display only, never a
+  factor input.
+
 ## Regime: proxy × bank consensus (blended when they disagree)
 
-The headline regime combines two independent inputs (user-confirmed rule: 分歧就用混合权重):
+The headline regime combines two independent inputs (user-confirmed rule: Divergent means blended weights):
 
 - **Proxy (auto, live):** market proxies — growth = SPY 3m momentum minus TLT 3m
-  momentum; inflation = GLD+USO equal-weight 3m momentum. Both negative → 衰退,
-  growth ≥ 0 + inflation ≥ 0 → 扩张, growth ≥ 0 → 复苏, inflation ≥ 0 → 滞胀.
+  momentum; inflation = GLD+USO equal-weight 3m momentum. Both negative → Recession,
+  growth ≥ 0 + inflation ≥ 0 → Expansion, growth ≥ 0 → Recovery, inflation ≥ 0 → Stagflation.
   The proxy measures momentum, not levels, and is backward-looking.
 - **Bank consensus (manual table):** 14 US-cycle calls in `BANK_CONSENSUS`
   (`scripts/fetch_data.py`) — the 8 global houses (Goldman Sachs, JPMorgan, Morgan
@@ -285,18 +304,18 @@ The headline regime combines two independent inputs (user-confirmed rule: 分歧
   Canada's Big Six (RBC, TD, BMO, Scotiabank, CIBC, National Bank), each with its
   own wording, quadrant, as-of date and source publication (Nov 2026 outlooks).
   Consensus quadrant = majority quadrant across the 14 calls; consensus label is
-  扩张后期 when the majority quadrant is 扩张 and a late majority (> half of the
-  expansion calls) are late-expansion. As of Nov 2026: all 14 map to 扩张, 9 of
-  them late (the 8 global houses + National Bank) → consensus **扩张后期**.
+  Late expansion when the majority quadrant is Expansion and a late majority (> half of the
+  expansion calls) are late-expansion. As of Nov 2026: all 14 map to Expansion, 9 of
+  them late (the 8 global houses + National Bank) → consensus **Late expansion**.
 
 **Combination rule:**
 
 - Proxy and banks agree → headline regime = that quadrant, weights = that
   quadrant's weights, gold guidance = that quadrant's guidance. Confidence high.
-- Proxy and banks disagree → headline regime = **分歧**. Effective
+- Proxy and banks disagree → headline regime = **Divergent**. Effective
   `factor_weights` = 50/50 simple average of the two quadrants' weight vectors;
   effective gold guidance = the two regimes' ranges averaged endpoint by endpoint
-  (e.g. 衰退 8–12% × 扩张 2–4% → ETF 5–8%; miners 2–4% × 1–3% → 1.5–3.5%),
+  (e.g. Recession 8–12% × Expansion 2–4% → ETF 5–8%; miners 2–4% × 1–3% → 1.5–3.5%),
   labelled as blended. The panel shows both inputs (proxy quadrant + bank
   consensus quadrant) and states the weights are blended.
 - `REGIME_OVERRIDE` (currently `None`) still takes precedence over both inputs
