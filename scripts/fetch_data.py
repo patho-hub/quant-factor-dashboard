@@ -1919,6 +1919,40 @@ def sanitize(obj):
     return obj
 
 
+def build_us_backtest(tickers):
+    """US backtest: 4-factor PIT (SEC EDGAR) variant (a) — E batch.
+
+    Never fails the run: on any failure (universe mismatch, EDGAR/factors
+    error, import error) it falls back to the previous committed US block
+    (marked stale), and if there is none, to the old 2-factor backtest.
+    The lazy import keeps a broken backtest4 module from killing the
+    whole daily run at import time.
+    """
+    try:
+        import backtest4
+        if set(tickers) != set(backtest4.US_TICKERS):
+            raise ValueError(
+                "US universe mismatch with backtest4.US_TICKERS "
+                f"(extra: {sorted(set(tickers) - set(backtest4.US_TICKERS))}, "
+                f"missing: {sorted(set(backtest4.US_TICKERS) - set(tickers))})")
+        return backtest4.build_us_backtest_block(tickers)
+    except Exception as e:  # noqa: BLE001 - fall back, never fail the run
+        print(f"[warn] US 4-factor backtest failed: {e}; falling back")
+        try:
+            with open("data/market_data.json", encoding="utf-8") as f:
+                prev = (json.load(f).get("backtest") or {}).get("us") or {}
+            if prev.get("metrics"):
+                prev = dict(prev)
+                note = prev.get("note") or ""
+                if "[stale:" not in note:
+                    prev["note"] = (note + " [stale: 4-factor pipeline failed "
+                                    "on this run — showing the previous US block]").strip()
+                return prev
+        except Exception as e2:  # noqa: BLE001
+            print(f"[warn] previous US backtest block unreadable: {e2}")
+        return backtest.run_backtest("us", tickers, BENCHMARK["us"])
+
+
 def main():
     global ACTIVE_WEIGHTS
     # Auto regime first: build_market's total_regime (and the sector-profile
@@ -1988,7 +2022,12 @@ def main():
         result["sectors"][market] = out["sectors"]
         result["validation"][market] = out["validation"]
         tickers = [s["ticker"] for s in stocks]
-        bt = backtest.run_backtest(market, tickers, BENCHMARK[market])
+        if market == "us":
+            # E batch: 4-factor PIT backtest (EDGAR); CA/EU/Gold keep the
+            # 2-factor backtest (no PIT fundamentals for them yet).
+            bt = build_us_backtest(tickers)
+        else:
+            bt = backtest.run_backtest(market, tickers, BENCHMARK[market])
         result["backtest"][market] = bt
         result["validation"][market]["ic"] = bt.get("ic", {})
         print(f"[{market}] {len(out['stocks'])} stocks / {len(out['sectors'])} sectors / "

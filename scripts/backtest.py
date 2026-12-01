@@ -249,7 +249,13 @@ def run_backtest(market: str, tickers: list, benchmark: str, top_pct: float = TO
 
     metrics = _perf_metrics(pd.Series(port_rets), pd.Series(bench_rets), risk_free)
     periods = metrics.get("periods", 0)
-    dates = [d.strftime("%Y-%m") for d in months[14:14 + len(nav_port)]]
+    # NAV dates: the leading 1.0 sits at the signal month BEFORE the first
+    # return month, so the series starts at months[13], not months[14].
+    # (The old months[14:...] slice was off by one: it labelled the leading
+    # point with the first return month, dropped the final point, and left
+    # the chart one month stale — metrics were unaffected, they come from
+    # the return series directly. Fixed in the E batch, Nov 30 2026.)
+    dates = [d.strftime("%Y-%m") for d in months[13:13 + len(nav_port)]]
     nav = [{"date": dt, "port": round(p, 4), "bench": round(b, 4)}
            for dt, p, b in zip(dates, nav_port, nav_bench)]
 

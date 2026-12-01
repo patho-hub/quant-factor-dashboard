@@ -133,7 +133,7 @@
         <div>
           <h3 class="text-gray-400 text-xs mb-2 uppercase">Historical IC (vs next-month return, Spearman)</h3>
           <div id="ic"></div>
-          <p class="text-xs text-gray-500 mt-2">Value / Quality have no historical fundamentals in this data source, so historical IC is reported for Momentum &amp; Low-Vol only.</p>
+          <p id="ic-note" class="text-xs text-gray-500 mt-2"></p>
         </div>
       </div>
     </section>
@@ -148,9 +148,13 @@
     <section class="card p-4 mb-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 class="text-lg font-semibold">Backtest · Portfolio vs Benchmark</h2>
-        <span id="bt-bench" class="text-xs text-gray-400"></span>
+        <span class="flex gap-3">
+          <span id="bt-method" class="text-xs text-blue-300"></span>
+          <span id="bt-bench" class="text-xs text-gray-400"></span>
+        </span>
       </div>
       <div id="bt-metrics" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 mb-4"></div>
+      <div id="bt-windows" class="text-xs text-gray-400 mb-4"></div>
       <div class="card bg-gray-900/40 p-3">
         <svg id="bt-nav" viewBox="0 0 600 220" class="w-full h-56" preserveAspectRatio="none"></svg>
         <div class="flex gap-4 text-xs text-gray-400 mt-2">
@@ -391,7 +395,10 @@
          <span class="num text-xs text-gray-400 w-10 text-right">${Math.round((cov[k]||0)*100)}%</span></div>`).join('');
 
       const ic = v.ic || {};
-      const icRows = ['momentum','low_vol'].map(k => {
+      // US shows all 4 factor ICs (Value/Quality from EDGAR PIT
+      // fundamentals); other markets only have price-based factors.
+      const icKeys = market === 'us' ? ['value', 'quality', 'momentum', 'low_vol'] : ['momentum', 'low_vol'];
+      const icRows = icKeys.map(k => {
         const r = ic[k] || {};
         return `<tr class="border-b border-gray-800/60">
           <td class="px-2 py-2 text-gray-300">${FNAME[k]}</td>
@@ -409,6 +416,10 @@
           <th class="text-right text-gray-400 font-medium py-1">Hit%</th>
           <th class="text-right text-gray-400 font-medium py-1">N</th>
         </tr></thead><tbody>${icRows}</tbody></table>`;
+      const icN = Math.max(0, ...icKeys.map(k => (ic[k] && ic[k].n) || 0));
+      document.getElementById('ic-note').textContent = market === 'us'
+        ? `Value / Quality IC from SEC EDGAR point-in-time fundamentals; IC covers the full backtest window (${icN} months).`
+        : 'Value / Quality have no historical fundamentals in this data source, so historical IC is reported for Momentum & Low-Vol only.';
     }
 
     // Finviz cross-check: hidden when finviz_check absent
@@ -450,6 +461,20 @@
       const bt = (data.backtest && data.backtest[market]) || {};
       const m = bt.metrics || {};
       document.getElementById('bt-bench').textContent = bt.benchmark ? `Benchmark: ${bt.benchmark}` : '';
+      // Method label: US is the 4-factor PIT backtest (E batch); other
+      // markets keep the 2-factor price-only backtest.
+      document.getElementById('bt-method').textContent = bt.method_label || (bt.metrics ? '2-factor · price only' : '');
+      // Primary vs full window (US 4-factor only): headline metrics are
+      // the primary window; the full window is shown for reference.
+      const wEl = document.getElementById('bt-windows');
+      const w = bt.windows || null;
+      if (!w || !w.primary || !w.full) { wEl.innerHTML = ''; }
+      else {
+        const pm = w.primary.metrics || {}, fm = w.full.metrics || {};
+        const fmtWin = (label, mm) =>
+          `${esc(label)}: Sharpe ${fmt(mm.sharpe)} · excess ${sign(mm.ann_excess)} · ${mm.periods || '—'} mo`;
+        wEl.innerHTML = `<span class="text-gray-500">Windows — </span>${fmtWin('Primary ' + (w.primary.label || ''), pm)}<span class="text-gray-600"> &nbsp;|&nbsp; </span>${fmtWin('Full ' + (w.full.label || ''), fm)}`;
+      }
       // Sharpe is now the Rf-adjusted value; sharpe_rf0 shown as reference on the same card
       const sharpeSub = (m.sharpe_rf0 !== null && m.sharpe_rf0 !== undefined)
         ? `<div class="text-xs text-gray-500 font-normal">Rf=0: ${fmt(m.sharpe_rf0)}</div>` : '';
