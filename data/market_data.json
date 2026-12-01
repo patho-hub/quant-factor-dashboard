@@ -1,5 +1,5 @@
 {
-  "regime": "分歧",
+  "regime": "Divergent",
   "factor_weights": {
     "value": 0.3,
     "quality": 0.275,
@@ -14,8 +14,8 @@
     "proxy_quadrant": "recession",
     "bank_consensus": {
       "quadrant": "expansion",
-      "quadrant_zh": "扩张",
-      "label": "扩张后期",
+      "quadrant_zh": "Expansion",
+      "label": "Late expansion",
       "counts": {
         "expansion": 14
       },
@@ -32,7 +32,7 @@
           "source": "Goldman Sachs, Macro Outlook 2027 (12 Nov 2026)",
           "ambiguous": false,
           "note": null,
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "JPMorgan",
@@ -44,7 +44,7 @@
           "source": "J.P. Morgan Private Bank, The View (Nov 2026); JPM AM (16 Nov 2026); JPM Research (19 Nov 2026)",
           "ambiguous": false,
           "note": null,
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "Morgan Stanley",
@@ -56,7 +56,7 @@
           "source": "Morgan Stanley, 2027 US Economics Outlook (15 Nov 2026)",
           "ambiguous": false,
           "note": null,
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "Bank of America",
@@ -68,7 +68,7 @@
           "source": "BofA Global Research 2027 outlook (23-24 Nov 2026); Hartnett (23 Nov 2026)",
           "ambiguous": false,
           "note": null,
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "UBS",
@@ -80,7 +80,7 @@
           "source": "UBS, Year Ahead 2027 (18 Nov 2026)",
           "ambiguous": false,
           "note": null,
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "Citigroup",
@@ -92,7 +92,7 @@
           "source": "Citi Research note, Hollenhorst & Clark (20 Nov 2026)",
           "ambiguous": true,
           "note": "No explicit cycle label in the note; mapping inferred from growth/inflation/Fed numbers.",
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "Deutsche Bank",
@@ -104,7 +104,7 @@
           "source": "Deutsche Bank Research, World Outlook 2027 (23 Nov 2026)",
           "ambiguous": false,
           "note": null,
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "BlackRock",
@@ -116,7 +116,7 @@
           "source": "BlackRock Investment Institute, 2027 Outlook Forum (9 Nov 2026); BII weekly commentary (24 Nov 2026)",
           "ambiguous": true,
           "note": "No formal cycle label; full 2027 Global Outlook not yet published at the cut-off.",
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "RBC",
@@ -128,7 +128,7 @@
           "source": "RBC Economics, Monthly Forecast Update (12 Nov 2026, upd. 23 Nov)",
           "ambiguous": false,
           "note": null,
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "TD",
@@ -140,7 +140,7 @@
           "source": "TD Economics, Global Quarterly Economic Forecast (17 Sep 2026); forecast tables & Q&A (Nov 2026)",
           "ambiguous": true,
           "note": "TD uses no recovery/late-expansion language; mapping inferred.",
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "BMO",
@@ -152,7 +152,7 @@
           "source": "BMO Capital Markets, Economic Outlook: Insights into 2027 (Nov 2026)",
           "ambiguous": true,
           "note": "No phase label used; 'regain momentum' fits recovery or early expansion.",
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "Scotiabank",
@@ -164,7 +164,7 @@
           "source": "Scotiabank Economics, Forecast (13 Oct 2026)",
           "ambiguous": true,
           "note": "Late-expansion reading inferred (growth at potential, hikes reversed in 2028 as the economy slows); the bank does not say 'late'.",
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "CIBC",
@@ -176,7 +176,7 @@
           "source": "CIBC Capital Markets Economics, Forecast (14 Sep 2026); Forecast Update (16 Nov 2026)",
           "ambiguous": true,
           "note": "'Six-sided die' framing stresses scenario dispersion, not a cycle phase.",
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         },
         {
           "bank": "National Bank",
@@ -188,7 +188,7 @@
           "source": "National Bank, Monthly Economic Monitor — U.S. (forecast as of 4 Nov 2026)",
           "ambiguous": true,
           "note": "Closest to a late-expansion description, but NBC does not use the term; mapping is inference.",
-          "quadrant_zh": "扩张"
+          "quadrant_zh": "Expansion"
         }
       ]
     },
@@ -225,9 +225,9 @@
     "eu": "IEUR",
     "gold": "GLD"
   },
-  "update_time": "2026-12-01 00:57 UTC",
+  "update_time": "2026-12-01 01:39 UTC",
   "as_of": "2026-11-30",
-  "data_version": "540da4307619",
+  "data_version": "53665dd7a0bf",
   "stocks": {
     "us": [
       {
@@ -242,8 +242,8 @@
         "factors": {
           "value": 2.31,
           "quality": 7.45,
-          "momentum": 9.51,
-          "low_vol": 8.73
+          "momentum": 9.49,
+          "low_vol": 8.74
         },
         "total_score": 7.95,
         "total_regime": 6.59,
@@ -337,31 +337,12 @@
         "factors": {
           "value": 6.0,
           "quality": 4.65,
-          "momentum": 7.67,
+          "momentum": 7.47,
           "low_vol": 8.28
         },
-        "total_score": 6.54,
-        "total_regime": 6.49,
-        "rating": "Core"
-      },
-      {
-        "ticker": "ABBV",
-        "name": "AbbVie",
-        "sector": "Healthcare",
-        "industry": "Drug Manufacturers - General",
-        "price": 291.1,
-        "pe": 50.01718,
-        "div_yield": 2.37,
-        "currency": "USD",
-        "factors": {
-          "value": 9.54,
-          "quality": 3.97,
-          "momentum": 6.45,
-          "low_vol": 7.64
-        },
-        "total_score": 6.53,
-        "total_regime": 6.99,
-        "rating": "Core"
+        "total_score": 6.46,
+        "total_regime": 6.46,
+        "rating": "Watch"
       },
       {
         "ticker": "LLY",
@@ -375,11 +356,11 @@
         "factors": {
           "value": 2.04,
           "quality": 8.81,
-          "momentum": 8.11,
-          "low_vol": 4.56
+          "momentum": 8.17,
+          "low_vol": 4.57
         },
-        "total_score": 6.3,
-        "total_regime": 5.59,
+        "total_score": 6.32,
+        "total_regime": 5.61,
         "rating": "Watch"
       },
       {
@@ -402,22 +383,22 @@
         "rating": "Watch"
       },
       {
-        "ticker": "DIS",
-        "name": "Walt Disney",
-        "sector": "Communication",
-        "industry": "Entertainment",
-        "price": 128.59,
-        "pe": 22.559649,
-        "div_yield": 1.57,
+        "ticker": "ABBV",
+        "name": "AbbVie",
+        "sector": "Healthcare",
+        "industry": "Drug Manufacturers - General",
+        "price": 291.1,
+        "pe": 50.01718,
+        "div_yield": 2.37,
         "currency": "USD",
         "factors": {
-          "value": 4.31,
-          "quality": 2.57,
-          "momentum": 9.3,
-          "low_vol": 8.24
+          "value": 9.54,
+          "quality": 3.97,
+          "momentum": 5.0,
+          "low_vol": 7.6
         },
-        "total_score": 6.11,
-        "total_regime": 5.69,
+        "total_score": 6.16,
+        "total_regime": 6.73,
         "rating": "Watch"
       },
       {
@@ -437,6 +418,25 @@
         },
         "total_score": 6.11,
         "total_regime": 5.83,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "DIS",
+        "name": "Walt Disney",
+        "sector": "Communication",
+        "industry": "Entertainment",
+        "price": 128.59,
+        "pe": 22.559649,
+        "div_yield": 1.57,
+        "currency": "USD",
+        "factors": {
+          "value": 4.31,
+          "quality": 2.57,
+          "momentum": 9.14,
+          "low_vol": 8.21
+        },
+        "total_score": 6.06,
+        "total_regime": 5.65,
         "rating": "Watch"
       },
       {
@@ -470,11 +470,30 @@
         "factors": {
           "value": 4.53,
           "quality": 4.03,
-          "momentum": 7.3,
+          "momentum": 7.33,
           "low_vol": 7.38
         },
-        "total_score": 5.83,
+        "total_score": 5.84,
         "total_regime": 5.59,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "VZ",
+        "name": "Verizon",
+        "sector": "Communication",
+        "industry": "Telecom Services",
+        "price": 47.25,
+        "pe": 12.053571,
+        "div_yield": 5.95,
+        "currency": "USD",
+        "factors": {
+          "value": 8.14,
+          "quality": 3.13,
+          "momentum": 5.12,
+          "low_vol": 6.92
+        },
+        "total_score": 5.83,
+        "total_regime": 5.93,
         "rating": "Watch"
       },
       {
@@ -516,25 +535,6 @@
         "rating": "Watch"
       },
       {
-        "ticker": "VZ",
-        "name": "Verizon",
-        "sector": "Communication",
-        "industry": "Telecom Services",
-        "price": 47.25,
-        "pe": 12.053571,
-        "div_yield": 5.95,
-        "currency": "USD",
-        "factors": {
-          "value": 8.14,
-          "quality": 3.13,
-          "momentum": 4.91,
-          "low_vol": 6.93
-        },
-        "total_score": 5.78,
-        "total_regime": 5.89,
-        "rating": "Watch"
-      },
-      {
         "ticker": "CVX",
         "name": "Chevron Corp.",
         "sector": "Energy",
@@ -554,25 +554,6 @@
         "rating": "Watch"
       },
       {
-        "ticker": "AVGO",
-        "name": "Broadcom",
-        "sector": "Technology",
-        "industry": "Semiconductors",
-        "price": 324.3,
-        "pe": 41.41762,
-        "div_yield": null,
-        "currency": "USD",
-        "factors": {
-          "value": 3.92,
-          "quality": 4.99,
-          "momentum": 6.69,
-          "low_vol": 5.93
-        },
-        "total_score": 5.7,
-        "total_regime": 5.2,
-        "rating": "Watch"
-      },
-      {
         "ticker": "NEE",
         "name": "NextEra Energy",
         "sector": "Utilities",
@@ -584,7 +565,7 @@
         "factors": {
           "value": 2.49,
           "quality": 7.84,
-          "momentum": 5.96,
+          "momentum": 5.94,
           "low_vol": 6.26
         },
         "total_score": 5.68,
@@ -611,6 +592,25 @@
         "rating": "Watch"
       },
       {
+        "ticker": "AVGO",
+        "name": "Broadcom",
+        "sector": "Technology",
+        "industry": "Semiconductors",
+        "price": 324.3,
+        "pe": 41.41762,
+        "div_yield": null,
+        "currency": "USD",
+        "factors": {
+          "value": 3.92,
+          "quality": 4.99,
+          "momentum": 6.4,
+          "low_vol": 5.93
+        },
+        "total_score": 5.59,
+        "total_regime": 5.15,
+        "rating": "Watch"
+      },
+      {
         "ticker": "SHW",
         "name": "Sherwin-Williams",
         "sector": "Materials",
@@ -622,30 +622,11 @@
         "factors": {
           "value": 4.1,
           "quality": 5.72,
-          "momentum": 6.83,
-          "low_vol": 5.54
+          "momentum": 6.82,
+          "low_vol": 5.55
         },
         "total_score": 5.53,
         "total_regime": 5.38,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "NVDA",
-        "name": "NVIDIA",
-        "sector": "Technology",
-        "industry": "Semiconductors",
-        "price": 152.55,
-        "pe": 16.263327,
-        "div_yield": null,
-        "currency": "USD",
-        "factors": {
-          "value": 6.35,
-          "quality": 8.51,
-          "momentum": 3.21,
-          "low_vol": 3.93
-        },
-        "total_score": 5.49,
-        "total_regime": 5.79,
         "rating": "Watch"
       },
       {
@@ -679,11 +660,30 @@
         "factors": {
           "value": 5.02,
           "quality": 3.14,
-          "momentum": 6.88,
+          "momentum": 6.83,
           "low_vol": 6.62
         },
-        "total_score": 5.38,
-        "total_regime": 5.23,
+        "total_score": 5.37,
+        "total_regime": 5.22,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "AMGN",
+        "name": "Amgen",
+        "sector": "Healthcare",
+        "industry": "Drug Manufacturers - General",
+        "price": 466.52,
+        "pe": 26.765347,
+        "div_yield": 2.13,
+        "currency": "USD",
+        "factors": {
+          "value": 4.21,
+          "quality": 7.47,
+          "momentum": 5.16,
+          "low_vol": 2.22
+        },
+        "total_score": 5.29,
+        "total_regime": 4.78,
         "rating": "Watch"
       },
       {
@@ -698,11 +698,11 @@
         "factors": {
           "value": 4.73,
           "quality": 4.42,
-          "momentum": 4.48,
-          "low_vol": 7.05
+          "momentum": 4.34,
+          "low_vol": 7.06
         },
-        "total_score": 5.31,
-        "total_regime": 5.18,
+        "total_score": 5.29,
+        "total_regime": 5.16,
         "rating": "Watch"
       },
       {
@@ -717,11 +717,30 @@
         "factors": {
           "value": 4.27,
           "quality": 5.04,
-          "momentum": 6.53,
-          "low_vol": 5.65
+          "momentum": 6.51,
+          "low_vol": 5.66
         },
         "total_score": 5.29,
         "total_regime": 5.22,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "NVDA",
+        "name": "NVIDIA",
+        "sector": "Technology",
+        "industry": "Semiconductors",
+        "price": 152.55,
+        "pe": 16.263327,
+        "div_yield": null,
+        "currency": "USD",
+        "factors": {
+          "value": 6.35,
+          "quality": 8.51,
+          "momentum": 2.62,
+          "low_vol": 3.92
+        },
+        "total_score": 5.25,
+        "total_regime": 5.68,
         "rating": "Watch"
       },
       {
@@ -760,44 +779,6 @@
         },
         "total_score": 5.24,
         "total_regime": 4.9,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "MU",
-        "name": "Micron Technology",
-        "sector": "Technology",
-        "industry": "Semiconductors",
-        "price": 690.46,
-        "pe": 8.632908,
-        "div_yield": 9.0,
-        "currency": "USD",
-        "factors": {
-          "value": 7.72,
-          "quality": 7.47,
-          "momentum": 3.44,
-          "low_vol": 3.18
-        },
-        "total_score": 5.24,
-        "total_regime": 5.77,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "AMGN",
-        "name": "Amgen",
-        "sector": "Healthcare",
-        "industry": "Drug Manufacturers - General",
-        "price": 466.52,
-        "pe": 26.765347,
-        "div_yield": 2.13,
-        "currency": "USD",
-        "factors": {
-          "value": 4.21,
-          "quality": 7.47,
-          "momentum": 4.88,
-          "low_vol": 2.23
-        },
-        "total_score": 5.22,
-        "total_regime": 4.73,
         "rating": "Watch"
       },
       {
@@ -869,31 +850,31 @@
         "factors": {
           "value": 8.19,
           "quality": 2.7,
-          "momentum": 4.12,
-          "low_vol": 4.99
+          "momentum": 4.4,
+          "low_vol": 5.01
         },
-        "total_score": 5.0,
-        "total_regime": 5.17,
+        "total_score": 5.08,
+        "total_regime": 5.22,
         "rating": "Watch"
       },
       {
-        "ticker": "CRM",
-        "name": "Salesforce",
+        "ticker": "MU",
+        "name": "Micron Technology",
         "sector": "Technology",
-        "industry": "Software - Application",
-        "price": 193.56,
-        "pe": 17.709057,
-        "div_yield": null,
+        "industry": "Semiconductors",
+        "price": 690.46,
+        "pe": 8.632908,
+        "div_yield": 9.0,
         "currency": "USD",
         "factors": {
-          "value": 6.83,
-          "quality": 3.52,
-          "momentum": 4.42,
-          "low_vol": 7.39
+          "value": 7.72,
+          "quality": 7.47,
+          "momentum": 2.87,
+          "low_vol": 3.17
         },
-        "total_score": 4.79,
-        "total_regime": 5.64,
-        "rating": "Exclude"
+        "total_score": 5.01,
+        "total_regime": 5.67,
+        "rating": "Watch"
       },
       {
         "ticker": "BAC",
@@ -953,6 +934,25 @@
         "rating": "Exclude"
       },
       {
+        "ticker": "GOOGL",
+        "name": "Alphabet (A)",
+        "sector": "Communication",
+        "industry": "Internet Content & Information",
+        "price": 295.16,
+        "pe": 15.413055,
+        "div_yield": null,
+        "currency": "USD",
+        "factors": {
+          "value": 3.43,
+          "quality": 7.98,
+          "momentum": 3.82,
+          "low_vol": 3.38
+        },
+        "total_score": 4.65,
+        "total_regime": 4.74,
+        "rating": "Exclude"
+      },
+      {
         "ticker": "TMO",
         "name": "Thermo Fisher",
         "sector": "Healthcare",
@@ -964,11 +964,30 @@
         "factors": {
           "value": 4.02,
           "quality": 3.67,
-          "momentum": 5.99,
-          "low_vol": 5.19
+          "momentum": 6.19,
+          "low_vol": 5.2
         },
-        "total_score": 4.57,
-        "total_regime": 4.56,
+        "total_score": 4.62,
+        "total_regime": 4.6,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "CRM",
+        "name": "Salesforce",
+        "sector": "Technology",
+        "industry": "Software - Application",
+        "price": 193.56,
+        "pe": 17.709057,
+        "div_yield": null,
+        "currency": "USD",
+        "factors": {
+          "value": 6.83,
+          "quality": 3.52,
+          "momentum": 3.93,
+          "low_vol": 7.4
+        },
+        "total_score": 4.6,
+        "total_regime": 5.55,
         "rating": "Exclude"
       },
       {
@@ -991,44 +1010,6 @@
         "rating": "Exclude"
       },
       {
-        "ticker": "GOOGL",
-        "name": "Alphabet (A)",
-        "sector": "Communication",
-        "industry": "Internet Content & Information",
-        "price": 295.16,
-        "pe": 15.413055,
-        "div_yield": null,
-        "currency": "USD",
-        "factors": {
-          "value": 3.43,
-          "quality": 7.98,
-          "momentum": 3.5,
-          "low_vol": 3.34
-        },
-        "total_score": 4.56,
-        "total_regime": 4.67,
-        "rating": "Exclude"
-      },
-      {
-        "ticker": "AMAT",
-        "name": "Applied Materials",
-        "sector": "Technology",
-        "industry": "Semiconductor Equipment & Materials",
-        "price": 331.63,
-        "pe": 25.392801,
-        "div_yield": null,
-        "currency": "USD",
-        "factors": {
-          "value": 5.64,
-          "quality": 4.66,
-          "momentum": 4.17,
-          "low_vol": 4.41
-        },
-        "total_score": 4.52,
-        "total_regime": 4.81,
-        "rating": "Exclude"
-      },
-      {
         "ticker": "NFLX",
         "name": "Netflix",
         "sector": "Communication",
@@ -1040,11 +1021,11 @@
         "factors": {
           "value": 2.8,
           "quality": 7.54,
-          "momentum": 2.08,
-          "low_vol": 5.28
+          "momentum": 2.53,
+          "low_vol": 5.29
         },
-        "total_score": 4.42,
-        "total_regime": 4.6,
+        "total_score": 4.54,
+        "total_regime": 4.68,
         "rating": "Exclude"
       },
       {
@@ -1059,11 +1040,30 @@
         "factors": {
           "value": 4.71,
           "quality": 2.84,
-          "momentum": 3.66,
-          "low_vol": 8.04
+          "momentum": 4.02,
+          "low_vol": 8.07
         },
-        "total_score": 4.29,
-        "total_regime": 4.84,
+        "total_score": 4.39,
+        "total_regime": 4.92,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "AMAT",
+        "name": "Applied Materials",
+        "sector": "Technology",
+        "industry": "Semiconductor Equipment & Materials",
+        "price": 331.63,
+        "pe": 25.392801,
+        "div_yield": null,
+        "currency": "USD",
+        "factors": {
+          "value": 5.64,
+          "quality": 4.66,
+          "momentum": 3.66,
+          "low_vol": 4.4
+        },
+        "total_score": 4.32,
+        "total_regime": 4.71,
         "rating": "Exclude"
       },
       {
@@ -1086,22 +1086,22 @@
         "rating": "Exclude"
       },
       {
-        "ticker": "LRCX",
-        "name": "Lam Research",
-        "sector": "Technology",
-        "industry": "Semiconductor Equipment & Materials",
-        "price": 198.08,
-        "pe": 29.520119,
+        "ticker": "CEG",
+        "name": "Constellation Energy",
+        "sector": "Utilities",
+        "industry": "Utilities - Independent Power Producers",
+        "price": 239.7,
+        "pe": 19.26849,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 4.83,
-          "quality": 5.64,
-          "momentum": 2.95,
-          "low_vol": 3.92
+          "value": 7.49,
+          "quality": 4.02,
+          "momentum": 5.0,
+          "low_vol": 2.12
         },
-        "total_score": 4.22,
-        "total_regime": 4.5,
+        "total_score": 4.23,
+        "total_regime": 4.76,
         "rating": "Exclude"
       },
       {
@@ -1116,30 +1116,11 @@
         "factors": {
           "value": 0.0,
           "quality": 3.2,
-          "momentum": 6.51,
-          "low_vol": 3.23
+          "momentum": 6.22,
+          "low_vol": 3.22
         },
-        "total_score": 4.21,
-        "total_regime": 2.83,
-        "rating": "Exclude"
-      },
-      {
-        "ticker": "META",
-        "name": "Meta Platforms",
-        "sector": "Communication",
-        "industry": "Internet Content & Information",
-        "price": 633.47,
-        "pe": 20.899702,
-        "div_yield": null,
-        "currency": "USD",
-        "factors": {
-          "value": 3.14,
-          "quality": 6.09,
-          "momentum": 6.09,
-          "low_vol": 1.23
-        },
-        "total_score": 4.14,
-        "total_regime": 3.99,
+        "total_score": 4.09,
+        "total_regime": 2.77,
         "rating": "Exclude"
       },
       {
@@ -1200,22 +1181,22 @@
         "rating": "Exclude"
       },
       {
-        "ticker": "CEG",
-        "name": "Constellation Energy",
-        "sector": "Utilities",
-        "industry": "Utilities - Independent Power Producers",
-        "price": 239.7,
-        "pe": 19.26849,
+        "ticker": "LRCX",
+        "name": "Lam Research",
+        "sector": "Technology",
+        "industry": "Semiconductor Equipment & Materials",
+        "price": 198.08,
+        "pe": 29.520119,
         "div_yield": null,
         "currency": "USD",
         "factors": {
-          "value": 7.49,
-          "quality": 4.02,
-          "momentum": 2.16,
-          "low_vol": 2.12
+          "value": 4.83,
+          "quality": 5.64,
+          "momentum": 2.33,
+          "low_vol": 3.91
         },
-        "total_score": 3.94,
-        "total_regime": 4.26,
+        "total_score": 3.98,
+        "total_regime": 4.39,
         "rating": "Exclude"
       },
       {
@@ -1238,6 +1219,25 @@
         "rating": "Exclude"
       },
       {
+        "ticker": "META",
+        "name": "Meta Platforms",
+        "sector": "Communication",
+        "industry": "Internet Content & Information",
+        "price": 633.47,
+        "pe": 20.899702,
+        "div_yield": null,
+        "currency": "USD",
+        "factors": {
+          "value": 3.14,
+          "quality": 6.09,
+          "momentum": 5.0,
+          "low_vol": 1.19
+        },
+        "total_score": 3.85,
+        "total_regime": 3.79,
+        "rating": "Exclude"
+      },
+      {
         "ticker": "NKE",
         "name": "Nike",
         "sector": "Consumer",
@@ -1254,6 +1254,25 @@
         },
         "total_score": 3.27,
         "total_regime": 3.66,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "UNH",
+        "name": "UnitedHealth Group",
+        "sector": "Healthcare",
+        "industry": "Healthcare Plans",
+        "price": 355.13,
+        "pe": 19.973566,
+        "div_yield": 2.64,
+        "currency": "USD",
+        "factors": {
+          "value": 5.48,
+          "quality": 3.24,
+          "momentum": 1.46,
+          "low_vol": 2.33
+        },
+        "total_score": 3.22,
+        "total_regime": 3.37,
         "rating": "Exclude"
       },
       {
@@ -1276,22 +1295,22 @@
         "rating": "Exclude"
       },
       {
-        "ticker": "UNH",
-        "name": "UnitedHealth Group",
-        "sector": "Healthcare",
-        "industry": "Healthcare Plans",
-        "price": 355.13,
-        "pe": 19.973566,
-        "div_yield": 2.64,
+        "ticker": "CRWV",
+        "name": "CoreWeave",
+        "sector": "Technology",
+        "industry": "Software - Infrastructure",
+        "price": 47.96,
+        "pe": null,
+        "div_yield": 0.0,
         "currency": "USD",
         "factors": {
-          "value": 5.48,
-          "quality": 3.24,
-          "momentum": 0.92,
-          "low_vol": 2.34
+          "value": 6.9,
+          "quality": 0.0,
+          "momentum": 5.0,
+          "low_vol": 1.04
         },
-        "total_score": 3.08,
-        "total_regime": 3.28,
+        "total_score": 2.85,
+        "total_regime": 3.21,
         "rating": "Exclude"
       },
       {
@@ -1330,25 +1349,6 @@
         },
         "total_score": 2.05,
         "total_regime": 2.24,
-        "rating": "Exclude"
-      },
-      {
-        "ticker": "CRWV",
-        "name": "CoreWeave",
-        "sector": "Technology",
-        "industry": "Software - Infrastructure",
-        "price": 47.96,
-        "pe": null,
-        "div_yield": 0.0,
-        "currency": "USD",
-        "factors": {
-          "value": 6.9,
-          "quality": 0.0,
-          "momentum": 1.42,
-          "low_vol": 1.01
-        },
-        "total_score": 1.41,
-        "total_regime": 2.57,
         "rating": "Exclude"
       }
     ],
@@ -1422,11 +1422,11 @@
         "factors": {
           "value": 6.76,
           "quality": 7.44,
-          "momentum": 5.5,
-          "low_vol": 6.53
+          "momentum": 5.69,
+          "low_vol": 6.52
         },
-        "total_score": 6.43,
-        "total_regime": 6.67,
+        "total_score": 6.48,
+        "total_regime": 6.7,
         "rating": "Watch"
       },
       {
@@ -1498,11 +1498,11 @@
         "factors": {
           "value": 1.59,
           "quality": 5.21,
-          "momentum": 8.7,
-          "low_vol": 7.74
+          "momentum": 8.67,
+          "low_vol": 7.75
         },
         "total_score": 5.8,
-        "total_regime": 5.37,
+        "total_regime": 5.36,
         "rating": "Watch"
       },
       {
@@ -1555,11 +1555,11 @@
         "factors": {
           "value": 6.57,
           "quality": 5.98,
-          "momentum": 6.16,
+          "momentum": 6.13,
           "low_vol": 4.14
         },
-        "total_score": 5.75,
-        "total_regime": 5.73,
+        "total_score": 5.74,
+        "total_regime": 5.72,
         "rating": "Watch"
       },
       {
@@ -1650,10 +1650,10 @@
         "factors": {
           "value": 6.14,
           "quality": 7.51,
-          "momentum": 4.51,
+          "momentum": 4.49,
           "low_vol": 4.58
         },
-        "total_score": 5.47,
+        "total_score": 5.46,
         "total_regime": 5.84,
         "rating": "Watch"
       },
@@ -1878,11 +1878,11 @@
         "factors": {
           "value": 2.2,
           "quality": 3.69,
-          "momentum": 5.46,
-          "low_vol": 8.34
+          "momentum": 5.44,
+          "low_vol": 8.35
         },
-        "total_score": 4.94,
-        "total_regime": 4.72,
+        "total_score": 4.93,
+        "total_regime": 4.71,
         "rating": "Exclude"
       },
       {
@@ -1916,10 +1916,10 @@
         "factors": {
           "value": 5.11,
           "quality": 5.67,
-          "momentum": 4.87,
-          "low_vol": 4.05
+          "momentum": 4.85,
+          "low_vol": 4.06
         },
-        "total_score": 4.86,
+        "total_score": 4.85,
         "total_regime": 4.96,
         "rating": "Exclude"
       },
@@ -1992,11 +1992,11 @@
         "factors": {
           "value": 0.95,
           "quality": 3.94,
-          "momentum": 7.36,
+          "momentum": 7.33,
           "low_vol": 6.05
         },
-        "total_score": 4.6,
-        "total_regime": 4.17,
+        "total_score": 4.59,
+        "total_regime": 4.16,
         "rating": "Exclude"
       },
       {
@@ -2144,7 +2144,7 @@
         "factors": {
           "value": 6.95,
           "quality": 6.25,
-          "momentum": 1.32,
+          "momentum": 1.31,
           "low_vol": 3.42
         },
         "total_score": 4.27,
@@ -2258,7 +2258,7 @@
         "factors": {
           "value": 8.04,
           "quality": 0.0,
-          "momentum": 1.11,
+          "momentum": 1.1,
           "low_vol": 0.15
         },
         "total_score": 2.78,
@@ -3250,11 +3250,11 @@
         "factors": {
           "value": 1.44,
           "quality": 6.43,
-          "momentum": 8.7,
+          "momentum": 8.77,
           "low_vol": 10.0
         },
-        "total_score": 6.33,
-        "total_regime": 6.22,
+        "total_score": 6.35,
+        "total_regime": 6.23,
         "rating": "Watch"
       },
       {
@@ -3269,30 +3269,11 @@
         "factors": {
           "value": 6.05,
           "quality": 4.54,
-          "momentum": 5.36,
-          "low_vol": 7.32
+          "momentum": 5.57,
+          "low_vol": 7.34
         },
-        "total_score": 5.79,
-        "total_regime": 5.83,
-        "rating": "Watch"
-      },
-      {
-        "ticker": "GLDM",
-        "name": "SPDR Gold MiniShares",
-        "sector": "Gold ETF",
-        "industry": "",
-        "price": 71.73,
-        "pe": null,
-        "div_yield": 0.0,
-        "currency": "USD",
-        "factors": {
-          "value": 5.0,
-          "quality": 5.0,
-          "momentum": 6.57,
-          "low_vol": 6.82
-        },
-        "total_score": 5.73,
-        "total_regime": 5.73,
+        "total_score": 5.86,
+        "total_regime": 5.87,
         "rating": "Watch"
       },
       {
@@ -3307,11 +3288,11 @@
         "factors": {
           "value": 5.0,
           "quality": 5.0,
-          "momentum": 6.53,
-          "low_vol": 6.81
+          "momentum": 6.78,
+          "low_vol": 6.82
         },
-        "total_score": 5.72,
-        "total_regime": 5.72,
+        "total_score": 5.77,
+        "total_regime": 5.77,
         "rating": "Watch"
       },
       {
@@ -3326,11 +3307,30 @@
         "factors": {
           "value": 5.0,
           "quality": 5.0,
-          "momentum": 6.51,
+          "momentum": 6.76,
+          "low_vol": 6.81
+        },
+        "total_score": 5.76,
+        "total_regime": 5.76,
+        "rating": "Watch"
+      },
+      {
+        "ticker": "GLDM",
+        "name": "SPDR Gold MiniShares",
+        "sector": "Gold ETF",
+        "industry": "",
+        "price": 71.73,
+        "pe": null,
+        "div_yield": 0.0,
+        "currency": "USD",
+        "factors": {
+          "value": 5.0,
+          "quality": 5.0,
+          "momentum": 5.0,
           "low_vol": 6.8
         },
-        "total_score": 5.71,
-        "total_regime": 5.71,
+        "total_score": 5.45,
+        "total_regime": 5.45,
         "rating": "Watch"
       },
       {
@@ -3345,11 +3345,11 @@
         "factors": {
           "value": 5.18,
           "quality": 4.69,
-          "momentum": 6.12,
-          "low_vol": 4.86
+          "momentum": 6.3,
+          "low_vol": 4.88
         },
-        "total_score": 5.3,
-        "total_regime": 5.13,
+        "total_score": 5.36,
+        "total_regime": 5.17,
         "rating": "Watch"
       },
       {
@@ -3364,12 +3364,12 @@
         "factors": {
           "value": 7.74,
           "quality": 6.61,
-          "momentum": 2.74,
-          "low_vol": 2.5
+          "momentum": 3.05,
+          "low_vol": 2.52
         },
-        "total_score": 4.97,
-        "total_regime": 5.24,
-        "rating": "Exclude"
+        "total_score": 5.06,
+        "total_regime": 5.3,
+        "rating": "Watch"
       },
       {
         "ticker": "AU",
@@ -3383,31 +3383,12 @@
         "factors": {
           "value": 6.19,
           "quality": 6.49,
-          "momentum": 3.28,
-          "low_vol": 3.85
+          "momentum": 3.57,
+          "low_vol": 3.87
         },
-        "total_score": 4.91,
-        "total_regime": 5.18,
-        "rating": "Exclude"
-      },
-      {
-        "ticker": "GOLD",
-        "name": "Barrick Gold Corp.",
-        "sector": "Materials",
-        "industry": "Capital Markets",
-        "price": 39.48,
-        "pe": 12.859935,
-        "div_yield": 1.99,
-        "currency": "USD",
-        "factors": {
-          "value": 5.45,
-          "quality": 0.0,
-          "momentum": 6.64,
-          "low_vol": 4.78
-        },
-        "total_score": 4.58,
-        "total_regime": 3.99,
-        "rating": "Exclude"
+        "total_score": 5.0,
+        "total_regime": 5.23,
+        "rating": "Watch"
       },
       {
         "ticker": "GDX",
@@ -3421,11 +3402,11 @@
         "factors": {
           "value": 5.0,
           "quality": 5.0,
-          "momentum": 4.6,
+          "momentum": 5.0,
           "low_vol": 2.78
         },
-        "total_score": 4.38,
-        "total_regime": 4.38,
+        "total_score": 4.45,
+        "total_regime": 4.45,
         "rating": "Exclude"
       },
       {
@@ -3440,11 +3421,11 @@
         "factors": {
           "value": 7.03,
           "quality": 5.83,
-          "momentum": 0.94,
-          "low_vol": 2.95
+          "momentum": 1.33,
+          "low_vol": 2.98
         },
-        "total_score": 4.15,
-        "total_regime": 4.61,
+        "total_score": 4.27,
+        "total_regime": 4.69,
         "rating": "Exclude"
       },
       {
@@ -3459,11 +3440,30 @@
         "factors": {
           "value": 0.92,
           "quality": 6.27,
-          "momentum": 6.22,
-          "low_vol": 3.74
+          "momentum": 6.4,
+          "low_vol": 3.76
         },
-        "total_score": 4.14,
-        "total_regime": 4.02,
+        "total_score": 4.2,
+        "total_regime": 4.06,
+        "rating": "Exclude"
+      },
+      {
+        "ticker": "GOLD",
+        "name": "Barrick Gold Corp.",
+        "sector": "Materials",
+        "industry": "Capital Markets",
+        "price": 39.48,
+        "pe": 12.859935,
+        "div_yield": 1.99,
+        "currency": "USD",
+        "factors": {
+          "value": 5.45,
+          "quality": 0.0,
+          "momentum": 5.0,
+          "low_vol": 4.65
+        },
+        "total_score": 4.06,
+        "total_regime": 3.67,
         "rating": "Exclude"
       },
       {
@@ -3478,11 +3478,11 @@
         "factors": {
           "value": 5.0,
           "quality": 5.0,
-          "momentum": 0.79,
+          "momentum": 1.47,
           "low_vol": 1.8
         },
-        "total_score": 3.46,
-        "total_regime": 3.46,
+        "total_score": 3.58,
+        "total_regime": 3.58,
         "rating": "Exclude"
       }
     ]
@@ -3497,7 +3497,7 @@
         "value": 4.32,
         "quality": 4.88,
         "low_vol": 6.46,
-        "sector_score": 5.68,
+        "sector_score": 5.69,
         "median_pe": 33.78,
         "median_roe": 40.7,
         "median_margin": 15.0,
@@ -3511,8 +3511,8 @@
         "mom_6m": -3.44,
         "value": 4.5,
         "quality": 4.73,
-        "low_vol": 6.35,
-        "sector_score": 5.3,
+        "low_vol": 6.36,
+        "sector_score": 5.29,
         "median_pe": 26.93,
         "median_roe": 20.3,
         "median_margin": 36.6,
@@ -3520,10 +3520,25 @@
         "signal": "Weakening"
       },
       {
+        "sector": "Utilities",
+        "n": 3,
+        "mom_12m": 5.32,
+        "mom_6m": 3.72,
+        "value": 5.0,
+        "quality": 5.0,
+        "low_vol": 5.0,
+        "sector_score": 5.09,
+        "median_pe": 19.27,
+        "median_roe": 14.1,
+        "median_margin": 16.0,
+        "median_mom_12m": 5.32,
+        "signal": "Weakening"
+      },
+      {
         "sector": "Technology",
         "n": 10,
-        "mom_12m": -21.11,
-        "mom_6m": -22.94,
+        "mom_12m": -18.3,
+        "mom_6m": -18.84,
         "value": 5.05,
         "quality": 5.01,
         "low_vol": 5.0,
@@ -3531,14 +3546,14 @@
         "median_pe": 25.43,
         "median_roe": 43.8,
         "median_margin": 30.8,
-        "median_mom_12m": -26.08,
+        "median_mom_12m": -25.2,
         "signal": "Improving"
       },
       {
         "sector": "Communication",
         "n": 6,
-        "mom_12m": -3.76,
-        "mom_6m": -2.08,
+        "mom_12m": -5.06,
+        "mom_6m": -3.73,
         "value": 5.0,
         "quality": 5.0,
         "low_vol": 5.0,
@@ -3546,8 +3561,8 @@
         "median_pe": 16.38,
         "median_roe": 24.0,
         "median_margin": 20.7,
-        "median_mom_12m": -6.67,
-        "signal": "Neutral"
+        "median_mom_12m": -9.03,
+        "signal": "Lagging"
       },
       {
         "sector": "Energy",
@@ -3567,8 +3582,8 @@
       {
         "sector": "Healthcare",
         "n": 6,
-        "mom_12m": 7.85,
-        "mom_6m": 27.61,
+        "mom_12m": 6.57,
+        "mom_6m": 25.74,
         "value": 5.0,
         "quality": 5.0,
         "low_vol": 5.0,
@@ -3576,7 +3591,7 @@
         "median_pe": 38.56,
         "median_roe": 15.8,
         "median_margin": 15.3,
-        "median_mom_12m": 9.74,
+        "median_mom_12m": 7.32,
         "signal": "Lead"
       },
       {
@@ -3593,21 +3608,6 @@
         "median_margin": 17.3,
         "median_mom_12m": -1.46,
         "signal": "Lagging"
-      },
-      {
-        "sector": "Utilities",
-        "n": 3,
-        "mom_12m": -3.02,
-        "mom_6m": -1.46,
-        "value": 5.0,
-        "quality": 5.0,
-        "low_vol": 5.0,
-        "sector_score": 5.0,
-        "median_pe": 19.27,
-        "median_roe": 14.1,
-        "median_margin": 16.0,
-        "median_mom_12m": 2.63,
-        "signal": "Weakening"
       },
       {
         "sector": "Financials",
@@ -3644,8 +3644,8 @@
       {
         "sector": "Energy",
         "n": 10,
-        "mom_12m": -1.68,
-        "mom_6m": 0.13,
+        "mom_12m": -1.62,
+        "mom_6m": 0.19,
         "value": 5.0,
         "quality": 5.12,
         "low_vol": 5.0,
@@ -3903,8 +3903,8 @@
       {
         "sector": "Materials",
         "n": 8,
-        "mom_12m": -18.96,
-        "mom_6m": -6.66,
+        "mom_12m": -20.0,
+        "mom_6m": -7.86,
         "value": 5.0,
         "quality": 5.11,
         "low_vol": 5.0,
@@ -3912,14 +3912,14 @@
         "median_pe": 12.55,
         "median_roe": 25.2,
         "median_margin": 36.2,
-        "median_mom_12m": -15.7,
+        "median_mom_12m": -17.37,
         "signal": "Lead"
       },
       {
         "sector": "Gold ETF",
         "n": 5,
-        "mom_12m": -20.79,
-        "mom_6m": -17.76,
+        "mom_12m": -21.42,
+        "mom_6m": -17.39,
         "value": 5.0,
         "quality": 5.0,
         "low_vol": 5.0,
@@ -3927,7 +3927,7 @@
         "median_pe": 11.79,
         "median_roe": null,
         "median_margin": null,
-        "median_mom_12m": -18.34,
+        "median_mom_12m": -19.89,
         "signal": "Lagging"
       }
     ]
@@ -3938,25 +3938,25 @@
         "value": {
           "value": 1.0,
           "quality": -0.09,
-          "momentum": -0.28,
-          "low_vol": -0.01
+          "momentum": -0.27,
+          "low_vol": -0.02
         },
         "quality": {
           "value": -0.09,
           "quality": 1.0,
-          "momentum": 0.2,
+          "momentum": 0.13,
           "low_vol": 0.01
         },
         "momentum": {
-          "value": -0.28,
-          "quality": 0.2,
+          "value": -0.27,
+          "quality": 0.13,
           "momentum": 1.0,
-          "low_vol": 0.56
+          "low_vol": 0.5
         },
         "low_vol": {
-          "value": -0.01,
+          "value": -0.02,
           "quality": 0.01,
-          "momentum": 0.56,
+          "momentum": 0.5,
           "low_vol": 1.0
         }
       },
@@ -3970,25 +3970,25 @@
       "ic": {
         "value": {
           "ic_mean": 0.058,
-          "icir": 0.243,
+          "icir": 0.241,
           "hit_rate": 57.6,
           "n": 33
         },
         "quality": {
-          "ic_mean": -0.018,
-          "icir": -0.103,
+          "ic_mean": -0.017,
+          "icir": -0.1,
           "hit_rate": 39.4,
           "n": 33
         },
         "momentum": {
           "ic_mean": 0.004,
-          "icir": 0.015,
+          "icir": 0.017,
           "hit_rate": 57.6,
           "n": 33
         },
         "low_vol": {
-          "ic_mean": -0.061,
-          "icir": -0.213,
+          "ic_mean": -0.06,
+          "icir": -0.212,
           "hit_rate": 45.5,
           "n": 33
         }
@@ -4097,25 +4097,25 @@
         "value": {
           "value": 1.0,
           "quality": -0.13,
-          "momentum": -0.61,
+          "momentum": -0.66,
           "low_vol": -0.41
         },
         "quality": {
           "value": -0.13,
           "quality": 1.0,
-          "momentum": -0.24,
-          "low_vol": -0.04
+          "momentum": -0.04,
+          "low_vol": -0.02
         },
         "momentum": {
-          "value": -0.61,
-          "quality": -0.24,
+          "value": -0.66,
+          "quality": -0.04,
           "momentum": 1.0,
-          "low_vol": 0.81
+          "low_vol": 0.8
         },
         "low_vol": {
           "value": -0.41,
-          "quality": -0.04,
-          "momentum": 0.81,
+          "quality": -0.02,
+          "momentum": 0.8,
           "low_vol": 1.0
         }
       },
@@ -4128,14 +4128,14 @@
       "n_names": 13,
       "ic": {
         "momentum": {
-          "ic_mean": 0.072,
-          "icir": 0.169,
+          "ic_mean": 0.074,
+          "icir": 0.172,
           "hit_rate": 52.2,
           "n": 23
         },
         "low_vol": {
-          "ic_mean": -0.023,
-          "icir": -0.041,
+          "ic_mean": -0.024,
+          "icir": -0.042,
           "hit_rate": 43.5,
           "n": 23
         }
@@ -4290,25 +4290,25 @@
       "ic": {
         "value": {
           "ic_mean": 0.058,
-          "icir": 0.243,
+          "icir": 0.241,
           "hit_rate": 57.6,
           "n": 33
         },
         "quality": {
-          "ic_mean": -0.018,
-          "icir": -0.103,
+          "ic_mean": -0.017,
+          "icir": -0.1,
           "hit_rate": 39.4,
           "n": 33
         },
         "momentum": {
           "ic_mean": 0.004,
-          "icir": 0.015,
+          "icir": 0.017,
           "hit_rate": 57.6,
           "n": 33
         },
         "low_vol": {
-          "ic_mean": -0.061,
-          "icir": -0.213,
+          "ic_mean": -0.06,
+          "icir": -0.212,
           "hit_rate": 45.5,
           "n": 33
         }
@@ -4545,7 +4545,7 @@
         "top_pct_sensitivity": {
           "20": -3.66,
           "30": -4.55,
-          "40": -2.78
+          "40": -2.77
         }
       },
       "note": "Historical selection uses Momentum & Low-Vol only — NOT the displayed 4-factor score (Value/Quality are snapshot-only; no historical fundamentals from Yahoo). Costs, taxes and slippage are not modeled. Small-sample caveat: only 23 monthly periods in this backtest — results are noisy and should not be over-interpreted."
@@ -4556,16 +4556,16 @@
       "metrics": {
         "periods": 23,
         "cum_return": 47.68,
-        "bench_cum_return": 41.55,
+        "bench_cum_return": 42.33,
         "ann_return": 22.56,
-        "bench_ann_return": 19.88,
+        "bench_ann_return": 20.22,
         "ann_vol": 9.93,
-        "bench_ann_vol": 11.98,
+        "bench_ann_vol": 11.89,
         "risk_free": 0.0415,
         "sharpe": 1.85,
         "sharpe_rf0": 2.27,
         "max_drawdown": -9.61,
-        "ann_excess": 2.68,
+        "ann_excess": 2.34,
         "monthly_winrate": 47.8
       },
       "nav": [
@@ -4687,7 +4687,7 @@
         {
           "date": "2026-11",
           "port": 1.4768,
-          "bench": 1.4155
+          "bench": 1.4233
         }
       ],
       "ic": {
@@ -4707,12 +4707,12 @@
       "robustness": {
         "split_half": {
           "first_half_ann_excess": 2.83,
-          "second_half_ann_excess": 1.28
+          "second_half_ann_excess": 0.74
         },
         "top_pct_sensitivity": {
-          "20": 1.9,
-          "30": 2.68,
-          "40": 1.69
+          "20": 1.55,
+          "30": 2.34,
+          "40": 1.35
         }
       },
       "note": "Historical selection uses Momentum & Low-Vol only — NOT the displayed 4-factor score (Value/Quality are snapshot-only; no historical fundamentals from Yahoo). Costs, taxes and slippage are not modeled. Small-sample caveat: only 23 monthly periods in this backtest — results are noisy and should not be over-interpreted."
@@ -4722,17 +4722,17 @@
       "avg_holdings": 5.0,
       "metrics": {
         "periods": 23,
-        "cum_return": 98.58,
+        "cum_return": 99.51,
         "bench_cum_return": 37.18,
-        "ann_return": 43.04,
+        "ann_return": 43.38,
         "bench_ann_return": 17.93,
-        "ann_vol": 37.66,
+        "ann_vol": 37.68,
         "bench_ann_vol": 23.82,
         "risk_free": 0.0415,
-        "sharpe": 1.03,
-        "sharpe_rf0": 1.14,
+        "sharpe": 1.04,
+        "sharpe_rf0": 1.15,
         "max_drawdown": -32.83,
-        "ann_excess": 25.1,
+        "ann_excess": 25.45,
         "monthly_winrate": 56.5
       },
       "nav": [
@@ -4853,20 +4853,20 @@
         },
         {
           "date": "2026-11",
-          "port": 1.9858,
+          "port": 1.9951,
           "bench": 1.3718
         }
       ],
       "ic": {
         "momentum": {
-          "ic_mean": 0.072,
-          "icir": 0.169,
+          "ic_mean": 0.074,
+          "icir": 0.172,
           "hit_rate": 52.2,
           "n": 23
         },
         "low_vol": {
-          "ic_mean": -0.023,
-          "icir": -0.041,
+          "ic_mean": -0.024,
+          "icir": -0.042,
           "hit_rate": 43.5,
           "n": 23
         }
@@ -4874,12 +4874,12 @@
       "robustness": {
         "split_half": {
           "first_half_ann_excess": 27.86,
-          "second_half_ann_excess": 19.87
+          "second_half_ann_excess": 20.36
         },
         "top_pct_sensitivity": {
-          "20": 25.1,
-          "30": 25.1,
-          "40": 19.05
+          "20": 25.45,
+          "30": 25.45,
+          "40": 19.34
         }
       },
       "note": "Historical selection uses Momentum & Low-Vol only — NOT the displayed 4-factor score (Value/Quality are snapshot-only; no historical fundamentals from Yahoo). Costs, taxes and slippage are not modeled. Small-sample caveat: only 23 monthly periods in this backtest — results are noisy and should not be over-interpreted."
@@ -4900,6 +4900,13 @@
         "date": "2026-12-01T00:03:19+00:00",
         "ticker": "AAPL",
         "url": "https://247wallst.com/investing/etf/2026/11/30/qqqes-equal-weight-nasdaq-gave-up-81210-on-300000-against-qqq-over-five-years/"
+      },
+      {
+        "title": "S&P 500, Nasdaq Gain As AI Trade Steams Ahead, But Drop For Second Straight Month  — ANT, NVDA, HOOD, BE In Focus",
+        "publisher": "Stocktwits",
+        "date": "2026-11-30T23:49:26+00:00",
+        "ticker": "SPY",
+        "url": "https://stocktwits.com/news-articles/markets/equity/s-and-p-500-nasdaq-gain-as-ai-trade-steams-ahead-but-drop-for-second-straight-month-ant-nvda-hood-be-in-focus/cNR4HyoR98L"
       },
       {
         "title": "Why Moving Fast is the Secret",
@@ -4928,6 +4935,13 @@
         "date": "2026-11-30T21:40:01+00:00",
         "ticker": "SPY",
         "url": "https://finance.yahoo.com/markets/stocks/articles/u-stock-futures-build-last-214001540.html"
+      },
+      {
+        "title": "Michael Burry Plans To Bet Against PANW and CRWD, While Revealing 10 Short Positions",
+        "publisher": "Stocktwits",
+        "date": "2026-11-30T21:00:25+00:00",
+        "ticker": "AAPL",
+        "url": "https://stocktwits.com/news-articles/markets/equity/michael-burry-plans-to-bet-against-panw-and-crwd-while-revealing-10-short-positions/cNR4AKTR98O"
       },
       {
         "title": "3 AI Stocks Retail Investors May Watch If SpaceX And Tesla Merge",
@@ -4977,20 +4991,6 @@
         "date": "2026-11-30T17:47:04+00:00",
         "ticker": "HON",
         "url": "https://247wallst.com/investing/2026/11/30/honeywell-and-3m-both-raised-their-2026-outlooks-but-their-dividends-are-heading-in-opposite-directions/"
-      },
-      {
-        "title": "Silver and Gold May Have Bottomed. Wheaton Precious Metals Poised to Shine.",
-        "publisher": "Barrons.com",
-        "date": "2026-11-30T17:20:00+00:00",
-        "ticker": "WPM.TO",
-        "url": "https://www.barrons.com/articles/wheaton-precious-metals-stock-gold-silver-technical-analysis-902640c0?siteid=yhoof2&yptr=yahoo"
-      },
-      {
-        "title": "Can McDonald’s (MCD) Turn Value Meals Into a Winning Investment for 2027?",
-        "publisher": "Insider Monkey",
-        "date": "2026-11-30T16:56:08+00:00",
-        "ticker": "MCD",
-        "url": "https://finance.yahoo.com/markets/stocks/articles/mcdonald-mcd-turn-value-meals-165608140.html"
       }
     ],
     "calendar": [
@@ -5098,88 +5098,88 @@
     "rows": [
       {
         "ticker": "NVDA",
-        "mentions": 520,
-        "mentions_24h_ago": 97,
-        "change_24h_pct": 436.1,
-        "upvotes": 1315,
+        "mentions": 519,
+        "mentions_24h_ago": 115,
+        "change_24h_pct": 351.3,
+        "upvotes": 1225,
         "in_universe": true
       },
       {
         "ticker": "SPY",
-        "mentions": 227,
-        "mentions_24h_ago": 82,
-        "change_24h_pct": 176.8,
-        "upvotes": 518,
+        "mentions": 224,
+        "mentions_24h_ago": 90,
+        "change_24h_pct": 148.9,
+        "upvotes": 515,
         "in_universe": false
       },
       {
         "ticker": "TSLA",
-        "mentions": 111,
-        "mentions_24h_ago": 7,
-        "change_24h_pct": 1485.7,
-        "upvotes": 601,
-        "in_universe": true
-      },
-      {
-        "ticker": "MU",
-        "mentions": 110,
-        "mentions_24h_ago": 20,
-        "change_24h_pct": 450.0,
-        "upvotes": 243,
+        "mentions": 107,
+        "mentions_24h_ago": 10,
+        "change_24h_pct": 970.0,
+        "upvotes": 574,
         "in_universe": true
       },
       {
         "ticker": "QQQ",
         "mentions": 105,
-        "mentions_24h_ago": 31,
-        "change_24h_pct": 238.7,
-        "upvotes": 217,
+        "mentions_24h_ago": 33,
+        "change_24h_pct": 218.2,
+        "upvotes": 223,
         "in_universe": false
       },
       {
+        "ticker": "MU",
+        "mentions": 103,
+        "mentions_24h_ago": 29,
+        "change_24h_pct": 255.2,
+        "upvotes": 222,
+        "in_universe": true
+      },
+      {
         "ticker": "GOOG",
-        "mentions": 79,
-        "mentions_24h_ago": 5,
-        "change_24h_pct": 1480.0,
-        "upvotes": 181,
+        "mentions": 80,
+        "mentions_24h_ago": 4,
+        "change_24h_pct": 1900.0,
+        "upvotes": 184,
         "in_universe": false
       },
       {
         "ticker": "SPCX",
-        "mentions": 78,
-        "mentions_24h_ago": 10,
-        "change_24h_pct": 680.0,
+        "mentions": 79,
+        "mentions_24h_ago": 15,
+        "change_24h_pct": 426.7,
         "upvotes": 266,
         "in_universe": false
       },
       {
         "ticker": "GOOGL",
-        "mentions": 78,
-        "mentions_24h_ago": 2,
-        "change_24h_pct": 3800.0,
-        "upvotes": 211,
+        "mentions": 76,
+        "mentions_24h_ago": 3,
+        "change_24h_pct": 2433.3,
+        "upvotes": 208,
         "in_universe": true
       },
       {
         "ticker": "BE",
-        "mentions": 72,
+        "mentions": 74,
         "mentions_24h_ago": 1,
-        "change_24h_pct": 7100.0,
-        "upvotes": 267,
+        "change_24h_pct": 7300.0,
+        "upvotes": 293,
         "in_universe": false
       },
       {
-        "ticker": "SNDK",
-        "mentions": 59,
-        "mentions_24h_ago": 6,
-        "change_24h_pct": 883.3,
-        "upvotes": 155,
-        "in_universe": false
+        "ticker": "AAPL",
+        "mentions": 58,
+        "mentions_24h_ago": 10,
+        "change_24h_pct": 480.0,
+        "upvotes": 98,
+        "in_universe": true
       }
     ],
     "note": "Mentions only — no sentiment. Display only; not a factor input.",
     "source": "ApeWisdom (reddit mentions, 24h)",
-    "as_of": "2026-12-01 00:59 UTC"
+    "as_of": "2026-12-01 01:41 UTC"
   },
   "flows": {
     "status": "collecting",
@@ -6496,15 +6496,6 @@
       "rev_growth_prev": 0.37326441660515,
       "as_of": "2026-11-30",
       "q_end": "2026-09-30"
-    },
-    "SNDK": {
-      "rev_t": 11031000000.0,
-      "rev_t4": 2308000000.0,
-      "oi_t": 8780000000.0,
-      "oi_t4": 192000000.0,
-      "rev_growth_prev": 1.7529571719918424,
-      "as_of": "2026-12-01",
-      "q_end": "2026-09-30"
     }
   },
   "inflection_scan": {
@@ -6686,7 +6677,7 @@
         "signal": false,
         "status": "unavailable",
         "in_universe": true,
-        "mentions": 520
+        "mentions": 519
       },
       {
         "ticker": "TSLA",
@@ -6699,7 +6690,7 @@
         "signal": false,
         "status": "no_signal",
         "in_universe": true,
-        "mentions": 111
+        "mentions": 107
       },
       {
         "ticker": "MU",
@@ -6712,7 +6703,7 @@
         "signal": true,
         "status": "candidate",
         "in_universe": true,
-        "mentions": 110
+        "mentions": 103
       },
       {
         "ticker": "GOOG",
@@ -6725,7 +6716,7 @@
         "signal": true,
         "status": "candidate",
         "in_universe": false,
-        "mentions": 79
+        "mentions": 80
       },
       {
         "ticker": "SPCX",
@@ -6738,7 +6729,7 @@
         "signal": true,
         "status": "candidate",
         "in_universe": false,
-        "mentions": 78
+        "mentions": 79
       },
       {
         "ticker": "GOOGL",
@@ -6751,7 +6742,7 @@
         "signal": true,
         "status": "candidate",
         "in_universe": true,
-        "mentions": 78
+        "mentions": 76
       },
       {
         "ticker": "BE",
@@ -6764,20 +6755,20 @@
         "signal": true,
         "status": "candidate",
         "in_universe": false,
-        "mentions": 72
+        "mentions": 74
       },
       {
-        "ticker": "SNDK",
-        "market": null,
-        "name": null,
-        "rev_growth_yoy": 3.7795,
-        "rev_growth_prev": 1.753,
-        "oi_margin_t": 0.7959,
-        "oi_margin_change_pp": 71.27,
-        "signal": true,
-        "status": "candidate",
-        "in_universe": false,
-        "mentions": 59
+        "ticker": "AAPL",
+        "market": "us",
+        "name": "Apple Inc.",
+        "rev_growth_yoy": 0.1172,
+        "rev_growth_prev": 0.1506,
+        "oi_margin_t": 0.3113,
+        "oi_margin_change_pp": -0.52,
+        "signal": false,
+        "status": "no_signal",
+        "in_universe": true,
+        "mentions": 58
       }
     ],
     "note": "Signal = latest-quarter revenue YoY growth above last fiscal-year annual growth AND operating margin above the year-ago quarter. A flag is a candidate, not a verdict — a cyclical upswing trips the same two conditions."
@@ -6804,7 +6795,7 @@
         "implied_ev": 1921.6,
         "current_ev": 2988.4,
         "sotp_discount": -0.357,
-        "status": "已转折",
+        "status": "Inflected",
         "as_of": "FY2024 (ended 31 Dec 2024)",
         "source": "Amazon Form 10-K FY2024 (filed Feb 2025)",
         "note": null
@@ -6827,7 +6818,7 @@
         "implied_ev": 2186.6,
         "current_ev": 3513.9,
         "sotp_discount": -0.3777,
-        "status": "未到",
+        "status": "Not yet",
         "as_of": "FY2024 (ended 31 Dec 2024)",
         "source": "Alphabet Form 10-K FY2024 (filed Feb 2025)",
         "note": null
@@ -6850,7 +6841,7 @@
         "implied_ev": 1892.2,
         "current_ev": 3687.5,
         "sotp_discount": -0.4869,
-        "status": "接近",
+        "status": "Approaching",
         "as_of": "FY2024 (ended 30 Jun 2024)",
         "source": "Microsoft Form 10-K FY2024 (filed 30 Jul 2024)",
         "note": "Azure standalone revenue/OI is not disclosed — Intelligent Cloud segment (incl. Azure, server products, GitHub, enterprise services) is used; do not read its OI as Azure profit."
@@ -6873,7 +6864,7 @@
         "implied_ev": 1846.3,
         "current_ev": 5182.1,
         "sotp_discount": -0.6437,
-        "status": "接近（收入口径）",
+        "status": "Approaching (revenue basis)",
         "as_of": "FY2024 (ended 28 Sep 2024)",
         "source": "Apple Form 10-K FY2024 (filed 1 Nov 2024)",
         "note": "Apple reports segments by geography, not by product — Services operating income is not disclosed. Services gross profit $71.05B (73.9% gross margin)."
@@ -6896,7 +6887,7 @@
         "implied_ev": 976.2,
         "current_ev": 1651.7,
         "sotp_discount": -0.4089,
-        "status": "拖累",
+        "status": "Drag",
         "as_of": "FY2024 (ended 31 Dec 2024)",
         "source": "Meta Form 10-K FY2024 (filed 30 Jan 2025)",
         "note": "Reality Labs is a loss-making drag, not a growth engine: cumulative losses exceed $60B since 2020. The profit engine is Family of Apps (revenue $162.36B, OI $87.11B)."
@@ -6919,7 +6910,7 @@
         "implied_ev": 304.9,
         "current_ev": null,
         "sotp_discount": null,
-        "status": "未到",
+        "status": "Not yet",
         "as_of": "FY2024 (ended 31 Mar 2024)",
         "source": "Alibaba Form 20-F FY2024 (year ended 31 Mar 2024)",
         "note": "Alibaba reports segment Adjusted EBITA, not operating income: Cloud Adj. EBITA $0.85B (+49% YoY, non-GAAP) — not used as OI. FY2024 cloud growth was only +2.8%; the AI re-acceleration is not in these numbers. Current EV unavailable: Yahoo reports cash/debt in local currency, market cap in USD — mixed-currency EV."
@@ -6942,7 +6933,7 @@
         "implied_ev": 290.9,
         "current_ev": 476.4,
         "sotp_discount": -0.3893,
-        "status": "接近（收入口径）",
+        "status": "Approaching (revenue basis)",
         "as_of": "FY2024 (ended 31 May 2024)",
         "source": "Oracle Form 10-K FY2024 (filed 20 Jun 2024)",
         "note": "Growth engine is the Cloud Services sub-line (IaaS+SaaS, $19.77B, +25% YoY) inside the broader Cloud and License segment ($44.46B, 84% of revenue). Segment operating income is not disclosed for the sub-line; Oracle's ASC 280 segment margin excludes R&D/G&A, so it is not comparable to consolidated OI."
@@ -6965,7 +6956,7 @@
         "implied_ev": 54.3,
         "current_ev": 171.5,
         "sotp_discount": -0.6833,
-        "status": "接近（收入口径）",
+        "status": "Approaching (revenue basis)",
         "as_of": "FY2024 (ended 31 Dec 2024)",
         "source": "Shopify Form 10-K FY2024 (filed 11 Feb 2025)",
         "note": "Shopify operates as a single operating/reportable segment — Subscription Solutions is a revenue line only; segment OI is not disclosed. Subscription gross profit $1.92B (81.5% gross margin)."
@@ -6988,7 +6979,7 @@
         "implied_ev": 59.3,
         "current_ev": 38.4,
         "sotp_discount": 0.5424,
-        "status": "接近（收入口径）",
+        "status": "Approaching (revenue basis)",
         "as_of": "FY2024 (ended 31 Dec 2024)",
         "source": "Sea Ltd Form 20-F FY2024 (filed 17 Apr 2025)",
         "note": "E-commerce Adj. EBITDA turned positive in FY2024 (+$0.16B, first profitable year on that measure); segment operating income is still -$0.14B."
@@ -7011,7 +7002,7 @@
         "implied_ev": 100.4,
         "current_ev": 87.0,
         "sotp_discount": 0.1541,
-        "status": "未到",
+        "status": "Not yet",
         "as_of": "FY2024 (ended 31 Dec 2024)",
         "source": "MercadoLibre Form 10-K FY2024 (filed 21 Feb 2025)",
         "note": "MercadoLibre reports Commerce/Fintech on a direct-contribution basis, not operating income — Fintech OI is not disclosed. On a reported-USD basis Fintech grew slower than the company overall in FY2024."
