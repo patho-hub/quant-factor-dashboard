@@ -75,6 +75,7 @@
           <tbody id="rows"></tbody>
         </table>
       </div>
+      <p id="rows-note" class="text-xs text-gray-500 px-4 pb-3"></p>
     </section>
 
     <!-- Gold guidance (Gold tab only; hidden when gold_guidance absent) -->
@@ -307,6 +308,14 @@
 
     function renderRows() {
       const list = ((data.stocks && data.stocks[market]) || []).slice().sort((a,b) => (b.total_score||0) - (a.total_score||0));
+      // I batch: note under the US table when satellite (Reddit Hot) rows are present.
+      const noteEl = document.getElementById('rows-note');
+      if (noteEl) {
+        const sats = list.filter(s => s.source === 'reddit_hot');
+        noteEl.textContent = (market === 'us' && sats.length)
+          ? `Reddit Hot rows (${sats.length}): trailing 7-day set from the daily Reddit top 10 (ex-ETF) — a ticker stays 7 days from the first day it appeared. Scored against the 59-name core cross-section; display only, not part of the backtest.`
+          : '';
+      }
       const tb = document.getElementById('rows');
       if (!list.length) { tb.innerHTML = '<tr><td colspan="12" class="text-center py-8 text-gray-400">No data.</td></tr>'; return; }
       tb.innerHTML = list.map(s => {
@@ -315,8 +324,12 @@
         const bar = v => `<div class="bar"><div class="fill" style="width:${(v||0)/10*100}%;background:#3b82f6"></div></div>`;
         const cell = v => `<div class="w-16 ml-auto">${bar(v)}<div class="num text-xs text-gray-400 text-right">${fmt(v,1)}</div></div>`;
         const price = fmt(s.price) + (s.currency ? ' <span class="text-gray-500 text-xs">' + esc(s.currency) + '</span>' : '');
+        // I batch: satellite rows carry a Reddit Hot badge + hot_since date.
+        const hot = s.source === 'reddit_hot';
+        const hotBadge = hot ? ` <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40 align-middle">Reddit Hot</span>` : '';
+        const hotSince = hot && s.hot_since ? `<div class="text-gray-500 font-normal text-xs">hot since ${esc(s.hot_since)}</div>` : '';
         return `<tr class="border-b border-gray-800/60 hover:bg-gray-900/40">
-          <td class="px-4 py-3 num font-semibold">${esc(s.ticker)}</td>
+          <td class="px-4 py-3 num font-semibold">${esc(s.ticker)}${hotBadge}${hotSince}</td>
           <td class="px-4 py-3 text-gray-300">${esc(s.name)}</td>
           <td class="px-4 py-3 text-gray-400 text-xs">${esc(s.sector) || '—'}</td>
           <td class="px-4 py-3 text-right num">${price}</td>

@@ -991,6 +991,12 @@ def build_finviz_check():
 REDDIT_API_URL = "https://apewisdom.io/api/v1.0/filter/all-stocks"
 REDDIT_TOP_N = 10
 REDDIT_TIMEOUT_S = 20
+# I batch: trailing Reddit hot set (satellite rows). A ticker stays in the
+# set for HOT_SET_DAYS calendar days from the first day it appeared in the
+# Reddit top 10 (ex-ETF). State lives in market_data.json ("reddit_hot_set"),
+# read from the last committed file — same pattern as flows.history and the
+# liquidity fallback.
+HOT_SET_DAYS = 7
 
 FLOW_REGIONS = [
     {"region": "US", "etf": "SPY", "name": "US equities"},
@@ -1507,6 +1513,10 @@ def build_liquidity(as_of):
 # calls. Quarterly data only changes after earnings, so a weekly refresh
 # cadence is enough. Banks (e.g. RY.TO) report no quarterly Operating
 # Income row in yfinance — they come back "insufficient" by design.
+# "Latest" means the most recent column with a reported Total Revenue
+# (Dec 1, 2026 fix: NVDA/WMT/AMAT carry an empty latest-quarter stub
+# column, so cols[0] is not reliably the latest reported quarter); the
+# year-ago match likewise only considers revenue-bearing columns.
 #
 # Tier 2 — SOTP deep dive on a curated watchlist (SEGMENTS, hand-maintained
 # from 10-K / 10-Q / earnings releases; update after earnings — see README).
@@ -1698,20 +1708,6 @@ def _quarterly_snapshot(ticker):
         cols = [pd.Timestamp(c) for c in raw_cols]
         if len(cols) < 2:
             return None
-        latest = cols[0]
-        # Year-ago quarter matched by DATE (tolerance 60 days), not position:
-        # yfinance quarterly rows have NaN gaps, so the 5th column is not
-        # reliably the year-ago quarter.
-        target = latest - pd.Timedelta(days=365)
-        ago_i = None
-        best = None
-        for i in range(1, len(cols)):
-            gap = abs((cols[i] - target).days)
-            if best is None or gap < best:
-                best = gap
-                ago_i = i
-        if ago_i is None or best is None or best > 60:
-            ago_i = None
 
         def _cell(row_label, raw_col):
             try:
@@ -1725,14 +1721,45 @@ def _quarterly_snapshot(ticker):
                 pass
             return safe_float(v)
 
-        rev_t = _cell("Total Revenue", raw_cols[0])
+        # Latest = most recent column with a reported Total Revenue (Dec 1,
+        # 2026: NVDA/WMT/AMAT carry an empty latest-quarter stub column —
+        # the quarter has ended but Yahoo has not populated the revenue
+        # cell — and the stub appears/disappears between responses, so the
+        # old cols[0] choice made these rows flakily "unavailable").
+        latest_i = None
+        for i, rc in enumerate(raw_cols):
+            if _cell("Total Revenue", rc) is not None:
+                latest_i = i
+                break
+        if latest_i is None:
+            return None
+        latest = cols[latest_i]
+        # Year-ago quarter matched by DATE (tolerance 60 days), not position,
+        # among columns with a reported Total Revenue: yfinance quarterly
+        # rows have NaN gaps (e.g. AMZN 2026-06-30 revenue is blank;
+        # several names have a near-empty year-ago column), so the 5th
+        # column is not reliably the year-ago quarter.
+        target = latest - pd.Timedelta(days=365)
+        ago_i = None
+        best = None
+        for i in range(len(cols)):
+            if i == latest_i or _cell("Total Revenue", raw_cols[i]) is None:
+                continue
+            gap = abs((cols[i] - target).days)
+            if best is None or gap < best:
+                best = gap
+                ago_i = i
+        if ago_i is None or best is None or best > 60:
+            ago_i = None
+
+        rev_t = _cell("Total Revenue", raw_cols[latest_i])
         rev_t4 = _cell("Total Revenue", raw_cols[ago_i]) if ago_i is not None else None
         if rev_t is None or rev_t4 is None or rev_t4 == 0:
             return None
         oi_t = oi_t4 = None
         for key in ("Operating Income", "Total Operating Income As Reported"):
             if key in q.index:
-                oi_t = _cell(key, raw_cols[0])
+                oi_t = _cell(key, raw_cols[latest_i])
                 oi_t4 = _cell(key, raw_cols[ago_i]) if ago_i is not None else None
                 break
         rev_growth_prev = None
@@ -2094,7 +2121,12 @@ def fetch_one(stock: dict, market: str = None) -> dict:
     except Exception as e:  # noqa: BLE001
         print(f"[warn] info failed {stock['ticker']}: {e}")
     try:
-        hist = t.history(period="1y")
+        # 2y window, not 1y: the trailing-1y window returns 251 trading
+        # days for most tickers (one short of the 252-day momentum
+        # anchor), which silently demoted mom_12m to the 60-day fallback
+        # and left mom_1m unset — the Dec 1, 2026 flat-5.0 momentum
+        # incident. A 2y window always clears the anchor.
+        hist = t.history(period="2y")
     except Exception as e:  # noqa: BLE001
         print(f"[warn] history failed {stock['ticker']}: {e}")
 
@@ -2120,20 +2152,26 @@ def fetch_one(stock: dict, market: str = None) -> dict:
     roa = safe_float(info.get("returnOnAssets"))
     margin = safe_float(info.get("profitMargins"))
 
+    # Momentum / vol are computed on valid closes only: a NaN close (e.g.
+    # MCD/NKE on 2025-12-01, the 252nd bar back) must not poison the
+    # anchor — the 252nd *valid* close is the anchor. Same dropna idiom
+    # as factors.factor_at in the backtest path.
+    closes = hist["Close"].dropna() if not hist.empty else pd.Series(dtype=float)
+
     mom_12m = mom_6m = mom_1m = None
-    if len(hist) >= 252:
-        mom_12m = hist["Close"].iloc[-1] / hist["Close"].iloc[-252] - 1
-        mom_1m = hist["Close"].pct_change().tail(21).sum()
-    elif len(hist) >= 60:
-        mom_12m = hist["Close"].iloc[-1] / hist["Close"].iloc[-60] - 1
-    if len(hist) >= 126:
-        mom_6m = hist["Close"].iloc[-1] / hist["Close"].iloc[-126] - 1
-    elif len(hist) >= 60:
+    if len(closes) >= 252:
+        mom_12m = closes.iloc[-1] / closes.iloc[-252] - 1
+        mom_1m = closes.pct_change().tail(21).sum()
+    elif len(closes) >= 60:
+        mom_12m = closes.iloc[-1] / closes.iloc[-60] - 1
+    if len(closes) >= 126:
+        mom_6m = closes.iloc[-1] / closes.iloc[-126] - 1
+    elif len(closes) >= 60:
         mom_6m = mom_12m
 
     vol = None
-    if len(hist) >= 60:
-        vol = hist["Close"].pct_change().tail(60).std() * np.sqrt(252)
+    if len(closes) >= 60:
+        vol = closes.pct_change().tail(60).std() * np.sqrt(252)
 
     price = safe_float(info.get("currentPrice") or info.get("regularMarketPrice"))
     if price is None and not hist.empty:
@@ -2157,7 +2195,10 @@ def fetch_one(stock: dict, market: str = None) -> dict:
 
     return {
         "ticker": stock["ticker"],
-        "name": stock["name"],
+        # Satellites (I batch) arrive without a name: fall back to Yahoo's
+        # short/long name, then the ticker. Core entries always carry a
+        # name, so this does not change any core row.
+        "name": stock.get("name") or info.get("shortName") or info.get("longName") or stock["ticker"],
         "sector": sector,
         "industry": info.get("industry") or "",
         "price": price,
@@ -2196,8 +2237,14 @@ def build_market(market: str, stocks: list) -> dict:
         pd.to_numeric(df["margin"], errors="coerce"),
     ], axis=1).mean(axis=1)
     df["momentum_raw"] = pd.to_numeric(df["mom_12m"], errors="coerce")
-    if df["momentum_raw"].notna().any() and df["mom_1m"].notna().any():
-        df["momentum_raw"] = df["momentum_raw"] - 0.3 * pd.to_numeric(df["mom_1m"], errors="coerce")
+    # Row-wise adjustment (Dec 1, 2026 flat-5.0 fix): the -0.3 x 1m leg
+    # applies per row, only where that row has both legs. The old
+    # frame-wide condition let two rows with a real mom_1m (MCD/NKE) flip
+    # the adjustment on for the whole frame, NaN-ing every row whose
+    # mom_1m was missing.
+    _mom_1m = pd.to_numeric(df["mom_1m"], errors="coerce")
+    _adj = df["momentum_raw"].notna() & _mom_1m.notna()
+    df.loc[_adj, "momentum_raw"] = df.loc[_adj, "momentum_raw"] - 0.3 * _mom_1m[_adj]
     df["lowvol_raw"] = -pd.to_numeric(df["vol"], errors="coerce")
 
     # Sector-neutral standardized factor scores (0-10).
@@ -2316,7 +2363,202 @@ def build_market(market: str, stocks: list) -> dict:
         "n_names": int(len(df)),
     }
 
-    return {"stocks": records, "sectors": rot, "validation": validation}
+    # _frame is internal only (never serialized): the I-batch satellite
+    # scorer needs the core's raw factor columns + sector labels to score
+    # hot-set tickers against the core cross-section without touching it.
+    return {"stocks": records, "sectors": rot, "validation": validation,
+            "_frame": df}
+
+def _z_to_score_scalar(z):
+    """Scalar version of _z_to_score (which operates on a Series)."""
+    if z is None or (isinstance(z, float) and np.isnan(z)):
+        return 5.0
+    z = min(3.0, max(-3.0, float(z)))
+    return min(10.0, max(0.0, z * 2.5 + 5.0))
+
+
+def _score_factor_against_core(core_df, raw_col, raw_value, sector):
+    """Score one raw factor value against the core cross-section, mirroring
+    sector_neutral_score exactly: the sector's raw mean/std when the sector
+    has >= 3 non-null core names and a valid std, else the market mean/std.
+    A missing raw value scores neutral 5.0 (never fabricated)."""
+    if raw_value is None or (isinstance(raw_value, float) and np.isnan(raw_value)):
+        return 5.0
+    col = pd.to_numeric(core_df[raw_col], errors="coerce")
+    m_mu, m_sd = col.mean(), col.std()
+    mu, sd = m_mu, m_sd
+    try:
+        sub = col[core_df["sector"] == sector]
+        if sub.dropna().shape[0] >= 3 and sub.std() and not np.isnan(sub.std()):
+            mu, sd = sub.mean(), sub.std()
+    except Exception:
+        mu, sd = m_mu, m_sd
+    if sd is None or (isinstance(sd, float) and (np.isnan(sd) or sd == 0)):
+        return 5.0
+    return round(_z_to_score_scalar((raw_value - mu) / sd), 2)
+
+
+def build_satellite_rows(core_frame, hot_set):
+    """Score Reddit hot-set tickers (I batch) against the core-59
+    cross-section. The core frame is read-only: its rows, sector stats and
+    scores are never recomputed, so core rows cannot shift. Each satellite
+    gets the same raw-factor formulas as build_market (Value = mean of
+    -PE/-PB/-EV/EBITDA; Quality = mean of ROE/ROA/margin; Momentum =
+    12m - 0.3 x 1m per row when both legs are present, same row-wise rule
+    as build_market (Dec 1, 2026 flat-5.0 fix); LowVol =
+    -60d vol), the same sector-profile/regime totals and rating thresholds,
+    and is marked in_universe False / source "reddit_hot" / hot_since.
+    Missing inputs fall back to neutral 5.0, exactly like core rows.
+    Never raises."""
+    rows = []
+    if core_frame is None or getattr(core_frame, "empty", True):
+        return rows
+    entries = (hot_set or {}).get("tickers") or []
+    if not entries:
+        return rows
+    for entry in entries:
+        t = (entry or {}).get("ticker")
+        if not t:
+            continue
+        try:
+            raw = fetch_one({"ticker": t, "name": None}, market="us")
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] satellite fetch failed {t}: {e}")
+            continue
+        df = pd.DataFrame([raw])
+
+        def inv(col):
+            return -pd.to_numeric(df[col], errors="coerce")
+
+        value_raw = pd.concat([inv("pe"), inv("pb"), inv("ev_ebitda")], axis=1).mean(axis=1).iloc[0]
+        quality_raw = pd.concat([
+            pd.to_numeric(df["roe"], errors="coerce"),
+            pd.to_numeric(df["roa"], errors="coerce"),
+            pd.to_numeric(df["margin"], errors="coerce"),
+        ], axis=1).mean(axis=1).iloc[0]
+        # Row-wise, mirroring build_market: subtract 0.3 x 1m only when
+        # this satellite has both legs (Dec 1, 2026 flat-5.0 fix — the
+        # old frame-wide core_subtract gate could NaN a satellite whose
+        # mom_1m was missing).
+        mom_raw = pd.to_numeric(df["mom_12m"], errors="coerce")
+        _mom_1m = pd.to_numeric(df["mom_1m"], errors="coerce")
+        _adj = mom_raw.notna() & _mom_1m.notna()
+        mom_raw = mom_raw.mask(_adj, mom_raw - 0.3 * _mom_1m)
+        mom_raw = mom_raw.iloc[0]
+        lowvol_raw = (-pd.to_numeric(df["vol"], errors="coerce")).iloc[0]
+
+        sector = raw["sector"]
+        factors = {
+            "value": _score_factor_against_core(core_frame, "value_raw", value_raw, sector),
+            "quality": _score_factor_against_core(core_frame, "quality_raw", quality_raw, sector),
+            "momentum": _score_factor_against_core(core_frame, "momentum_raw", mom_raw, sector),
+            "low_vol": _score_factor_against_core(core_frame, "lowvol_raw", lowvol_raw, sector),
+        }
+        prof = SECTOR_PROFILES.get(sector, ACTIVE_WEIGHTS)
+        total = round(sum(factors[k] * prof[k] for k in FACTOR_KEYS), 2)
+        total_regime = round(sum(factors[k] * ACTIVE_WEIGHTS[k] for k in FACTOR_KEYS), 2)
+        rating = "Core" if total >= 6.5 else "Watch" if total >= 5.0 else "Exclude"
+        dy = safe_float(raw["div_yield"])
+        rows.append({
+            "ticker": raw["ticker"],
+            "name": raw["name"],
+            "sector": sector,
+            "industry": raw["industry"],
+            "price": safe_float(raw["price"]),
+            "pe": safe_float(raw["pe"]),
+            "div_yield": None if dy is None else round(dy * 100, 2),
+            "currency": raw["currency"],
+            "factors": factors,
+            "total_score": total,
+            "total_regime": total_regime,
+            "rating": rating,
+            "in_universe": False,
+            "source": "reddit_hot",
+            "hot_since": (entry or {}).get("hot_since"),
+            "mentions": (entry or {}).get("mentions"),
+        })
+    rows.sort(key=lambda x: x["total_score"], reverse=True)
+    return rows
+
+
+def build_reddit_hot_set(reddit_rows, as_of):
+    """Trailing 7-day Reddit hot set (I batch). Each daily run takes the
+    day's Reddit top 10 (ex-ETF, same rule as the inflection scan) and
+    maintains the set: a ticker stays 7 calendar days from the first day
+    it appeared (hot_since, days 0-6). Re-appearing while still in the set
+    does not reset the clock; re-appearing after expiry starts a new
+    window. State lives in market_data.json ("reddit_hot_set") and is read
+    from the last committed file — same pattern as flows.history and the
+    liquidity fallback. Day 1 after launch the set holds only that day's
+    names. Never raises."""
+    today_s = as_of or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        today = datetime.strptime(today_s, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        today = datetime.now(timezone.utc).date()
+        today_s = today.strftime("%Y-%m-%d")
+    note = ("Trailing 7-day set from the daily Reddit top 10 (ex-ETF). "
+            "A ticker stays 7 days from its first hot day. Satellite rows "
+            "are scored against the 59-name core cross-section; not part "
+            "of the backtest.")
+    prev_tickers = []
+    try:
+        with open("data/market_data.json", encoding="utf-8") as f:
+            prev_tickers = (json.load(f).get("reddit_hot_set") or {}).get("tickers") or []
+    except Exception:
+        prev_tickers = []
+    if not isinstance(prev_tickers, list):
+        prev_tickers = []
+    core_us = {s["ticker"] for s in UNIVERSE["us"]}
+    all_universe = {s["ticker"] for lst in UNIVERSE.values() for s in lst}
+    # Rebuild the set: keep prior entries that have not aged out.
+    kept = {}
+    for e in prev_tickers:
+        if not isinstance(e, dict):
+            continue
+        t = e.get("ticker")
+        hs = e.get("hot_since")
+        if not t or not hs or t in core_us:
+            continue
+        try:
+            age = (today - datetime.strptime(hs, "%Y-%m-%d").date()).days
+        except (TypeError, ValueError):
+            continue
+        if age < 0 or age > HOT_SET_DAYS - 1:
+            continue
+        kept[t] = {"ticker": t, "hot_since": hs,
+                   "last_seen": e.get("last_seen") or hs,
+                   "mentions": e.get("mentions")}
+    # Today's eligible names: Reddit top 10, ex-ETF, US-only, not core.
+    reddit_ok = bool(reddit_rows)
+    for item in (reddit_rows or []):
+        if not isinstance(item, dict):
+            continue
+        t = str(item.get("ticker") or "")
+        if not t or "." in t:
+            continue  # US-only; skip suffixed (non-US) tickers
+        if t in all_universe:
+            continue  # core names already have factor rows
+        if _is_reddit_etf(t, all_universe):
+            continue
+        if t in kept:
+            kept[t]["last_seen"] = today_s
+            if item.get("mentions") is not None:
+                kept[t]["mentions"] = item.get("mentions")
+        else:
+            kept[t] = {"ticker": t, "hot_since": today_s,
+                       "last_seen": today_s, "mentions": item.get("mentions")}
+    tickers = sorted(kept.values(), key=lambda x: x["ticker"])
+    if reddit_ok:
+        status = "ok"
+    elif tickers:
+        status = "stale"
+        note += " Reddit feed unavailable today; set aged from the previous run, no new names added."
+    else:
+        status = "unavailable"
+        note = "Reddit feed unavailable and no previous hot set — no satellite rows today."
+    return {"status": status, "as_of": today_s, "tickers": tickers, "note": note}
+
 
 def sanitize(obj):
     if isinstance(obj, dict):
@@ -2412,6 +2654,8 @@ def main():
         "reddit_hot": {"status": "unavailable", "rows": [],
                        "note": "reddit hot not run",
                        "source": "ApeWisdom (reddit mentions, 24h)", "as_of": None},
+        "reddit_hot_set": {"status": "unavailable", "as_of": None, "tickers": [],
+                           "note": "reddit hot set not run"},
         "flows": {"status": "unavailable", "regions": [], "history": {},
                   "note": "flows not run", "method": FLOW_METHOD, "as_of": None},
         "liquidity": {"status": "unavailable", "as_of": None, "gauge": None,
@@ -2437,8 +2681,11 @@ def main():
                             "note": COMBINED_SCREEN_NOTE},
         "disclaimer": "For quantitative research only. Does not constitute investment advice.",
     }
+    us_frame = None  # I batch: core-59 frame, kept to score satellite rows
     for market, stocks in UNIVERSE.items():
         out = build_market(market, stocks)
+        if market == "us":
+            us_frame = out.get("_frame")
         result["stocks"][market] = out["stocks"]
         result["sectors"][market] = out["sectors"]
         result["validation"][market] = out["validation"]
@@ -2480,6 +2727,29 @@ def main():
         result["reddit_hot"] = {"status": "unavailable", "rows": [],
                                 "note": f"Reddit data unavailable: {e}",
                                 "source": "ApeWisdom (reddit mentions, 24h)", "as_of": None}
+
+    # I batch: 7-day Reddit hot set — satellite factor rows for hot tickers
+    # outside the core 59 (display only; never a backtest input). The core
+    # frame is read-only here, and the backtest above already ran on the
+    # fixed 59 tickers from UNIVERSE, so neither can shift. Runs after the
+    # news/finviz steps on purpose, so those still see core-only rows.
+    try:
+        result["reddit_hot_set"] = build_reddit_hot_set(
+            result["reddit_hot"].get("rows") or [], regime_info["as_of"])
+        print(f"[hotset] status={result['reddit_hot_set']['status']} "
+              f"set={[t['ticker'] for t in result['reddit_hot_set'].get('tickers') or []]}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] reddit hot set failed: {e}")
+        result["reddit_hot_set"] = {"status": "unavailable", "as_of": None,
+                                    "tickers": [],
+                                    "note": f"Reddit hot set failed: {e}"}
+    try:
+        sats = build_satellite_rows(us_frame, result["reddit_hot_set"])
+        result["stocks"]["us"] = result["stocks"]["us"] + sats
+        print(f"[hotset] satellites={len(sats)} "
+              f"tickers={[s['ticker'] for s in sats]}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] satellite rows failed: {e}")
 
     # Hot-money flows (shares-outstanding snapshots; display only); never fails the run.
     try:
