@@ -1,11 +1,14 @@
 # Multi-Factor Quant Dashboard · US / CA / EU / Gold
 
-A free, static-hosted multi-factor quant research dashboard. It scores a fixed universe of
+A free, static-hosted multi-factor quant research dashboard. It scores a fixed core universe of
 US equities (59), Canadian TSX stocks (49), European (incl. infrastructure) stocks (50), and
 gold ETFs / miners (13) — 171 rows, 170 unique (WPM.TO is duplicated in CA and gold; known,
 left as is) — on four factors — **Value, Quality, Momentum, Low Volatility** — with
-regime-aware factor weights. It also shows Reddit hot stocks, estimated regional
-ETF fund flows, a market-liquidity gauge, and a two-tier inflection-point panel as display-only context panels.
+regime-aware factor weights. The US table also carries a trailing 7-day Reddit hot set:
+tickers outside the core 59 that hit the daily Reddit top 10 get full factor rows as
+satellite rows (display only, never a backtest input). It also shows Reddit hot stocks,
+estimated regional ETF fund flows, a market-liquidity gauge, and a two-tier inflection-point
+panel as display-only context panels.
 
 > For quantitative research only. Does not constitute investment advice.
 
@@ -54,6 +57,16 @@ valuation or growth level does not drag every member up or down. The stock compo
 applies an **industry-specific factor weight profile** per sector (see `SECTOR_PROFILES`),
 with a regime-weighted score kept as a reference. Ratings: **Core** ≥ 6.5, **Watch** ≥ 5.0,
 else **Exclude**.
+
+**Momentum window fix (Dec 1, 2026, ships with I batch).** Price history is fetched
+as a 2y window (was 1y): the trailing-1y window returns 251 trading days for most
+tickers, one short of the 252-day momentum anchor, and two names (MCD, NKE) had a NaN
+close on the anchor day (2025-12-01) — together with a frame-wide adjustment condition
+this NaN'd every US momentum score to neutral 5.0 in live data v2350294b8504 (and 11
+gold, 7 EU, 2 CA rows). The fix also computes momentum/vol on valid closes only
+(dropna, same idiom as the backtest's `factor_at`) and applies the −0.3×1m leg per row
+instead of frame-wide, so one bad row can no longer poison the frame. Definition
+unchanged: Momentum = 12m − 0.3×1m.
 
 ## Sector rotation · Validation · Backtest
 
@@ -256,6 +269,37 @@ Neither panel feeds factor scores or the backtest; both are context only.
   is a paid enterprise API (a trial key `TEST` exists, restricted by date range and region).
   Wiring it would replace the snapshot proxy with real flows.
 
+## Reddit hot set — satellite rows (I batch)
+
+The US factor table is no longer a fixed 59 names. The 59-name core stays fixed for
+scoring and for the backtest, and each daily run appends satellite rows for the
+trailing 7-day Reddit hot set:
+
+- **The set:** each run takes the day's ApeWisdom Reddit top 10 (same source as the
+  Reddit Hot panel), excludes ETFs (same rule as the inflection scan) and core-59
+  names, and keeps US tickers only (suffixed non-US tickers are skipped). A ticker
+  stays in the set for **7 calendar days from the first day it appeared** in the top
+  10 (`hot_since`, days 0–6); re-appearing while still in the set does not reset the
+  clock, and re-appearing after expiry starts a new 7-day window.
+- **State:** the set lives in `market_data.json` under `reddit_hot_set` (tickers with
+  `hot_since`, `last_seen` and `mentions`) and is read from the last committed file
+  each run — the same pattern as `flows.history` and the liquidity fallback. If the
+  Reddit feed fails, the set is aged from the previous run and marked `stale`.
+  **Day 1 after launch the set holds only that day's names** (2026-12-01: MRVL, BE,
+  SNDK, ET, SPCX); it fills over the first week.
+- **Scoring:** each satellite gets a full factor row (Value/Quality/Momentum/LowVol +
+  total + rating) from the same factor pipeline (yfinance fundamentals + prices;
+  missing inputs fall back to neutral 5.0, never fabricated). Factor z-score
+  parameters (sector and market mean/std) are computed on the **core 59 only**;
+  satellite rows are scored against that same core cross-section and cannot shift
+  any core row's scores. Rows carry `in_universe: false`, `source: "reddit_hot"`
+  and `hot_since`, and the table shows a "Reddit Hot" badge with the hot_since date.
+- **Display only:** satellite rows are not part of the backtest (the US 4-factor PIT
+  backtest still runs on the fixed 59), do not enter sector rotation or validation,
+  and do not change regime, factor weights, gold guidance, SOTP or the combined
+  screen — except that a SOTP name entering the hot set would then show a quant
+  score in the combined screen instead of "—" (by design; none has yet).
+
 ## Market liquidity (display only, G batch)
 
 A context panel next to the regime panel. It does **not** feed factor scores, factor
@@ -349,7 +393,11 @@ Revenue). A ticker flags when BOTH hold on the latest quarter:
 The year-ago quarter is matched by **date** (latest quarter-end minus ~365 days,
 tolerance 60 days), not by position — yfinance quarterly rows contain NaN gaps (e.g.
 AMZN 2026-06-30 revenue is blank), so positional indexing would compare the wrong
-quarters. A flag is a **candidate, not a verdict**: a cyclical upswing (e.g. a miner in
+quarters. The latest quarter is likewise the most recent column with a reported Total
+Revenue, and the year-ago match only considers revenue-bearing columns (Dec 1, 2026
+fix: NVDA/WMT/AMAT carry an empty latest-quarter stub column, which used to make them
+flakily `unavailable`; the row then reflects the latest populated quarter, recorded in
+`q_end`). A flag is a **candidate, not a verdict**: a cyclical upswing (e.g. a miner in
 a commodity rally) trips the same two conditions. Missing data → status `insufficient`,
 signal false; fetch failure → `unavailable`. Nothing is fabricated or imputed. Banks
 (e.g. RY.TO) report no quarterly Operating Income row in yfinance and come back
@@ -435,7 +483,9 @@ the legs into one number.
   positive; `Timely only` when only the timely leg is positive; `Neither`
   otherwise. A null discount (BABA: mixed-currency EV) counts as not positive.
 - **Outside the universe:** BABA, ORCL, SE and MELI are SOTP names but not in
-  the 171-name factor universe, so their quant score and rating show "—".
+  the 171-name factor universe, so their quant score and rating show "—" — unless
+  the name enters the Reddit hot set (I batch), in which case it gets a satellite
+  row and a real score.
   SHOP is in the universe as SHOP.TO. The panel is display only, never a
   factor input.
 
@@ -518,6 +568,7 @@ It pulls data, scores the universe, commits the updated `market_data.json` (and
 
 - yfinance may rate-limit or miss some tickers; missing rows are omitted rather than imputed.
 - WPM.TO is duplicated (CA list and gold list) — 171 rows, 170 unique. Known, left as is.
+- US table rows = 59 core + the current Reddit hot set (I batch); the 171-row count above refers to the fixed core universe only.
 - Flows are an estimated proxy built from daily snapshots: the first ~5 trading days after
   deployment show "collecting" (5d), and 30d flows need ~30 days of snapshots. If the
   committed `market_data.json` is ever regenerated from scratch, the history restarts.
