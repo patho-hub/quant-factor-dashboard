@@ -379,6 +379,22 @@ def safe_float(v):
         return None
 
 
+def round2_or_none(v):
+    """Round a price-like value to 2dp; None/NaN stays None (never 0)."""
+    v = safe_float(v)
+    return None if v is None else round(v, 2)
+
+
+def int_or_none(v):
+    """Analyst count as int; None/NaN/non-numeric stays None."""
+    try:
+        if v is None or (isinstance(v, float) and np.isnan(v)):
+            return None
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
 def normalize_sector(ticker, yahoo_sector):
     if ticker in ETF_TICKERS:
         return "Gold ETF"
@@ -2193,7 +2209,7 @@ def fetch_one(stock: dict, market: str = None) -> dict:
         elif stock["ticker"].endswith(".TO"):
             currency = "CAD"
 
-    return {
+    row = {
         "ticker": stock["ticker"],
         # Satellites (I batch) arrive without a name: fall back to Yahoo's
         # short/long name, then the ticker. Core entries always carry a
@@ -2212,6 +2228,16 @@ def fetch_one(stock: dict, market: str = None) -> dict:
         "currency": currency,
         "is_etf": stock["ticker"] in ETF_TICKERS,
     }
+    if market == "us":
+        # J batch: consensus analyst price targets (US only, display only).
+        # From the info dict already fetched above — no new API calls, no
+        # new key. Targets never enter any factor, total, backtest or screen.
+        row["target_mean"] = round2_or_none(info.get("targetMeanPrice"))
+        row["target_median"] = round2_or_none(info.get("targetMedianPrice"))
+        row["target_high"] = round2_or_none(info.get("targetHighPrice"))
+        row["target_low"] = round2_or_none(info.get("targetLowPrice"))
+        row["target_analysts"] = int_or_none(info.get("numberOfAnalystOpinions"))
+    return row
 
 
 def build_market(market: str, stocks: list) -> dict:
@@ -2270,7 +2296,7 @@ def build_market(market: str, stocks: list) -> dict:
         total = total_sector
         rating = "Core" if total >= 6.5 else "Watch" if total >= 5.0 else "Exclude"
         dy = safe_float(r["div_yield"])
-        records.append({
+        rec = {
             "ticker": r["ticker"],
             "name": r["name"],
             "sector": r["sector"],
@@ -2283,7 +2309,16 @@ def build_market(market: str, stocks: list) -> dict:
             "total_score": total,
             "total_regime": total_regime,
             "rating": rating,
-        })
+        }
+        if market == "us":
+            # J batch: consensus analyst price targets (display only).
+            # The fetch_one keys exist for US rows; NaN (pandas) -> None.
+            rec["target_mean"] = round2_or_none(r["target_mean"])
+            rec["target_median"] = round2_or_none(r["target_median"])
+            rec["target_high"] = round2_or_none(r["target_high"])
+            rec["target_low"] = round2_or_none(r["target_low"])
+            rec["target_analysts"] = int_or_none(r["target_analysts"])
+        records.append(rec)
 
     records.sort(key=lambda x: x["total_score"], reverse=True)
 
@@ -2476,6 +2511,13 @@ def build_satellite_rows(core_frame, hot_set):
             "source": "reddit_hot",
             "hot_since": (entry or {}).get("hot_since"),
             "mentions": (entry or {}).get("mentions"),
+            # J batch: satellites use the same fetch_one path (market="us"),
+            # so targets flow through here too (display only).
+            "target_mean": round2_or_none(raw.get("target_mean")),
+            "target_median": round2_or_none(raw.get("target_median")),
+            "target_high": round2_or_none(raw.get("target_high")),
+            "target_low": round2_or_none(raw.get("target_low")),
+            "target_analysts": int_or_none(raw.get("target_analysts")),
         })
     rows.sort(key=lambda x: x["total_score"], reverse=True)
     return rows
