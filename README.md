@@ -6,7 +6,8 @@ gold ETFs / miners (13) — 171 rows, 170 unique (WPM.TO is duplicated in CA and
 left as is) — on four factors — **Value, Quality, Momentum, Low Volatility** — with
 regime-aware factor weights. The US table also carries a trailing 7-day Reddit hot set:
 tickers outside the core 59 that hit the daily Reddit top 10 get full factor rows as
-satellite rows (display only, never a backtest input). It also shows Reddit hot stocks,
+satellite rows (display only, never a backtest input). The US table also shows a
+consensus analyst price target column ("Target", J batch) next to Price. It also shows Reddit hot stocks,
 estimated regional ETF fund flows, a market-liquidity gauge, and a two-tier inflection-point
 panel as display-only context panels.
 
@@ -33,7 +34,7 @@ quant-factor-dashboard/
 
 ## Data sources
 
-- **Primary:** Yahoo Finance via `yfinance` — price, PE(TTM), PB, dividend yield, momentum, volatility.
+- **Primary:** Yahoo Finance via `yfinance` — price, PE(TTM), PB, dividend yield, momentum, volatility, plus consensus analyst price targets (US only, J batch — see below).
 - **US historical fundamentals (E batch):** SEC EDGAR `companyfacts` (XBRL, no key) — point-in-time quarterly fundamentals for the 59 US names, via `scripts/fetch_edgar.py` + `scripts/factors.py`. See the Backtest section below for the PIT rules and the defect history.
 - **Reddit hot stocks:** ApeWisdom free API (`apewisdom.io/api/v1.0/filter/all-stocks`, no key) — 24h mention counts, upvotes, mentions 24h ago. Mentions only; no sentiment is returned or inferred.
 - **Hot-money flows (estimated):** yfinance shares-outstanding snapshots per region ETF (see below) — an estimated proxy, NOT official flow data.
@@ -41,6 +42,28 @@ quant-factor-dashboard/
 - **Cross-check:** Finviz snapshot (finvizfinance) to validate valuation multiples.
 - **Fallback:** a failed ticker is skipped with a logged reason; missing fields stay `null`.
   No numbers are fabricated.
+
+## Analyst price target (J batch)
+
+The US table (59 core + Reddit-hot satellite rows) has a **Target** column right after
+Price, showing the consensus mean analyst target and its upside vs the close, e.g.
+`$239.11 (+60.1%)` — green when the upside is positive, red when negative. Click the
+column header to sort by upside % (descending, then ascending, then back to the default
+total-score order). Hovering a Target cell shows the tooltip: mean / median / high / low
+target, analyst count, and as-of (the run date).
+
+- **Source:** Yahoo Finance via `yfinance` `Ticker.info`, already fetched by `fetch_one` —
+  no new API, no new key. Fields: `targetMeanPrice`, `targetMedianPrice`,
+  `targetHighPrice`, `targetLowPrice`, `numberOfAnalystOpinions`, stored per row as
+  `target_mean`, `target_median`, `target_high`, `target_low`, `target_analysts`.
+  Upside is derived at render time: `(target_mean − price) / price`.
+- **US only.** CA / EU / gold rows carry no target fields. Finnhub's price-target
+  endpoint is not used (premium/paid, aggregate-only anyway); stockanalysis is not
+  scraped (its per-firm table is paywalled past the latest 8 rows).
+- **Display only.** Targets never enter Value / Quality / Momentum / LowVol, totals,
+  regime weights, the backtest, the combined screen, SOTP or the inflection scan.
+- **Missing data shows `—`, never fabricated, never 0.** Yahoo supplies no
+  per-target timestamp, so the as-of is the run date (`as_of` in the JSON).
 
 ## Factors
 
