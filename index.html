@@ -62,6 +62,7 @@
               <th class="text-left px-4 py-3 font-medium">Name</th>
               <th class="text-left px-4 py-3 font-medium">Sector</th>
               <th class="text-right px-4 py-3 font-medium">Price</th>
+              <th id="target-th" class="text-right px-4 py-3 font-medium cursor-pointer select-none hidden" title="Click to sort by upside vs consensus mean target">Target</th>
               <th class="text-right px-4 py-3 font-medium">PE(TTM)</th>
               <th class="text-right px-4 py-3 font-medium">Yield</th>
               <th class="text-right px-4 py-3 font-medium">Value</th>
@@ -306,8 +307,37 @@
       renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderLiquidity(); renderInflection(); renderEvents();
     }
 
+    // J batch: Target column sort state (US table only): null = by total
+    // score (default), 'desc' / 'asc' = by upside vs consensus mean target.
+    let targetSort = null;
+
+    // J batch: upside of the consensus mean target vs the row's close.
+    // Null when the row has no target or no price (never fabricated).
+    function targetUpside(s) {
+      const m = s.target_mean, p = s.price;
+      if (m == null || p == null || p === 0) return null;
+      return (m - p) / p;
+    }
+
     function renderRows() {
-      const list = ((data.stocks && data.stocks[market]) || []).slice().sort((a,b) => (b.total_score||0) - (a.total_score||0));
+      // J batch: show the Target column on the US table only.
+      const showTarget = market === 'us';
+      const thEl = document.getElementById('target-th');
+      if (thEl) {
+        thEl.classList.toggle('hidden', !showTarget);
+        thEl.textContent = 'Target' + (targetSort === 'desc' ? ' \u25bc' : targetSort === 'asc' ? ' \u25b2' : '');
+      }
+      let list = ((data.stocks && data.stocks[market]) || []).slice().sort((a,b) => (b.total_score||0) - (a.total_score||0));
+      if (showTarget && targetSort) {
+        const dir = targetSort === 'desc' ? -1 : 1;
+        list = list.slice().sort((a, b) => {
+          const ua = targetUpside(a), ub = targetUpside(b);
+          if (ua == null && ub == null) return (b.total_score||0) - (a.total_score||0);
+          if (ua == null) return 1;
+          if (ub == null) return -1;
+          return (ua - ub) * dir || (b.total_score||0) - (a.total_score||0);
+        });
+      }
       // I batch: note under the US table when satellite (Reddit Hot) rows are present.
       const noteEl = document.getElementById('rows-note');
       if (noteEl) {
@@ -317,13 +347,32 @@
           : '';
       }
       const tb = document.getElementById('rows');
-      if (!list.length) { tb.innerHTML = '<tr><td colspan="12" class="text-center py-8 text-gray-400">No data.</td></tr>'; return; }
+      if (!list.length) { tb.innerHTML = `<tr><td colspan="${showTarget ? 13 : 12}" class="text-center py-8 text-gray-400">No data.</td></tr>`; return; }
       tb.innerHTML = list.map(s => {
         const f = s.factors || {};
         const rc = s.rating === 'Core' ? 'g-core' : s.rating === 'Watch' ? 'g-watch' : 'g-exclude';
         const bar = v => `<div class="bar"><div class="fill" style="width:${(v||0)/10*100}%;background:#3b82f6"></div></div>`;
         const cell = v => `<div class="w-16 ml-auto">${bar(v)}<div class="num text-xs text-gray-400 text-right">${fmt(v,1)}</div></div>`;
         const price = fmt(s.price) + (s.currency ? ' <span class="text-gray-500 text-xs">' + esc(s.currency) + '</span>' : '');
+        // J batch: consensus mean target + upside vs close; hover tooltip
+        // with mean / median / high / low, analyst count, as-of (run date).
+        // Missing target -> '—', no tooltip. Display only, never scored.
+        const targetCell = (() => {
+          const m = s.target_mean;
+          const up = targetUpside(s);
+          if (m == null || up == null) return '—';
+          const cls = up >= 0 ? 'text-emerald-400' : 'text-red-400';
+          const lines = [
+            `Mean $${fmt(m)}`,
+            s.target_median == null ? null : `Median $${fmt(s.target_median)}`,
+            s.target_high == null ? null : `High $${fmt(s.target_high)}`,
+            s.target_low == null ? null : `Low $${fmt(s.target_low)}`,
+            s.target_analysts == null ? null : `Analysts ${s.target_analysts}`,
+            `As of ${esc(data.as_of || '—')}`,
+          ].filter(x => x !== null);
+          return `<span class="${cls}" title="${lines.join('&#10;')}">$${fmt(m)} (${up >= 0 ? '+' : ''}${(up * 100).toFixed(1)}%)</span>`;
+        })();
+        const targetTd = showTarget ? `<td class="px-4 py-3 text-right num">${targetCell}</td>` : '';
         // I batch: satellite rows carry a Reddit Hot badge + hot_since date.
         const hot = s.source === 'reddit_hot';
         const hotBadge = hot ? ` <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40 align-middle">Reddit Hot</span>` : '';
@@ -333,6 +382,7 @@
           <td class="px-4 py-3 text-gray-300">${esc(s.name)}</td>
           <td class="px-4 py-3 text-gray-400 text-xs">${esc(s.sector) || '—'}</td>
           <td class="px-4 py-3 text-right num">${price}</td>
+          ${targetTd}
           <td class="px-4 py-3 text-right num">${fmt(s.pe,1)}</td>
           <td class="px-4 py-3 text-right num">${s.div_yield == null ? '—' : s.div_yield.toFixed(2)+'%'}</td>
           <td class="px-4 py-3 text-right">${cell(f.value)}</td>
@@ -943,8 +993,16 @@
     document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-gray-400'); });
       btn.classList.add('tab-active'); btn.classList.remove('text-gray-400');
-      market = btn.dataset.m; render();
+      market = btn.dataset.m; targetSort = null; render();
     }));
+
+    // J batch: click the Target header to sort by upside vs consensus mean
+    // target (desc -> asc -> default by total score). US table only.
+    const targetTh = document.getElementById('target-th');
+    if (targetTh) targetTh.addEventListener('click', () => {
+      targetSort = targetSort === null ? 'desc' : targetSort === 'desc' ? 'asc' : null;
+      renderRows();
+    });
 
     load();
   </script>
