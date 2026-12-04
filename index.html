@@ -307,7 +307,7 @@
       renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderLiquidity(); renderInflection(); renderEvents();
     }
 
-    // J batch: Target column sort state (US table only): null = by total
+    // J/K batch: Target column sort state (US + CA + EU tables): null = by total
     // score (default), 'desc' / 'asc' = by upside vs consensus mean target.
     let targetSort = null;
 
@@ -320,8 +320,8 @@
     }
 
     function renderRows() {
-      // J batch: show the Target column on the US table only.
-      const showTarget = market === 'us';
+      // J/K batch: show the Target column on the US, CA and EU tables (not gold).
+      const showTarget = market === 'us' || market === 'ca' || market === 'eu';
       const thEl = document.getElementById('target-th');
       if (thEl) {
         thEl.classList.toggle('hidden', !showTarget);
@@ -354,23 +354,28 @@
         const bar = v => `<div class="bar"><div class="fill" style="width:${(v||0)/10*100}%;background:#3b82f6"></div></div>`;
         const cell = v => `<div class="w-16 ml-auto">${bar(v)}<div class="num text-xs text-gray-400 text-right">${fmt(v,1)}</div></div>`;
         const price = fmt(s.price) + (s.currency ? ' <span class="text-gray-500 text-xs">' + esc(s.currency) + '</span>' : '');
-        // J batch: consensus mean target + upside vs close; hover tooltip
+        // J/K batch: consensus mean target + upside vs close; hover tooltip
         // with mean / median / high / low, analyst count, as-of (run date).
-        // Missing target -> '—', no tooltip. Display only, never scored.
+        // K batch: targets in the row's own local currency (GBp = pence, no
+        // conversion), currency code as suffix mirroring the Price column;
+        // null currency -> no suffix, never guessed. Missing target -> '—',
+        // no tooltip. Display only, never scored.
         const targetCell = (() => {
           const m = s.target_mean;
           const up = targetUpside(s);
           if (m == null || up == null) return '—';
           const cls = up >= 0 ? 'text-emerald-400' : 'text-red-400';
+          const cur = s.currency ? ' ' + s.currency : '';
+          const curSuffix = s.currency ? ' <span class="text-gray-500 text-xs">' + esc(s.currency) + '</span>' : '';
           const lines = [
-            `Mean $${fmt(m)}`,
-            s.target_median == null ? null : `Median $${fmt(s.target_median)}`,
-            s.target_high == null ? null : `High $${fmt(s.target_high)}`,
-            s.target_low == null ? null : `Low $${fmt(s.target_low)}`,
+            `Mean ${fmt(m)}${cur}`,
+            s.target_median == null ? null : `Median ${fmt(s.target_median)}${cur}`,
+            s.target_high == null ? null : `High ${fmt(s.target_high)}${cur}`,
+            s.target_low == null ? null : `Low ${fmt(s.target_low)}${cur}`,
             s.target_analysts == null ? null : `Analysts ${s.target_analysts}`,
             `As of ${esc(data.as_of || '—')}`,
           ].filter(x => x !== null);
-          return `<span class="${cls}" title="${lines.join('&#10;')}">$${fmt(m)} (${up >= 0 ? '+' : ''}${(up * 100).toFixed(1)}%)</span>`;
+          return `<span class="${cls}" title="${lines.join('&#10;')}">${fmt(m)}${curSuffix} (${up >= 0 ? '+' : ''}${(up * 100).toFixed(1)}%)</span>`;
         })();
         const targetTd = showTarget ? `<td class="px-4 py-3 text-right num">${targetCell}</td>` : '';
         // I batch: satellite rows carry a Reddit Hot badge + hot_since date.
@@ -996,8 +1001,8 @@
       market = btn.dataset.m; targetSort = null; render();
     }));
 
-    // J batch: click the Target header to sort by upside vs consensus mean
-    // target (desc -> asc -> default by total score). US table only.
+    // J/K batch: click the Target header to sort by upside vs consensus mean
+    // target (desc -> asc -> default by total score). US, CA and EU tables.
     const targetTh = document.getElementById('target-th');
     if (targetTh) targetTh.addEventListener('click', () => {
       targetSort = targetSort === null ? 'desc' : targetSort === 'desc' ? 'asc' : null;

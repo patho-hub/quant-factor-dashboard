@@ -7,7 +7,7 @@ left as is) — on four factors — **Value, Quality, Momentum, Low Volatility**
 regime-aware factor weights. The US table also carries a trailing 7-day Reddit hot set:
 tickers outside the core 59 that hit the daily Reddit top 10 get full factor rows as
 satellite rows (display only, never a backtest input). The US table also shows a
-consensus analyst price target column ("Target", J batch) next to Price. It also shows Reddit hot stocks,
+consensus analyst price target column ("Target", J/K batch) next to Price. It also shows Reddit hot stocks,
 estimated regional ETF fund flows, a market-liquidity gauge, and a two-tier inflection-point
 panel as display-only context panels.
 
@@ -43,21 +43,27 @@ quant-factor-dashboard/
 - **Fallback:** a failed ticker is skipped with a logged reason; missing fields stay `null`.
   No numbers are fabricated.
 
-## Analyst price target (J batch)
+## Analyst price target (J/K batch)
 
-The US table (59 core + Reddit-hot satellite rows) has a **Target** column right after
-Price, showing the consensus mean analyst target and its upside vs the close, e.g.
-`$239.11 (+60.1%)` — green when the upside is positive, red when negative. Click the
-column header to sort by upside % (descending, then ascending, then back to the default
-total-score order). Hovering a Target cell shows the tooltip: mean / median / high / low
-target, analyst count, and as-of (the run date).
+The US table (59 core + Reddit-hot satellite rows), the CA table (49) and the EU
+table (50) have a **Target** column right after Price, showing the consensus mean
+analyst target and its upside vs the close, e.g. `$239.11 (+60.1%)` on the US table
+— green when the upside is positive, red when negative. Click the column header to
+sort by upside % (descending, then ascending, then back to the default total-score
+order). Hovering a Target cell shows the tooltip: mean / median / high / low target,
+analyst count, and as-of (the run date).
 
 - **Source:** Yahoo Finance via `yfinance` `Ticker.info`, already fetched by `fetch_one` —
   no new API, no new key. Fields: `targetMeanPrice`, `targetMedianPrice`,
   `targetHighPrice`, `targetLowPrice`, `numberOfAnalystOpinions`, stored per row as
   `target_mean`, `target_median`, `target_high`, `target_low`, `target_analysts`.
   Upside is derived at render time: `(target_mean − price) / price`.
-- **US only.** CA / EU / gold rows carry no target fields. Finnhub's price-target
+- **K batch: local currency.** Every target is shown in the row's own currency with
+  the code as a suffix, mirroring the Price column (e.g. `298.00 CAD`, `2076.24 EUR`,
+  `4283.02 GBp`); null currency → no suffix, never guessed. **GBp is pence** — LSE
+  prices and targets are both in pence, so no conversion and upside % needs no FX.
+  The gold table has no Target column: ETFs generally have no analyst targets.
+- **US + CA + EU.** Gold rows carry no target fields. Finnhub's price-target
   endpoint is not used (premium/paid, aggregate-only anyway); stockanalysis is not
   scraped (its per-firm table is paywalled past the latest 8 rows).
 - **Display only.** Targets never enter Value / Quality / Momentum / LowVol, totals,
