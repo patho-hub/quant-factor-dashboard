@@ -2228,8 +2228,9 @@ def fetch_one(stock: dict, market: str = None) -> dict:
         "currency": currency,
         "is_etf": stock["ticker"] in ETF_TICKERS,
     }
-    if market == "us":
-        # J batch: consensus analyst price targets (US only, display only).
+    if market in ("us", "ca", "eu"):
+        # J/K batch: consensus analyst price targets (US + CA + EU, display only).
+        # K batch: extended from US-only to CA/EU (local currency; see index.html).
         # From the info dict already fetched above — no new API calls, no
         # new key. Targets never enter any factor, total, backtest or screen.
         row["target_mean"] = round2_or_none(info.get("targetMeanPrice"))
@@ -2310,9 +2311,9 @@ def build_market(market: str, stocks: list) -> dict:
             "total_regime": total_regime,
             "rating": rating,
         }
-        if market == "us":
-            # J batch: consensus analyst price targets (display only).
-            # The fetch_one keys exist for US rows; NaN (pandas) -> None.
+        if market in ("us", "ca", "eu"):
+            # J/K batch: consensus analyst price targets (display only).
+            # The fetch_one keys exist for US/CA/EU rows; NaN (pandas) -> None.
             rec["target_mean"] = round2_or_none(r["target_mean"])
             rec["target_median"] = round2_or_none(r["target_median"])
             rec["target_high"] = round2_or_none(r["target_high"])
