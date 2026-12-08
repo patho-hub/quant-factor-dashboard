@@ -518,11 +518,21 @@ def build_factors():
                 rec["pe"] = price / eps_ttm
             bps = (equity / shares) if (equity is not None and shares) else None
             if bps is not None and bps > 0:
-                rec["pb"] = price / bps
+                pb = price / bps
+                # L batch: same PB range guard as the live scorer
+                # (fetch_data.PB_MIN/PB_MAX). Negative equity already
+                # yields no PB here; this drops tiny-positive-equity
+                # names whose PB explodes past 50 (or under 0.1).
+                if 0.1 <= pb <= 50.0:
+                    rec["pb"] = pb
             if (ttm_oi is not None and ttm_oi > 0 and debt is not None
                     and cash is not None and shares):
                 mcap = price * shares
-                rec["ev_ebit"] = (mcap + debt - cash) / ttm_oi
+                ev_ebit = (mcap + debt - cash) / ttm_oi
+                # L batch parity with live EV/EBITDA <= 0 drop (net cash
+                # exceeding market cap would otherwise z-score cheapest).
+                if ev_ebit > 0:
+                    rec["ev_ebit"] = ev_ebit
             # --- Quality ---
             if ttm_ni is not None and equity and equity > 0:
                 rec["roe"] = ttm_ni / equity
