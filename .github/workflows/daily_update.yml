@@ -5,7 +5,7 @@ on:
   schedule:
     # Vancouver (PT) weekdays ~16:30 close.
     # PST (UTC-8) -> 00:30 UTC next day; PDT (UTC-7) shifts to 23:30 UTC. Cron below targets PST.
-    - cron: '30 0 * * 2-6'
+    - cron: '30 0 * * 1-5'
   push:
     branches: [main]
   workflow_dispatch: {}
@@ -44,5 +44,5 @@ jobs:
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions"
-          git add data/market_data.json data/factors_monthly.json
+          git add data/market_data.json data/factors_monthly.json data/score_history.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Auto: daily factor data update" && git push)
