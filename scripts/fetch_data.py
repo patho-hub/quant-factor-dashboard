@@ -355,6 +355,14 @@ REDDIT_ETF_SKIP = {"SPY", "QQQ", "VOO", "VTI", "DIA", "IWM", "TLT", "IEF",
                    "XLP", "XLB", "XLU", "XLY", "ARKK", "SCHD", "JEPI", "JEPQ"}
 
 PE_MIN, PE_MAX = 0.0, 300.0
+# L batch value-input sanitization: a negative PB (negative book equity,
+# e.g. ABBV PB -112, MCD PB -581.6) or negative EV/EBITDA (negative
+# EBITDA, e.g. SNOW -108.8) z-scores as "cheapest" and maxes the value
+# factor. PB outside [0.1, 50] (negative/tiny equity) and EV/EBITDA <= 0
+# are dropped to missing, exactly like out-of-range PE above; the value
+# raw is then the mean of the remaining legs, or neutral 5.0 when none
+# remain. Never fabricated.
+PB_MIN, PB_MAX = 0.1, 50.0
 DIV_YIELD_MAX = 0.20
 
 # News feed: 4 benchmarks + top-5 holdings per market by total_score.
@@ -2150,7 +2158,11 @@ def fetch_one(stock: dict, market: str = None) -> dict:
     if pe is not None and (pe <= PE_MIN or pe > PE_MAX):
         pe = None
     pb = safe_float(info.get("priceToBook"))
+    if pb is not None and (pb < PB_MIN or pb > PB_MAX):
+        pb = None
     ev_ebitda = safe_float(info.get("enterpriseToEbitda"))
+    if ev_ebitda is not None and ev_ebitda <= 0:
+        ev_ebitda = None
 
     # Cache the yfinance fundamentals for the finviz spot-check (no re-fetch).
     _YF_FUNDAMENTALS[stock["ticker"]] = {"pe": pe, "pb": pb}
@@ -2647,6 +2659,53 @@ def build_us_backtest(tickers):
         return backtest.run_backtest("us", tickers, BENCHMARK["us"])
 
 
+SCORE_HISTORY_PATH = "data/score_history.json"
+SCORE_HISTORY_MAX_DAYS = 400
+
+
+def append_score_history(result, path=SCORE_HISTORY_PATH):
+    """L batch: append today's per-ticker scores to data/score_history.json
+    for the frontend score-trend chart. Format:
+    {"days": [{"date": "YYYY-MM-DD", "rows": {ticker: {total, value,
+    quality, momentum, low_vol}}}]}. Idempotent per date (a same-day
+    re-run overwrites that date), capped at the most recent
+    SCORE_HISTORY_MAX_DAYS days. History starts when this ships — past
+    days are never fabricated. Duplicate tickers across markets (WPM.TO
+    in CA + Gold) keep the last market's row. Never raises."""
+    try:
+        date = result.get("as_of") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        rows = {}
+        for market_rows in (result.get("stocks") or {}).values():
+            for s in market_rows or []:
+                f = s.get("factors") or {}
+                if s.get("ticker") and s.get("total_score") is not None:
+                    rows[s["ticker"]] = {
+                        "total": s["total_score"],
+                        "value": f.get("value"),
+                        "quality": f.get("quality"),
+                        "momentum": f.get("momentum"),
+                        "low_vol": f.get("low_vol"),
+                    }
+        if not rows:
+            return
+        days = []
+        try:
+            with open(path, encoding="utf-8") as fh:
+                days = (json.load(fh) or {}).get("days") or []
+        except Exception:
+            days = []
+        days = [d for d in days if d.get("date") != date]
+        days.append({"date": date, "rows": rows})
+        days.sort(key=lambda d: d.get("date") or "")
+        days = days[-SCORE_HISTORY_MAX_DAYS:]
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"days": days}, fh, ensure_ascii=False, allow_nan=False)
+        print(f"[score-history] {date}: {len(rows)} tickers, "
+              f"{len(days)} day(s) on file")
+    except Exception as e:  # noqa: BLE001 - never fail the run
+        print(f"[warn] score history append failed: {e}")
+
+
 def main():
     global ACTIVE_WEIGHTS
     # Auto regime first: build_market's total_regime (and the sector-profile
@@ -2878,6 +2937,7 @@ def main():
     with open("data/market_data.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False, allow_nan=False)
     print("Written data/market_data.json")
+    append_score_history(result)
 
 
 if __name__ == "__main__":
