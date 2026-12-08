@@ -211,6 +211,17 @@
     </footer>
   </div>
 
+  <!-- L batch: score-trend modal (opened by clicking a ticker row) -->
+  <div id="trend-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="card p-4 w-full max-w-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 id="trend-title" class="text-base font-semibold"></h3>
+        <button id="trend-close" class="text-gray-400 hover:text-gray-100 px-2 text-lg leading-none">&times;</button>
+      </div>
+      <div id="trend-body"></div>
+    </div>
+  </div>
+
   <script>
     let data = null;
     let market = 'us';
@@ -382,7 +393,7 @@
         const hot = s.source === 'reddit_hot';
         const hotBadge = hot ? ` <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40 align-middle">Reddit Hot</span>` : '';
         const hotSince = hot && s.hot_since ? `<div class="text-gray-500 font-normal text-xs">hot since ${esc(s.hot_since)}</div>` : '';
-        return `<tr class="border-b border-gray-800/60 hover:bg-gray-900/40">
+        return `<tr class="border-b border-gray-800/60 hover:bg-gray-900/40 cursor-pointer" data-ticker="${esc(s.ticker)}" title="Click for score trend">
           <td class="px-4 py-3 num font-semibold">${esc(s.ticker)}${hotBadge}${hotSince}</td>
           <td class="px-4 py-3 text-gray-300">${esc(s.name)}</td>
           <td class="px-4 py-3 text-gray-400 text-xs">${esc(s.sector) || '—'}</td>
@@ -1007,6 +1018,86 @@
     if (targetTh) targetTh.addEventListener('click', () => {
       targetSort = targetSort === null ? 'desc' : targetSort === 'desc' ? 'asc' : null;
       renderRows();
+    });
+
+    // L batch: score-trend chart. History accumulates in
+    // data/score_history.json (one snapshot per run day, appended by
+    // fetch_data.py); loaded lazily on first row click. Inline SVG, no
+    // external libraries. 1-day history renders the collecting note.
+    let scoreHistory = null;
+    const TREND_SERIES = [
+      ['total', 'Total', '#f59e0b', 2.5],
+      ['value', 'Value', '#3b82f6', 1.5],
+      ['quality', 'Quality', '#10b981', 1.5],
+      ['momentum', 'Momentum', '#a855f7', 1.5],
+      ['low_vol', 'Low Vol', '#ec4899', 1.5],
+    ];
+    async function openTrend(ticker) {
+      const modal = document.getElementById('trend-modal');
+      const body = document.getElementById('trend-body');
+      document.getElementById('trend-title').textContent = ticker + ' — score trend';
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      body.innerHTML = '<p class="text-sm text-gray-400">Loading history…</p>';
+      if (scoreHistory === null) {
+        try {
+          const res = await fetch('./data/score_history.json?t=' + Date.now());
+          scoreHistory = (await res.json()).days || [];
+        } catch (e) { scoreHistory = []; }
+      }
+      const pts = scoreHistory
+        .filter(d => d.rows && d.rows[ticker])
+        .map(d => ({ date: d.date, ...d.rows[ticker] }));
+      if (!pts.length) {
+        body.innerHTML = '<p class="text-sm text-gray-400">No score history yet for ' +
+          esc(ticker) + '. History collecting since the L batch ships; check back after the next daily update.</p>';
+        return;
+      }
+      if (pts.length === 1) {
+        const p = pts[0];
+        body.innerHTML = '<p class="text-sm text-gray-300">History collecting since ' +
+          esc(p.date) + ' — one snapshot so far, the trend line grows with each daily update.</p>' +
+          '<p class="text-sm text-gray-400 mt-2">' + TREND_SERIES.map(([k, label]) =>
+            label + ' ' + fmt(p[k], 2)).join(' · ') + '</p>';
+        return;
+      }
+      const W = 640, H = 300, L = 34, R = 8, T = 10, B = 26;
+      const x = i => L + (W - L - R) * (pts.length === 1 ? 0.5 : i / (pts.length - 1));
+      const y = v => T + (H - T - B) * (1 - Math.max(0, Math.min(10, v)) / 10);
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" role="img">`;
+      for (let g = 0; g <= 10; g += 2.5) {
+        svg += `<line x1="${L}" y1="${y(g)}" x2="${W - R}" y2="${y(g)}" stroke="#1f2937"/>` +
+          `<text x="${L - 4}" y="${y(g) + 3}" fill="#6b7280" font-size="10" text-anchor="end">${g}</text>`;
+      }
+      svg += `<line x1="${L}" y1="${y(5)}" x2="${W - R}" y2="${y(5)}" stroke="#374151" stroke-dasharray="3 3"/>`;
+      const tickIdx = [...new Set([0, Math.floor((pts.length - 1) / 2), pts.length - 1])];
+      for (const i of tickIdx) {
+        svg += `<text x="${x(i)}" y="${H - 8}" fill="#6b7280" font-size="10" text-anchor="middle">${esc(pts[i].date)}</text>`;
+      }
+      for (const [k, label, color, width] of TREND_SERIES) {
+        const line = pts.map((p, i) => p[k] == null ? null : `${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`)
+          .filter(Boolean).join(' ');
+        if (line) svg += `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+        const last = pts[pts.length - 1][k];
+        if (last != null) svg += `<circle cx="${x(pts.length - 1)}" cy="${y(last)}" r="3" fill="${color}"><title>${label} ${fmt(last, 2)}</title></circle>`;
+      }
+      svg += '</svg>';
+      const legend = TREND_SERIES.map(([k, label, color]) =>
+        `<span class="mr-3"><span style="color:${color}">—</span> ${label} ${fmt(pts[pts.length - 1][k], 2)}</span>`).join('');
+      body.innerHTML = svg + `<p class="text-xs text-gray-400 mt-1">${legend}</p>` +
+        `<p class="text-xs text-gray-500 mt-1">${pts.length} daily snapshots, ${esc(pts[0].date)} → ${esc(pts[pts.length - 1].date)}. Scores are sector-neutral 0–10; dashed line = 5.0 neutral.</p>`;
+    }
+    document.getElementById('rows').addEventListener('click', e => {
+      const tr = e.target.closest('tr[data-ticker]');
+      if (tr) openTrend(tr.dataset.ticker);
+    });
+    document.getElementById('trend-close').addEventListener('click', () => {
+      const m = document.getElementById('trend-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    });
+    document.getElementById('trend-modal').addEventListener('click', e => {
+      if (e.target.id === 'trend-modal') {
+        e.target.classList.add('hidden'); e.target.classList.remove('flex');
+      }
     });
 
     load();

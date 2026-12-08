@@ -87,6 +87,29 @@ applies an **industry-specific factor weight profile** per sector (see `SECTOR_P
 with a regime-weighted score kept as a reference. Ratings: **Core** ≥ 6.5, **Watch** ≥ 5.0,
 else **Exclude**.
 
+**Value-input sanitization (L batch, Dec 2026).** A negative PB (negative book
+equity — ABBV PB −112, MCD PB −581.6) or negative EV/EBITDA (negative EBITDA —
+SNOW −108.8; Yahoo also reports negative EV/EBITDA for several Canadian
+insurers) used to z-score as "cheapest" and max out the Value factor (ABBV
+Value 9.52 at PE 49.7). `fetch_one` now drops PB outside [0.1, 50] and
+EV/EBITDA ≤ 0 to missing, exactly like out-of-range PE; the Value raw is the
+mean of the remaining legs, or neutral 5.0 when none remain (SNOW). The PIT
+backtest (`scripts/factors.py`) already required positive equity/operating
+income, so negatives never entered it; it gains the same PB range guard plus
+an EV/EBIT > 0 guard for parity. No other factor definition changes.
+
+**Score history + trend chart (L batch, Dec 2026).** Each daily run appends
+that day's per-ticker scores to `data/score_history.json`
+(`{"days": [{"date", "rows": {ticker: {total, value, quality, momentum,
+low_vol}}}]}`), idempotent per date and capped at the most recent 400 days.
+History starts when the batch ships — past days are never fabricated; the
+seed file carries only the then-current live snapshot. Clicking a ticker row
+in the main table opens a modal with an inline-SVG line chart of the total
+and four factor scores (0–10 axis, dashed 5.0 neutral line, legend with
+latest values); with one snapshot it shows a "history collecting since …"
+note instead. Duplicate tickers across markets (WPM.TO in CA + Gold) keep
+the last market's row.
+
 **Momentum window fix (Dec 1, 2026, ships with I batch).** Price history is fetched
 as a 2y window (was 1y): the trailing-1y window returns 251 trading days for most
 tickers, one short of the 252-day momentum anchor, and two names (MCD, NKE) had a NaN
