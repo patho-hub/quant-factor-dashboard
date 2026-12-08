@@ -482,8 +482,9 @@ a weekly refresh cadence is enough.
 **Tier 2 — SOTP Deep Dive (curated watchlist, 10 names).** AMZN, GOOGL, MSFT, AAPL, META,
 BABA, ORCL, SHOP, SE, MELI. Names need not be in the factor universe. Segment figures
 live in the `SEGMENTS` dict in `scripts/fetch_data.py`, hand-maintained from 10-K /
-20-F / earnings releases — **all figures are FY2024** (fiscal year-ends differ per
-name; see each row's `as_of`). SOTP math:
+20-F / earnings releases — **figures are TTM to the latest reported quarter**
+(M batch, Dec 2026; fiscal calendars differ per name; see each row's `as_of`).
+Growth is latest-quarter YoY unless the row note says TTM-vs-prior-TTM. SOTP math:
 
 - `segment_value = segment revenue (TTM, $B) × segment EV/Sales`
 - `rest_value = (total revenue − segment revenue) × rest EV/Sales`
@@ -513,11 +514,15 @@ thresholds (the basis is labelled on the panel):
 `co_growth`, `as_of`, and `source` from the new 10-K / 10-Q / earnings release.
 Review the multiples at the same time (a re-rating changes the assumption, not the
 fact). The workflow regenerates the panel on the next run — no workflow change needed.
-Segment figures are currently FY2024; FY2025 10-Ks have since been filed, so the next
-update should move the table to FY2025/TTM. ORCL uses the Cloud Services (IaaS+SaaS)
-sub-line ($19.77B, +25%) as its growth engine, not the broader Cloud and License
-segment ($44.46B, 84% of revenue) — the sub-line is the engine; Oracle's ASC 280
-segment margin excludes R&D/G&A and is not comparable to consolidated OI, so ORCL
+Segment figures were refreshed to TTM in the M batch (Dec 2026), with multiples
+re-underwritten against then-current peer EV/Sales (SaaS had de-rated: CRM ~3.9x,
+ADBE ~3.3x vs SNOW ~17x / DDOG ~13.8x). Notable definition changes: MSFT's
+Intelligent Cloud segment was discontinued from FY2027 — Azure revenue (now
+disclosed in dollars, OI undisclosed) is the growth engine; BABA's segment was
+renamed AI Cloud and Compute Services (Cloud + T-Head, mixed-scope TTM, see row
+note); GOOGL Cloud revenue now includes TPU system sales. ORCL uses the Cloud
+Services (IaaS+SaaS) sub-line as its growth engine; Oracle's ASC 280 segment
+margin excludes R&D/G&A and is not comparable to consolidated OI, so ORCL
 segment OI is left `null`.
 
 **Combined screen — SOTP x Quant (F batch).** One row per SOTP name, with the

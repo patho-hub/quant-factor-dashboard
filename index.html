@@ -910,7 +910,7 @@
           `<p class="text-xs text-gray-500 mt-2">Multiple assumptions (EV/Sales, segment / rest):` +
           sp.rows.map(r => `${esc(r.ticker)} ${r.seg_multiple == null ? '—' : r.seg_multiple + 'x'}/${r.rest_multiple == null ? '—' : r.rest_multiple + 'x'}`).join('; ') +
           `. Multiples are subjective assumptions; the discount moves sharply with multiples.</p>` +
-          `<p class="text-xs text-gray-500 mt-1">Segment data is FY2024: AMZN / GOOGL / META / SHOP / SE / MELI ended 31 Dec 2024; MSFT ended 30 Jun 2024; AAPL ended 28 Sep 2024; BABA ended 31 Mar 2024; ORCL ended 31 May 2024. Current market cap from yfinance.</p>`;
+          `<p class="text-xs text-gray-500 mt-1">Segment data is TTM to the latest reported quarter (Dec 2026 refresh): most names to 30 Sep 2026; AAPL FY2026 ended 26 Sep 2026; ORCL to 31 Aug 2026. Multiples re-underwritten Dec 2026. Current market cap from yfinance.</p>`;
       }
 
       // Combined SOTP x Quant screen (F batch; display only)
