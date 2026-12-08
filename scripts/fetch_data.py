@@ -1548,136 +1548,143 @@ def build_liquidity(as_of):
 # rest_value = (total revenue - segment revenue) x rest EV/Sales;
 # implied EV = segment_value + rest_value; current EV = market cap +
 # total debt - cash (yfinance info, today). Multiples are ASSUMPTIONS, not
-# facts — the discount moves with them. Segment figures are FY2024
-# (fiscal year-ends differ per name; see each row's as_of).
+# facts — the discount moves with them. Segment figures are TTM to the
+# latest reported quarter (M batch, Dec 2026; see each row's as_of).
 # ---------------------------------------------------------------------------
 QUARTERLY_CACHE_DAYS = 7
 QUARTERLY_SLEEP_S = 0.4
 INFLECTION_TOP_N = 15
 SOTP_SLEEP_S = 0.4
 
-# Segment figures are FY2024 ($B, fractions for growth). Every figure traces
-# to the 10-K / 20-F named in "source"; seg_oi is None where the company
+# Segment figures are TTM ($B, fractions for growth). Every figure traces
+# to the filing named in "source"; seg_oi is None where the company
 # does not disclose segment operating income (never estimated). Multiples
 # are assumptions — see "multiple_basis" per name and README.
 SEGMENTS = {
+    # M batch (Dec 2026): TTM to latest reported quarter (Sep 2026 for most;
+    # ORCL Aug 2026). Growth = latest-quarter YoY unless noted. Multiples
+    # re-underwritten Dec 2026 against then-current peer EV/Sales (SaaS
+    # de-rated: CRM ~3.9x, ADBE ~3.3x, DDOG ~13.8x, SNOW ~17x; WMT/COST
+    # ~1.4-1.6x; NU ~5.4x; CPNG ~0.8x) — see multiple_basis per name.
     "AMZN": {
         "name": "Amazon.com", "segment": "AWS",
-        "total_rev": 638.0, "total_oi": 68.6,
-        "seg_rev": 107.6, "seg_oi": 39.8,
-        "seg_growth": 0.19, "co_growth": 0.11,
-        "seg_multiple": 8.0, "rest_multiple": 2.0,
-        "as_of": "FY2024 (ended 31 Dec 2024)",
-        "source": "Amazon Form 10-K FY2024 (filed Feb 2025)",
-        "multiple_basis": "AWS vs pure-play cloud/SaaS peers ~10-15x EV/S, discounted for scale; retail rest vs Walmart/Costco ~1-2x",
-        "note": None,
+        "total_rev": 797.46, "total_oi": 104.37,
+        "seg_rev": 161.38, "seg_oi": 61.02,
+        "seg_growth": 0.393, "co_growth": 0.121,
+        "seg_multiple": 10.0, "rest_multiple": 2.5,
+        "as_of": "TTM to 30 Sep 2026",
+        "source": "Amazon FY2025 10-K + Q3 2026 10-Q (filed 30 Oct 2026)",
+        "multiple_basis": "AWS 37.8% TTM margin, +39% latest-qtr growth; hyperscaler cloud at 10x (below SNOW/DDOG teens, scale discount). Rest = retail + advertising: WMT/COST ~1.4-1.6x plus high-margin ads mix -> 2.5x (was 8x/2x on FY2024)",
+        "note": "Growth = Q3 2026 YoY. AWS is 58% of TTM operating income on 20% of revenue.",
     },
     "GOOGL": {
         "name": "Alphabet", "segment": "Google Cloud",
-        "total_rev": 350.02, "total_oi": 112.39,
-        "seg_rev": 43.23, "seg_oi": 6.11,
-        "seg_growth": 0.306, "co_growth": 0.139,
-        "seg_multiple": 8.0, "rest_multiple": 6.0,
-        "as_of": "FY2024 (ended 31 Dec 2024)",
-        "source": "Alphabet Form 10-K FY2024 (filed Feb 2025)",
-        "multiple_basis": "GCP vs Snowflake/Datadog at 10-15x, discounted for 14% margin; Search/YouTube ads are mature, high-margin; ad peers ~5-6x",
-        "note": None,
+        "total_rev": 471.10, "total_oi": 156.98,
+        "seg_rev": 93.17, "seg_oi": 31.85,
+        "seg_growth": 1.026, "co_growth": 0.247,
+        "seg_multiple": 10.0, "rest_multiple": 7.0,
+        "as_of": "TTM to 30 Sep 2026",
+        "source": "Alphabet FY2025 10-K + Q3 2026 10-Q (filed 29 Oct 2026)",
+        "multiple_basis": "Cloud margin 14% (FY2024) -> 34.2% TTM, Q3 rev +103% YoY: old 8x margin discount no longer applies -> 10x. Rest (Search/YouTube ads, ~40% margin) vs META ~7x EV/S -> 7x (was 8x/6x)",
+        "note": "Growth = Q3 2026 YoY. Cloud revenue now includes TPU system (hardware) sales per 10-Q segment note — part of the doubling is hardware, not pure cloud services.",
     },
     "MSFT": {
-        "name": "Microsoft", "segment": "Intelligent Cloud",
-        "total_rev": 245.12, "total_oi": 109.43,
-        "seg_rev": 105.36, "seg_oi": 49.58,
-        "seg_growth": 0.199, "co_growth": 0.157,
-        "seg_multiple": 10.0, "rest_multiple": 6.0,
-        "as_of": "FY2024 (ended 30 Jun 2024)",
-        "source": "Microsoft Form 10-K FY2024 (filed 30 Jul 2024)",
-        "multiple_basis": "Azure-led cloud vs Snowflake/Datadog/Cloudflare (teens); 47% segment margin supports 10x; Office 365/Windows are mature SaaS; comps ~6x",
-        "note": "Azure standalone revenue/OI is not disclosed — Intelligent Cloud segment (incl. Azure, server products, GitHub, enterprise services) is used; do not read its OI as Azure profit.",
+        "name": "Microsoft", "segment": "Azure",
+        "total_rev": 346.45, "total_oi": 163.19,
+        "seg_rev": 112.72, "seg_oi": None,
+        "seg_growth": 0.482, "co_growth": 0.188,
+        "seg_multiple": 12.0, "rest_multiple": 8.0,
+        "as_of": "TTM to 30 Sep 2026 (Q1 FY2027)",
+        "source": "Microsoft FY2026 10-K + Q1 FY2027 10-Q (filed 28 Oct 2026); segment recast 8-K 28 Oct 2026",
+        "multiple_basis": "Azure +48% latest-qtr growth, hyperscaler leader -> 12x. Rest (M365/Windows/LinkedIn/gaming, high-margin recurring) -> 8x, below MSFT's own ~10x EV/S (was Intelligent Cloud 10x/6x on FY2024)",
+        "note": "Intelligent Cloud was discontinued as a segment from FY2027 (recast into Agents and Infra / Devices and Consumer); Azure revenue is now disclosed in dollars and used as the growth engine. Azure OI is not disclosed — status is revenue-basis.",
     },
     "AAPL": {
         "name": "Apple", "segment": "Services",
-        "total_rev": 391.04, "total_oi": 123.22,
-        "seg_rev": 96.17, "seg_oi": None,
-        "seg_growth": 0.129, "co_growth": 0.02,
-        "seg_multiple": 10.0, "rest_multiple": 3.0,
-        "as_of": "FY2024 (ended 28 Sep 2024)",
-        "source": "Apple Form 10-K FY2024 (filed 1 Nov 2024)",
-        "multiple_basis": "Services is recurring, ~74% gross margin; SaaS comps (Adobe/Salesforce) ~8-10x; hardware (iPhone/Mac/iPad) is low-growth; hardware peers ~2-3x",
-        "note": "Apple reports segments by geography, not by product — Services operating income is not disclosed. Services gross profit $71.05B (73.9% gross margin).",
+        "total_rev": 478.83, "total_oi": 158.06,
+        "seg_rev": 123.30, "seg_oi": None,
+        "seg_growth": 0.098, "co_growth": 0.117,
+        "seg_multiple": 12.0, "rest_multiple": 4.0,
+        "as_of": "FY2026 (ended 26 Sep 2026)",
+        "source": "Apple Form 10-K FY2026 (filed 3 Nov 2026)",
+        "multiple_basis": "Services recurring, 76.2% gross margin, +13% FY growth -> 12x (above de-rated SaaS comps CRM/ADBE, justified by margin + installed base). Hardware rest at 4x premium-hardware (was 10x/3x)",
+        "note": "Apple reports segments by geography — Services OI not disclosed. Services gross profit $93.94B (76.2% gross margin), 40% of total gross profit on 26% of sales. Growth = Q4 FY2026 YoY (FY: Services +13.0%, total +15.1%); Services now grows slower than hardware, hence Not yet.",
     },
     "META": {
         "name": "Meta Platforms", "segment": "Reality Labs",
-        "total_rev": 164.50, "total_oi": 69.38,
-        "seg_rev": 2.15, "seg_oi": -17.73,
-        "seg_growth": 0.132, "co_growth": 0.219,
-        "seg_multiple": 1.0, "rest_multiple": 6.0,
-        "as_of": "FY2024 (ended 31 Dec 2024)",
-        "source": "Meta Form 10-K FY2024 (filed 30 Jan 2025)",
-        "multiple_basis": "Loss-making consumer hardware; hardware comps ~1x — a drag, not a growth engine; Family of Apps ads; ad peers ~6x",
-        "note": "Reality Labs is a loss-making drag, not a growth engine: cumulative losses exceed $60B since 2020. The profit engine is Family of Apps (revenue $162.36B, OI $87.11B).",
+        "total_rev": 241.60, "total_oi": 79.38,
+        "seg_rev": 2.23, "seg_oi": -18.80,
+        "seg_growth": -0.057, "co_growth": 0.261,
+        "seg_multiple": 1.0, "rest_multiple": 7.5,
+        "as_of": "TTM to 30 Sep 2026",
+        "source": "Meta FY2025 10-K + Q3 2026 10-Q (filed 22 Oct 2026)",
+        "multiple_basis": "RL still loss-making (-$18.8B TTM OI), revenue shrinking -> 1x kept. Family of Apps ads +26% growth, ~41% margin incl. legal charge -> 7.5x, near META's own ~7x EV/S (was 1x/6x)",
+        "note": "Reality Labs is a drag, not a growth engine. FoA TTM revenue $239.37B, OI $98.18B (includes $11.89B 9M 2026 legal-settlement charge, as reported). Growth = Q3 2026 YoY.",
     },
     "BABA": {
-        "name": "Alibaba", "segment": "Cloud Intelligence Group",
-        "total_rev": 130.35, "total_oi": 15.70,
-        "seg_rev": 14.73, "seg_oi": None,
-        "seg_growth": 0.028, "co_growth": 0.083,
-        "seg_multiple": 5.0, "rest_multiple": 2.0,
-        "as_of": "FY2024 (ended 31 Mar 2024)",
-        "source": "Alibaba Form 20-F FY2024 (year ended 31 Mar 2024)",
-        "multiple_basis": "China cloud comps (Kingsoft Cloud/GDS) ~4-6x, with China discount; China e-commerce comps (JD/PDD) ~1-2x",
-        "note": "Alibaba reports segment Adjusted EBITA, not operating income: Cloud Adj. EBITA $0.85B (+49% YoY, non-GAAP) — not used as OI. FY2024 cloud growth was only +2.8%; the AI re-acceleration is not in these numbers.",
+        "name": "Alibaba", "segment": "AI Cloud and Compute Services",
+        "total_rev": 159.40, "total_oi": 8.07,
+        "seg_rev": 28.98, "seg_oi": None,
+        "seg_growth": 0.437, "co_growth": 0.056,
+        "seg_multiple": 6.0, "rest_multiple": 2.0,
+        "as_of": "TTM to 30 Sep 2026 (Q2 FY2027)",
+        "source": "Alibaba FY2026 results + Sep-2026 quarter/H1 FY2027 release (19 Nov 2026); RMB converted at 6.7045/USD (30 Sep 2026 H.10)",
+        "multiple_basis": "Cloud adj. EBITA margin ~11%, TTM growth +44% (Sep qtr +53%) -> 6x (was 5x when growth was +2.8%). China e-commerce rest -> 2x kept (JD/PDD de-rated, China discount)",
+        "note": "Segment renamed Jun 2026 (Cloud Intelligence Group + T-Head); Dec-25/Mar-26 quarters not recast, so TTM segment revenue is mixed-scope (T-Head external revenue minimal, ~RMB0.1B scale). Adj. EBITA TTM $3.31B (non-GAAP) — not used as OI. Growth = TTM vs prior TTM. Current EV unavailable: Yahoo mixed-currency cash/debt.",
     },
     "ORCL": {
         "name": "Oracle", "segment": "Cloud Services (IaaS + SaaS)",
-        "total_rev": 52.96, "total_oi": 15.35,
-        "seg_rev": 19.77, "seg_oi": None,
-        "seg_growth": 0.25, "co_growth": 0.06,
-        "seg_multiple": 8.0, "rest_multiple": 4.0,
-        "as_of": "FY2024 (ended 31 May 2024)",
-        "source": "Oracle Form 10-K FY2024 (filed 20 Jun 2024)",
-        "multiple_basis": "OCI hyper-growth + SaaS/license mix; hyperscaler/SaaS blend; legacy on-prem licence, hardware and services are slower-growth",
-        "note": "Growth engine is the Cloud Services sub-line (IaaS+SaaS, $19.77B, +25% YoY) inside the broader Cloud and License segment ($44.46B, 84% of revenue). Segment operating income is not disclosed for the sub-line; Oracle's ASC 280 segment margin excludes R&D/G&A, so it is not comparable to consolidated OI.",
+        "total_rev": 71.78, "total_oi": 23.06,
+        "seg_rev": 38.41, "seg_oi": None,
+        "seg_growth": 0.615, "co_growth": 0.296,
+        "seg_multiple": 9.0, "rest_multiple": 4.0,
+        "as_of": "TTM to 31 Aug 2026 (Q1 FY2027)",
+        "source": "Oracle FY2026 10-K (filed 22 Jun 2026) + Q1 FY2027 10-Q (filed 11 Sep 2026)",
+        "multiple_basis": "Cloud +62% latest-qtr growth (IaaS +121%, SaaS +10%) -> 9x blended hyperscaler/SaaS. Rest (licence support recurring + hardware/services) -> 4x kept (was 8x/4x)",
+        "note": "Growth = Q1 FY2027 YoY. Cloud is now 54% of TTM revenue (IaaS $22.14B + SaaS $16.27B). Segment OI not disclosed for the sub-line; ASC 280 segment margin excludes R&D/G&A, not comparable to consolidated OI.",
     },
     "SHOP": {
         "name": "Shopify", "segment": "Subscription Solutions",
-        "total_rev": 8.88, "total_oi": 1.08,
-        "seg_rev": 2.35, "seg_oi": None,
-        "seg_growth": 0.279, "co_growth": 0.258,
-        "seg_multiple": 12.0, "rest_multiple": 4.0,
-        "as_of": "FY2024 (ended 31 Dec 2024)",
-        "source": "Shopify Form 10-K FY2024 (filed 11 Feb 2025)",
-        "multiple_basis": "Pure recurring SaaS, ~82% gross margin; SaaS comps ~10-15x; Merchant Solutions is payments/take-rate revenue; payments comps ~3-5x",
-        "note": "Shopify operates as a single operating/reportable segment — Subscription Solutions is a revenue line only; segment OI is not disclosed. Subscription gross profit $1.92B (81.5% gross margin).",
+        "total_rev": 14.17, "total_oi": 2.07,
+        "seg_rev": 3.17, "seg_oi": None,
+        "seg_growth": 0.196, "co_growth": 0.316,
+        "seg_multiple": 10.0, "rest_multiple": 5.0,
+        "as_of": "TTM to 30 Sep 2026",
+        "source": "Shopify FY2025 10-K + Q3 2026 10-Q (filed 3 Nov 2026)",
+        "multiple_basis": "Subscription ~80% gross margin but growth slowed to +20% and SaaS comps de-rated (CRM ~3.9x, ADBE ~3.3x; DDOG ~13.8x) -> 10x (was 12x). Merchant Solutions (payments, faster growth) -> 5x (was 4x)",
+        "note": "Single operating segment — Subscription OI not disclosed; subscription gross profit $2.53B TTM (~80% margin). Growth = Q3 2026 YoY; subscription now grows slower than Merchant Solutions, hence Not yet.",
     },
     "SE": {
         "name": "Sea Ltd", "segment": "E-commerce (Shopee)",
-        "total_rev": 16.82, "total_oi": 0.66,
-        "seg_rev": 12.42, "seg_oi": -0.14,
-        "seg_growth": 0.379, "co_growth": 0.288,
-        "seg_multiple": 3.0, "rest_multiple": 5.0,
-        "as_of": "FY2024 (ended 31 Dec 2024)",
-        "source": "Sea Ltd Form 20-F FY2024 (filed 17 Apr 2025)",
-        "multiple_basis": "E-commerce comps: MercadoLibre ~4-5x, Coupang ~1.5-2x; Shopee +38% growth, ~breakeven; rest is Garena (very high margin) + DFS fintech (fast-growing, profitable); blended above e-commerce",
-        "note": "E-commerce Adj. EBITDA turned positive in FY2024 (+$0.16B, first profitable year on that measure); segment operating income is still -$0.14B.",
+        "total_rev": 30.32, "total_oi": 2.47,
+        "seg_rev": 21.75, "seg_oi": 0.58,
+        "seg_growth": 0.413, "co_growth": 0.434,
+        "seg_multiple": 1.5, "rest_multiple": 3.5,
+        "as_of": "TTM to 30 Sep 2026",
+        "source": "Sea Ltd quarterly releases Q4 2025-Q3 2026 (Q3 reported 10 Nov 2026)",
+        "multiple_basis": "Shopee +41% growth but only 2.6% OI margin; e-commerce comps CPNG ~0.8x, MELI ~2.2x total -> 1.5x (was 3x). Rest = Garena (high margin) + DFS fintech -> 3.5x (was 5x); SE's own EV/S is ~1.3x, so even these leave a large positive discount — market prices in more risk than the parts math",
+        "note": "Shopee segment OI $0.58B TTM (adj. EBITDA $0.95B). Growth = Q3 2026 YoY (TTM vs prior TTM: Shopee ~+43%, total +44%).",
     },
     "MELI": {
         "name": "MercadoLibre", "segment": "Fintech (Mercado Pago)",
-        "total_rev": 20.78, "total_oi": 2.63,
-        "seg_rev": 8.62, "seg_oi": None,
-        "seg_growth": 0.248, "co_growth": 0.375,
-        "seg_multiple": 6.0, "rest_multiple": 4.0,
-        "as_of": "FY2024 (ended 31 Dec 2024)",
-        "source": "MercadoLibre Form 10-K FY2024 (filed 21 Feb 2025)",
-        "multiple_basis": "Fintech comps: Nubank ~5-7x, Adyen ~8x; credit-led growth; commerce marketplace comps ~3-5x",
-        "note": "MercadoLibre reports Commerce/Fintech on a direct-contribution basis, not operating income — Fintech OI is not disclosed. On a reported-USD basis Fintech grew slower than the company overall in FY2024.",
+        "total_rev": 38.52, "total_oi": 2.86,
+        "seg_rev": 16.77, "seg_oi": None,
+        "seg_growth": 0.425, "co_growth": 0.451,
+        "seg_multiple": 4.0, "rest_multiple": 2.5,
+        "as_of": "TTM to 30 Sep 2026",
+        "source": "MercadoLibre FY2025 10-K + Q3 2026 10-Q (reported 4 Nov 2026)",
+        "multiple_basis": "Fintech +43% growth, credit-led; NU ~5.4x but MELI fintech carries credit risk and group OI margin is falling -> 4x (was 6x). Commerce rest -> 2.5x (was 4x); MELI's own EV/S ~2.2x",
+        "note": "Reportable segments are geographic; Fintech OI not disclosed. Growth = Q3 2026 YoY (TTM: fintech +48%, total +47%). TTM operating income $2.86B is down vs prior TTM despite +47% revenue.",
     },
 }
 
 SOTP_METHOD = ("SOTP: segment revenue (TTM, $B) x segment EV/Sales + rest revenue x "
                "rest EV/Sales = implied EV; current EV = market cap + total debt - "
                "cash (yfinance info, today). Multiples are assumptions, not facts.")
-SOTP_NOTE = ("Segment figures are FY2024 (fiscal year-ends differ per name — see "
-             "each row's as_of). Display only; not a factor input, not a target price. "
+SOTP_NOTE = ("Segment figures are TTM to the latest reported quarter as of Dec 2026 "
+             "(M batch; fiscal calendars differ per name — see each row's as_of). "
+             "Multiples re-underwritten Dec 2026. Display only; not a factor input, "
+             "not a target price. "
              "Current EV is nulled when Yahoo's reported cash exceeds market cap — "
              "that means cash/debt are in local currency, not USD (BABA).")
 
