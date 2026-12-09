@@ -76,7 +76,7 @@ analyst count, and as-of (the run date).
 | Factor | Inputs | Direction |
 |---|---|---|
 | Value | PE, PB, EV/EBITDA, dividend yield | Lower multiple / higher yield better |
-| Quality | ROE, ROA, profit margin | Higher better |
+| Quality | ROE (clipped), ROIC ex-goodwill, FCF margin, gross margin — Financials: ROE, ROA, profit margin (old) | Higher better |
 | Momentum | 12m return minus last 1m | Trend + earnings momentum proxy |
 | Low Vol | 60d annualized volatility | Lower volatility better |
 
@@ -98,6 +98,32 @@ backtest (`scripts/factors.py`) already required positive equity/operating
 income, so negatives never entered it; it gains the same PB range guard plus
 an EV/EBIT > 0 guard for parity. No other factor definition changes.
 
+**Quality v2 (N batch, Dec 2026) — live scoring only.** Quality no longer
+penalizes goodwill-heavy balance sheets through ROA. For every non-Financials
+name it is the mean of four per-component sector-neutral z-scores (each
+clipped to ±3), re-standardized within sector before the 0–10 rescale —
+re-standardizing keeps quality's dispersion (sd ≈ 2.2) and therefore its
+effective weight in the total unchanged. Components: ROE (Yahoo TTM,
+winsorized to [−50%, +60%] so buyback/negative-equity outliers cannot set
+the sector mean/sd); ROIC ex-goodwill = latest-annual operating income ×
+(1 − effective tax clipped to [0, 40%], default 21%) / (invested capital −
+goodwill − intangibles), clipped to [−20%, +60%], missing when the
+denominator is ≤ 0 or goodwill is unreported (never treated as zero);
+FCF margin = latest-annual free cash flow / revenue; gross margin (Yahoo
+TTM, exact 0.0 treated as missing). A missing component is dropped and the
+rest averaged (neutral in z space); a name with no components scores 5.0.
+**Financials carve-out:** banks/insurers keep the old quality (raw mean of
+ROE/ROA/profit margin, sector z) — ROIC and gross margin are mostly
+unreported for them and bank FCF margin is accounting noise (deposit/loan
+flows), which produced the prototype's extreme Financials movers. Gold ETFs
+stay neutral 5.0. Annual-statement legs can be stale: at the Dec 8, 2026
+prototype snapshot 133/171 names' latest annual balance sheet was
+2025-12-31, so ROIC/FCF margin lag the TTM ROE/gross-margin legs by up to
+~11 months. The PIT backtest below still uses the old ROE/ROA/operating-
+margin quality, so live quality and backtest/IC quality are different
+definitions until `scripts/factors.py` is migrated; the 84-month PIT
+old-vs-new comparison is the gate for that migration, not yet run for v2.
+
 **Score history + trend chart (L batch, Dec 2026).** Each daily run appends
 that day's per-ticker scores to `data/score_history.json`
 (`{"days": [{"date", "rows": {ticker: {total, value, quality, momentum,
@@ -108,7 +134,12 @@ in the main table opens a modal with an inline-SVG line chart of the total
 and four factor scores (0–10 axis, dashed 5.0 neutral line, legend with
 latest values); with one snapshot it shows a "history collecting since …"
 note instead. Duplicate tickers across markets (WPM.TO in CA + Gold) keep
-the last market's row.
+the last market's row. **Methodology break (N batch):** quality (and hence
+total) jumps on the first N-batch run date because the definition changed,
+not because fundamentals moved that day — e.g. TMO quality 3.67 → 2.37 and
+ABBV 3.97 → 8.13 on frozen Dec 8 inputs. Pre-N days are left as recorded
+(never rewritten or backfilled); read the trend chart across that date as
+two series, not one.
 
 **Momentum window fix (Dec 1, 2026, ships with I batch).** Price history is fetched
 as a 2y window (was 1y): the trailing-1y window returns 251 trading days for most
