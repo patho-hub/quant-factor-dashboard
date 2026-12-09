@@ -10,7 +10,10 @@ Data source:
 Markets: US equities, Canada TSX, Europe (EUR/GBP/CHF/NO/AS), Gold ETFs & miners.
 
 Scoring model:
-  - Factor raw: Value (PE/PB/EV-EBITDA/yield), Quality (ROE/ROA/margin), Momentum, Low Vol.
+  - Factor raw: Value (PE/PB/EV-EBITDA/yield), Quality v2 (N batch: per-component
+    sector z of ROE clipped [-50%,+60%] / ROIC ex-goodwill clipped [-20%,+60%] /
+    FCF margin / gross margin, mean z re-standardized within sector; Financials
+    keep the old ROE/ROA/margin quality, Gold ETFs neutral 5.0), Momentum, Low Vol.
   - Sector-neutral: each factor is standardized WITHIN its sector first (group n<3 falls back
     to the market cross-section), so a sector's overall valuation/growth level does not drag
     every member up or down.
@@ -365,6 +368,17 @@ PE_MIN, PE_MAX = 0.0, 300.0
 PB_MIN, PB_MAX = 0.1, 50.0
 DIV_YIELD_MAX = 0.20
 
+# N batch Quality v2 guardrails (Dec 2026; see README "Quality v2").
+# ROE is winsorized before z-scoring so buyback/negative-equity outliers
+# (MA +231%, BHC.TO -11,040%) cannot set the sector mean/sd. ROIC
+# ex-goodwill is clipped because tangible invested capital is tiny for
+# asset-light acquirers (19/166 names at the +60% clip in the prototype;
+# unclipped max V 263%) -- the clip is load-bearing, not cosmetic.
+QUALITY_ROE_CLIP = (-0.50, 0.60)
+QUALITY_ROIC_CLIP = (-0.20, 0.60)
+QUALITY_TAX_CLIP = (0.0, 0.40)
+QUALITY_TAX_DEFAULT = 0.21
+
 # News feed: 4 benchmarks + top-5 holdings per market by total_score.
 NEWS_BENCHMARKS = ["SPY", "XIC.TO", "IEUR", "GLD"]
 NEWS_MAX_ITEMS = 15
@@ -415,8 +429,12 @@ def _z_to_score(z):
     return (z.clip(-3, 3) * 2.5 + 5).clip(0, 10)
 
 
-def sector_neutral_score(df: pd.DataFrame, col: str, group: str = "sector") -> pd.Series:
-    """Standardize a factor within each sector; groups with <3 names fall back to market."""
+def sector_neutral_z(df: pd.DataFrame, col: str, group: str = "sector") -> pd.Series:
+    """Sector-neutral z of a column (N batch extraction of the z half of
+    sector_neutral_score, behaviour-identical): sector mean/sd when the
+    sector has >=3 non-missing names, else whole-market mean/sd. NaN
+    inputs stay NaN and are excluded from every mean/sd, so masking a
+    row's inputs to NaN also removes it from the reference stats."""
     out = pd.Series(index=df.index, dtype=float)
     market = pd.to_numeric(df[col], errors="coerce")
     m_mu, m_sd = market.mean(), market.std()
@@ -428,8 +446,144 @@ def sector_neutral_score(df: pd.DataFrame, col: str, group: str = "sector") -> p
         else:
             mu, sd = m_mu, m_sd
             z = (sub - mu) / sd if sd and not np.isnan(sd) else pd.Series(0.0, index=sub.index)
-        out.loc[idx] = _z_to_score(z)
-    return out.fillna(5.0)
+        out.loc[idx] = z
+    return out
+
+
+def sector_neutral_score(df: pd.DataFrame, col: str, group: str = "sector") -> pd.Series:
+    """Standardize a factor within each sector; groups with <3 names fall back to market."""
+    return _z_to_score(sector_neutral_z(df, col, group)).fillna(5.0)
+
+
+# ---------------------------------------------------------------------------
+# N batch Quality v2 (live scoring only; the PIT backtest in factors.py
+# still uses ROE/ROA/operating-margin quality -- see README).
+#
+# Components (Yahoo, same fields as the Dec 8 audit / n-proto prototype):
+#   q_roe        info returnOnEquity (TTM), clipped QUALITY_ROE_CLIP
+#   roic_ex_gw   latest-annual operating income x (1 - effective tax
+#                clipped [0,40%], default 21%) / (invested capital -
+#                goodwill - intangibles), clipped QUALITY_ROIC_CLIP;
+#                denominator <= 0 or any input missing -> missing
+#                (missing goodwill is unknown, never treated as zero)
+#   fcf_margin   latest-annual free cash flow / total revenue
+#   gross_margin info grossMargins (TTM); exact 0.0 -> missing
+#                (bank/insurer reporting artifact, 19 rows in prototype)
+# Score: per-component sector-neutral z (clipped [-3,3]), mean of the
+# available component z's, re-standardized within sector, then
+# clip(z,-3,3)*2.5+5. Re-standardizing is required: without it quality
+# sd shrinks 2.19 -> 1.62 and its effective weight in the total drops
+# ~26% silently. Missing component -> mean of the rest (neutral in z
+# space); no components at all -> neutral 5.0.
+# Financials carve-out: banks/insurers keep the OLD quality (raw mean of
+# ROE/ROA/profit margin, sector z) because ROIC/gross margin are mostly
+# missing for them and bank FCF margin is accounting noise (TD.TO -139%,
+# DBK.DE +145% annual). Their component inputs are masked to NaN so they
+# also stay out of the v2 reference stats (matters only for <3-name
+# sector groups that fall back to whole-market stats). Gold ETFs stay
+# neutral 5.0 (existing build_market line) and are masked the same way.
+# ---------------------------------------------------------------------------
+QUALITY_V2_COMPONENTS = ["q_roe", "roic_ex_gw", "fcf_margin", "gross_margin"]
+
+
+def compute_quality(df: pd.DataFrame) -> pd.DataFrame:
+    """Add quality_raw (old), v2 component/mean-z columns and the final
+    df["quality"] to a build_market frame (one market). Mutates and
+    returns df. Internal columns ride along in _frame for the satellite
+    scorer; none are serialized."""
+    # Old quality raw (Financials carve-out + satellite Financials path).
+    df["quality_raw"] = pd.concat([
+        pd.to_numeric(df["roe"], errors="coerce"),
+        pd.to_numeric(df["roa"], errors="coerce"),
+        pd.to_numeric(df["margin"], errors="coerce"),
+    ], axis=1).mean(axis=1)
+
+    df["q_roe"] = pd.to_numeric(df["roe"], errors="coerce").clip(*QUALITY_ROE_CLIP)
+    for col in ("roic_ex_gw", "fcf_margin", "gross_margin"):
+        if col not in df.columns:
+            df[col] = np.nan
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    # Carve-out mask: Financials + ETFs get no v2 components, so they are
+    # neither scored by v2 nor counted in its sector/market stats.
+    carved = (df["sector"] == "Financials") | df["is_etf"].astype(bool)
+    df.loc[carved, QUALITY_V2_COMPONENTS] = np.nan
+
+    comp_z = pd.concat(
+        [sector_neutral_z(df, c).clip(-3, 3) for c in QUALITY_V2_COMPONENTS],
+        axis=1)
+    df["quality_n_components"] = comp_z.notna().sum(axis=1)
+    df["quality_mean_z"] = comp_z.mean(axis=1)  # NaN when no components
+    quality_v2 = sector_neutral_score(df, "quality_mean_z")  # NaN -> 5.0
+    quality_old = sector_neutral_score(df, "quality_raw")
+    df["quality"] = quality_v2
+    df.loc[df["sector"] == "Financials", "quality"] = quality_old
+    scored = ~carved
+    print(f"[quality-v2] scored={int(scored.sum())} "
+          f"components 4/3/2/<=1="
+          f"{int((df.loc[scored, 'quality_n_components'] == 4).sum())}/"
+          f"{int((df.loc[scored, 'quality_n_components'] == 3).sum())}/"
+          f"{int((df.loc[scored, 'quality_n_components'] == 2).sum())}/"
+          f"{int((df.loc[scored, 'quality_n_components'] <= 1).sum())} "
+          f"financials_old={int((df['sector'] == 'Financials').sum())}")
+    return df
+
+
+def _annual_latest(stmt, names):
+    """Latest non-null annual value for the first present row name in a
+    yfinance statement frame (audit/n-proto semantics: each field takes
+    its own latest non-null column, so fields can come from different
+    fiscal years when the newest year is blank for one row)."""
+    if stmt is None or getattr(stmt, "empty", True):
+        return None
+    for name in names:
+        if name in stmt.index:
+            for val in stmt.loc[name]:
+                v = safe_float(val)
+                if v is not None:
+                    return v
+    return None
+
+
+def _quality_v2_inputs(ticker_obj, info, sector, is_etf):
+    """ROIC ex-goodwill / FCF margin / gross margin for one ticker.
+    Annual statements are fetched only when v2 will use them: Financials
+    (carve-out) and Gold ETFs skip all three extra yfinance calls.
+    Never raises; any failure leaves that component missing."""
+    out = {"roic_ex_gw": None, "fcf_margin": None, "gross_margin": None}
+    if sector == "Financials" or is_etf:
+        return out
+    gross = safe_float(info.get("grossMargins"))
+    out["gross_margin"] = gross if gross not in (None, 0.0) else None
+    stmts = {}
+    for key, attr in (("bs", "balance_sheet"), ("fin", "financials"),
+                      ("cf", "cashflow")):
+        try:
+            stmts[key] = getattr(ticker_obj, attr)
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] annual {attr} failed: {e}")
+            stmts[key] = None
+    gw = _annual_latest(stmts["bs"], ["Goodwill And Other Intangible Assets"])
+    if gw is None:
+        parts = [_annual_latest(stmts["bs"], ["Goodwill"]),
+                 _annual_latest(stmts["bs"], ["Other Intangible Assets"])]
+        parts = [x for x in parts if x is not None]
+        gw = sum(parts) if parts else None
+    ic = _annual_latest(stmts["bs"], ["Invested Capital"])
+    oi = _annual_latest(stmts["fin"],
+                        ["Operating Income", "Total Operating Income As Reported", "EBIT"])
+    rev = _annual_latest(stmts["fin"], ["Total Revenue", "Operating Revenue"])
+    pretax = _annual_latest(stmts["fin"], ["Pretax Income"])
+    tax_prov = _annual_latest(stmts["fin"], ["Tax Provision"])
+    fcf = _annual_latest(stmts["cf"], ["Free Cash Flow"])
+    if oi is not None and ic is not None and gw is not None and (ic - gw) > 0:
+        tax = QUALITY_TAX_DEFAULT
+        if tax_prov is not None and pretax:
+            tax = min(max(tax_prov / pretax, QUALITY_TAX_CLIP[0]), QUALITY_TAX_CLIP[1])
+        roic = oi * (1 - tax) / (ic - gw)
+        out["roic_ex_gw"] = min(max(roic, QUALITY_ROIC_CLIP[0]), QUALITY_ROIC_CLIP[1])
+    if fcf is not None and rev is not None and rev > 0:
+        out["fcf_margin"] = fcf / rev
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -2215,6 +2369,9 @@ def fetch_one(stock: dict, market: str = None) -> dict:
     yahoo_sector = info.get("sector") or ""
     sector = normalize_sector(stock["ticker"], yahoo_sector)
 
+    # N batch: Quality v2 annual/TTM inputs (skipped for Financials/ETFs).
+    qv2 = _quality_v2_inputs(t, info, sector, stock["ticker"] in ETF_TICKERS)
+
     # Currency: prefer Yahoo's own field; fall back by market (never guessed
     # for Europe, where several currencies are in play — there it stays null).
     currency = info.get("currency") or None
@@ -2242,6 +2399,8 @@ def fetch_one(stock: dict, market: str = None) -> dict:
         "ev_ebitda": ev_ebitda,
         "div_yield": div_yield,
         "roe": roe, "roa": roa, "margin": margin,
+        "roic_ex_gw": qv2["roic_ex_gw"], "fcf_margin": qv2["fcf_margin"],
+        "gross_margin": qv2["gross_margin"],
         "mom_12m": mom_12m, "mom_6m": mom_6m, "mom_1m": mom_1m,
         "vol": vol,
         "currency": currency,
@@ -2277,11 +2436,9 @@ def build_market(market: str, stocks: list) -> dict:
         return -pd.to_numeric(df[col], errors="coerce")
 
     df["value_raw"] = pd.concat([inv("pe"), inv("pb"), inv("ev_ebitda")], axis=1).mean(axis=1)
-    df["quality_raw"] = pd.concat([
-        pd.to_numeric(df["roe"], errors="coerce"),
-        pd.to_numeric(df["roa"], errors="coerce"),
-        pd.to_numeric(df["margin"], errors="coerce"),
-    ], axis=1).mean(axis=1)
+    # Quality (N batch v2 + Financials carve-out) sets quality_raw,
+    # component columns and df["quality"]; see compute_quality.
+    df = compute_quality(df)
     df["momentum_raw"] = pd.to_numeric(df["mom_12m"], errors="coerce")
     # Row-wise adjustment (Dec 1, 2026 flat-5.0 fix): the -0.3 x 1m leg
     # applies per row, only where that row has both legs. The old
@@ -2294,7 +2451,7 @@ def build_market(market: str, stocks: list) -> dict:
     df["lowvol_raw"] = -pd.to_numeric(df["vol"], errors="coerce")
 
     # Sector-neutral standardized factor scores (0-10).
-    for f, raw in [("value", "value_raw"), ("quality", "quality_raw"),
+    for f, raw in [("value", "value_raw"),
                    ("momentum", "momentum_raw"), ("low_vol", "lowvol_raw")]:
         df[f] = sector_neutral_score(df, raw)
 
@@ -2453,12 +2610,60 @@ def _score_factor_against_core(core_df, raw_col, raw_value, sector):
     return round(_z_to_score_scalar((raw_value - mu) / sd), 2)
 
 
+def _z_against_core(core_df, raw_col, raw_value, sector):
+    """Clipped sector-neutral z of one value against the core cross-section
+    (same grouping/fallback as _score_factor_against_core), or None when
+    the value is missing or no usable reference sd exists. NaN core rows
+    (Financials/ETFs under Quality v2) are excluded from the stats."""
+    if raw_value is None or (isinstance(raw_value, float) and np.isnan(raw_value)):
+        return None
+    col = pd.to_numeric(core_df[raw_col], errors="coerce")
+    mu, sd = col.mean(), col.std()
+    try:
+        sub = col[core_df["sector"] == sector]
+        if sub.dropna().shape[0] >= 3 and sub.std() and not np.isnan(sub.std()):
+            mu, sd = sub.mean(), sub.std()
+    except Exception:
+        pass
+    if sd is None or (isinstance(sd, float) and (np.isnan(sd) or sd == 0)):
+        return None
+    return min(3.0, max(-3.0, float((raw_value - mu) / sd)))
+
+
+def _satellite_quality(core_frame, raw, sector):
+    """Satellite Quality on the N-batch definition: Financials keep the
+    old raw-mean score vs core; others get per-component z vs core,
+    mean z, re-standardized vs core quality_mean_z. No usable component
+    -> neutral 5.0, exactly like core rows."""
+    if sector == "Financials":
+        quality_raw = pd.concat([
+            pd.to_numeric(pd.Series([raw.get("roe")]), errors="coerce"),
+            pd.to_numeric(pd.Series([raw.get("roa")]), errors="coerce"),
+            pd.to_numeric(pd.Series([raw.get("margin")]), errors="coerce"),
+        ], axis=1).mean(axis=1).iloc[0]
+        return _score_factor_against_core(core_frame, "quality_raw", quality_raw, sector)
+    roe = safe_float(raw.get("roe"))
+    comps = {
+        "q_roe": (min(max(roe, QUALITY_ROE_CLIP[0]), QUALITY_ROE_CLIP[1])
+                  if roe is not None else None),
+        "roic_ex_gw": raw.get("roic_ex_gw"),
+        "fcf_margin": raw.get("fcf_margin"),
+        "gross_margin": raw.get("gross_margin"),
+    }
+    zs = [z for z in (_z_against_core(core_frame, c, v, sector)
+                      for c, v in comps.items()) if z is not None]
+    if not zs:
+        return 5.0
+    return _score_factor_against_core(
+        core_frame, "quality_mean_z", float(np.mean(zs)), sector)
+
+
 def build_satellite_rows(core_frame, hot_set):
     """Score Reddit hot-set tickers (I batch) against the core-59
     cross-section. The core frame is read-only: its rows, sector stats and
     scores are never recomputed, so core rows cannot shift. Each satellite
     gets the same raw-factor formulas as build_market (Value = mean of
-    -PE/-PB/-EV/EBITDA; Quality = mean of ROE/ROA/margin; Momentum =
+    -PE/-PB/-EV/EBITDA; Quality = N-batch v2 (Financials old); Momentum =
     12m - 0.3 x 1m per row when both legs are present, same row-wise rule
     as build_market (Dec 1, 2026 flat-5.0 fix); LowVol =
     -60d vol), the same sector-profile/regime totals and rating thresholds,
@@ -2486,11 +2691,6 @@ def build_satellite_rows(core_frame, hot_set):
             return -pd.to_numeric(df[col], errors="coerce")
 
         value_raw = pd.concat([inv("pe"), inv("pb"), inv("ev_ebitda")], axis=1).mean(axis=1).iloc[0]
-        quality_raw = pd.concat([
-            pd.to_numeric(df["roe"], errors="coerce"),
-            pd.to_numeric(df["roa"], errors="coerce"),
-            pd.to_numeric(df["margin"], errors="coerce"),
-        ], axis=1).mean(axis=1).iloc[0]
         # Row-wise, mirroring build_market: subtract 0.3 x 1m only when
         # this satellite has both legs (Dec 1, 2026 flat-5.0 fix — the
         # old frame-wide core_subtract gate could NaN a satellite whose
@@ -2505,7 +2705,7 @@ def build_satellite_rows(core_frame, hot_set):
         sector = raw["sector"]
         factors = {
             "value": _score_factor_against_core(core_frame, "value_raw", value_raw, sector),
-            "quality": _score_factor_against_core(core_frame, "quality_raw", quality_raw, sector),
+            "quality": _satellite_quality(core_frame, raw, sector),
             "momentum": _score_factor_against_core(core_frame, "momentum_raw", mom_raw, sector),
             "low_vol": _score_factor_against_core(core_frame, "lowvol_raw", lowvol_raw, sector),
         }
