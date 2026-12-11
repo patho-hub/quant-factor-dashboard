@@ -1887,7 +1887,13 @@ def _quarterly_snapshot(ticker):
     try:
         t = yf.Ticker(ticker)
         q = t.quarterly_financials
-        if q is None or getattr(q, "empty", True) or "Total Revenue" not in q.index:
+        if q is None or getattr(q, "empty", True):
+            return None
+        # Yahoo renamed the revenue row "Total Revenue" -> "Operating
+        # Revenue" (seen Dec 11, 2026; quality v2 already accepts both).
+        rev_label = next((k for k in ("Total Revenue", "Operating Revenue")
+                          if k in q.index), None)
+        if rev_label is None:
             return None
         raw_cols = list(q.columns)
         cols = [pd.Timestamp(c) for c in raw_cols]
@@ -1913,7 +1919,7 @@ def _quarterly_snapshot(ticker):
         # old cols[0] choice made these rows flakily "unavailable").
         latest_i = None
         for i, rc in enumerate(raw_cols):
-            if _cell("Total Revenue", rc) is not None:
+            if _cell(rev_label, rc) is not None:
                 latest_i = i
                 break
         if latest_i is None:
@@ -1928,7 +1934,7 @@ def _quarterly_snapshot(ticker):
         ago_i = None
         best = None
         for i in range(len(cols)):
-            if i == latest_i or _cell("Total Revenue", raw_cols[i]) is None:
+            if i == latest_i or _cell(rev_label, raw_cols[i]) is None:
                 continue
             gap = abs((cols[i] - target).days)
             if best is None or gap < best:
@@ -1937,8 +1943,8 @@ def _quarterly_snapshot(ticker):
         if ago_i is None or best is None or best > 60:
             ago_i = None
 
-        rev_t = _cell("Total Revenue", raw_cols[latest_i])
-        rev_t4 = _cell("Total Revenue", raw_cols[ago_i]) if ago_i is not None else None
+        rev_t = _cell(rev_label, raw_cols[latest_i])
+        rev_t4 = _cell(rev_label, raw_cols[ago_i]) if ago_i is not None else None
         if rev_t is None or rev_t4 is None or rev_t4 == 0:
             return None
         oi_t = oi_t4 = None
@@ -1950,11 +1956,14 @@ def _quarterly_snapshot(ticker):
         rev_growth_prev = None
         try:
             a = t.financials
-            if a is not None and not getattr(a, "empty", True) and "Total Revenue" in a.index:
+            a_rev_label = next((k for k in ("Total Revenue", "Operating Revenue")
+                                if a is not None and not getattr(a, "empty", True)
+                                and k in a.index), None)
+            if a_rev_label is not None:
                 acols = list(a.columns)
                 if len(acols) >= 2:
-                    last = safe_float(a.loc["Total Revenue", acols[0]])
-                    prior = safe_float(a.loc["Total Revenue", acols[1]])
+                    last = safe_float(a.loc[a_rev_label, acols[0]])
+                    prior = safe_float(a.loc[a_rev_label, acols[1]])
                     if last is not None and prior not in (None, 0):
                         rev_growth_prev = last / prior - 1
         except Exception:
