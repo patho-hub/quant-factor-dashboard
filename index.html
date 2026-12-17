@@ -52,6 +52,34 @@
       <button class="tab pb-2 px-1 text-gray-400 whitespace-nowrap" data-m="gold">Gold &amp; Miners</button>
     </div>
 
+    <!-- Recent movers (display only; never a factor input) -->
+    <section id="movers-section" class="card overflow-hidden mb-6 hidden">
+      <div class="flex items-center justify-between px-4 pt-4 pb-2">
+        <h2 class="text-lg font-semibold">最近涨幅 · Recent Movers <span id="movers-status" class="text-sm font-normal text-gray-400"></span></h2>
+        <span class="text-xs text-gray-500">Top 15 · click a column to sort</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-900 text-gray-400 border-b border-gray-800">
+            <tr>
+              <th class="text-left px-4 py-2 font-medium">Ticker</th>
+              <th class="text-left px-4 py-2 font-medium">Name</th>
+              <th class="text-right px-4 py-2 font-medium cursor-pointer select-none movers-sort" data-k="ret_1d_pct" title="Click to sort">1日 %</th>
+              <th class="text-right px-4 py-2 font-medium cursor-pointer select-none movers-sort" data-k="ret_5d_pct" title="Click to sort">5日 %</th>
+              <th class="text-right px-4 py-2 font-medium cursor-pointer select-none movers-sort" data-k="ret_20d_pct" title="Click to sort">20日 %</th>
+              <th class="text-right px-4 py-2 font-medium cursor-pointer select-none movers-sort" data-k="rs_1d_pct" title="Click to sort">RS 1日 (pp)</th>
+              <th class="text-right px-4 py-2 font-medium cursor-pointer select-none movers-sort" data-k="rs_5d_pct" title="Click to sort">RS 5日 (pp)</th>
+              <th class="text-right px-4 py-2 font-medium cursor-pointer select-none movers-sort" data-k="rs_20d_pct" title="Click to sort">RS 20日 (pp)</th>
+              <th class="text-right px-4 py-2 font-medium">Total</th>
+              <th class="text-center px-4 py-2 font-medium">Rating</th>
+            </tr>
+          </thead>
+          <tbody id="movers-rows"></tbody>
+        </table>
+      </div>
+      <p id="movers-note" class="text-xs text-gray-500 px-4 pb-3"></p>
+    </section>
+
     <!-- Stock table -->
     <section class="card overflow-hidden mb-6">
       <div class="overflow-x-auto">
@@ -315,7 +343,7 @@
         else wsEl.textContent = '';
       }
 
-      renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderLiquidity(); renderInflection(); renderEvents();
+      renderMovers(); renderRows(); renderGoldGuidance(); renderSectors(); renderValidation(); renderFinviz(); renderBacktest(); renderReddit(); renderFlows(); renderLiquidity(); renderInflection(); renderEvents();
     }
 
     // J/K batch: Target column sort state (US + CA + EU tables): null = by total
@@ -328,6 +356,47 @@
       const m = s.target_mean, p = s.price;
       if (m == null || p == null || p === 0) return null;
       return (m - p) / p;
+    }
+
+    // Recent movers (display only): 1/5/20d returns + RS vs benchmark (pp).
+    let moversSort = {k: 'ret_1d_pct', dir: -1};
+    function renderMovers() {
+      const sec = document.getElementById('movers-section');
+      const list = ((data.stocks && data.stocks[market]) || [])
+        .filter(s => s.ret_1d_pct != null || s.ret_5d_pct != null || s.ret_20d_pct != null);
+      if (!list.length) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      const bench = (data.benchmark && data.benchmark[market]) || '';
+      const br = (data.benchmark_returns && data.benchmark_returns[market]) || {};
+      document.getElementById('movers-status').textContent =
+        (data.as_of ? '· as of ' + data.as_of : '') + (bench ? ' · vs ' + bench : '');
+      const sorted = list.slice().sort((a, b) => {
+        const av = a[moversSort.k], bv = b[moversSort.k];
+        if (av == null && bv == null) return 0;
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        return (av - bv) * moversSort.dir;
+      }).slice(0, 15);
+      const cell = v => v == null ? '<td class="text-right px-4 py-2 num text-gray-500">—</td>'
+        : `<td class="text-right px-4 py-2 num ${v > 0 ? 'text-emerald-400' : v < 0 ? 'text-red-400' : 'text-gray-400'}">${v > 0 ? '+' : ''}${Number(v).toFixed(2)}</td>`;
+      document.getElementById('movers-rows').innerHTML = sorted.map(s => `
+        <tr class="border-b border-gray-800/60">
+          <td class="px-4 py-2 font-medium">${esc(s.ticker)}${s.in_universe === false ? ' <span class="text-xs text-amber-400">hot</span>' : ''}</td>
+          <td class="px-4 py-2 text-gray-400">${esc(s.name)}</td>
+          ${cell(s.ret_1d_pct)}${cell(s.ret_5d_pct)}${cell(s.ret_20d_pct)}
+          ${cell(s.rs_1d_pct)}${cell(s.rs_5d_pct)}${cell(s.rs_20d_pct)}
+          <td class="text-right px-4 py-2 num">${fmt(s.total_score)}</td>
+          <td class="text-center px-4 py-2 ${s.rating === 'Core' ? 'g-core' : s.rating === 'Watch' ? 'g-watch' : 'g-exclude'}">${esc(s.rating)}</td>
+        </tr>`).join('');
+      const btxt = ['ret_1d', 'ret_5d', 'ret_20d']
+        .map((k, i) => br[k] == null ? null : `${[1,5,20][i]}日 ${br[k] > 0 ? '+' : ''}${Number(br[k]).toFixed(2)}%`)
+        .filter(Boolean).join(' · ');
+      document.getElementById('movers-note').textContent =
+        `RS = 个股涨幅 − 基准${bench ? ' ' + bench : ''}涨幅（百分点）${btxt ? '；基准 ' + btxt : ''}。仅供显示，不进入因子评分。`;
+      document.querySelectorAll('.movers-sort').forEach(th => {
+        const base = th.textContent.replace(/ [▼▲]$/, '');
+        th.textContent = base + (th.dataset.k === moversSort.k ? (moversSort.dir < 0 ? ' ▼' : ' ▲') : '');
+      });
     }
 
     function renderRows() {
@@ -1019,6 +1088,13 @@
       targetSort = targetSort === null ? 'desc' : targetSort === 'desc' ? 'asc' : null;
       renderRows();
     });
+
+    // Recent movers: click a return/RS header to sort (toggle direction).
+    document.querySelectorAll('.movers-sort').forEach(th => th.addEventListener('click', () => {
+      if (moversSort.k === th.dataset.k) moversSort.dir = -moversSort.dir;
+      else moversSort = {k: th.dataset.k, dir: -1};
+      renderMovers();
+    }));
 
     // L batch: score-trend chart. History accumulates in
     // data/score_history.json (one snapshot per run day, appended by

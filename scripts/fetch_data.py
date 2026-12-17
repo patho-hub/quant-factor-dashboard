@@ -2377,6 +2377,15 @@ def fetch_one(stock: dict, market: str = None) -> dict:
     if len(closes) >= 60:
         vol = closes.pct_change().tail(60).std() * np.sqrt(252)
 
+    # Recent-movers panel (display only, never a factor input): trailing
+    # 1/5/20-trading-day returns from the same valid closes. Anchor is
+    # iloc[-1-n] so ret_1d is last close vs prior close.
+    def _ret(n):
+        if len(closes) > n and closes.iloc[-1 - n]:
+            return float(closes.iloc[-1] / closes.iloc[-1 - n] - 1)
+        return None
+    ret_1d, ret_5d, ret_20d = _ret(1), _ret(5), _ret(20)
+
     price = safe_float(info.get("currentPrice") or info.get("regularMarketPrice"))
     if price is None and not hist.empty:
         price = safe_float(hist["Close"].iloc[-1])
@@ -2417,6 +2426,7 @@ def fetch_one(stock: dict, market: str = None) -> dict:
         "roic_ex_gw": qv2["roic_ex_gw"], "fcf_margin": qv2["fcf_margin"],
         "gross_margin": qv2["gross_margin"],
         "mom_12m": mom_12m, "mom_6m": mom_6m, "mom_1m": mom_1m,
+        "ret_1d": ret_1d, "ret_5d": ret_5d, "ret_20d": ret_20d,
         "vol": vol,
         "currency": currency,
         "is_etf": stock["ticker"] in ETF_TICKERS,
@@ -2432,6 +2442,44 @@ def fetch_one(stock: dict, market: str = None) -> dict:
         row["target_low"] = round2_or_none(info.get("targetLowPrice"))
         row["target_analysts"] = int_or_none(info.get("numberOfAnalystOpinions"))
     return row
+
+
+_BENCH_RET_CACHE = {}
+
+
+def benchmark_returns(market: str) -> dict:
+    """Trailing 1/5/20d returns of the market benchmark (display only,
+    for the recent-movers relative-strength columns). Cached per run;
+    {} values are None on failure — RS then renders as missing, never
+    fabricated."""
+    if market in _BENCH_RET_CACHE:
+        return _BENCH_RET_CACHE[market]
+    out = {"ret_1d": None, "ret_5d": None, "ret_20d": None}
+    ticker = BENCHMARK.get(market)
+    if ticker:
+        try:
+            hist = yf.Ticker(ticker).history(period="3mo")
+            closes = hist["Close"].dropna() if not hist.empty else pd.Series(dtype=float)
+            for n, key in ((1, "ret_1d"), (5, "ret_5d"), (20, "ret_20d")):
+                if len(closes) > n and closes.iloc[-1 - n]:
+                    out[key] = float(closes.iloc[-1] / closes.iloc[-1 - n] - 1)
+        except Exception as e:  # noqa: BLE001
+            print(f"[warn] benchmark returns failed {ticker}: {e}")
+    _BENCH_RET_CACHE[market] = out
+    return out
+
+
+def _movers_fields(raw: dict, bench: dict) -> dict:
+    """Display-only recent-movers fields: returns in % and relative
+    strength vs benchmark in percentage points (stock minus benchmark)."""
+    fields = {}
+    for key in ("ret_1d", "ret_5d", "ret_20d"):
+        v = safe_float(raw.get(key))
+        b = safe_float((bench or {}).get(key))
+        fields[key + "_pct"] = None if v is None else round(v * 100, 2)
+        fields["rs_" + key[4:] + "_pct"] = (
+            None if v is None or b is None else round((v - b) * 100, 2))
+    return fields
 
 
 def build_market(market: str, stocks: list) -> dict:
@@ -2502,6 +2550,8 @@ def build_market(market: str, stocks: list) -> dict:
             "total_regime": total_regime,
             "rating": rating,
         }
+        # Recent movers (display only; never enters factors/totals).
+        rec.update(_movers_fields(r, benchmark_returns(market)))
         if market in ("us", "ca", "eu"):
             # J/K batch: consensus analyst price targets (display only).
             # The fetch_one keys exist for US/CA/EU rows; NaN (pandas) -> None.
@@ -2753,6 +2803,8 @@ def build_satellite_rows(core_frame, hot_set):
             "target_high": round2_or_none(raw.get("target_high")),
             "target_low": round2_or_none(raw.get("target_low")),
             "target_analysts": int_or_none(raw.get("target_analysts")),
+            # Recent movers vs SPY (display only).
+            **_movers_fields(raw, benchmark_returns("us")),
         })
     rows.sort(key=lambda x: x["total_score"], reverse=True)
     return rows
@@ -2964,6 +3016,12 @@ def main():
             "table": {k: dict(v) for k, v in GOLD_GUIDANCE.items()},
         },
         "benchmark": BENCHMARK,
+        # Recent-movers benchmark returns in % (display only).
+        "benchmark_returns": {
+            m: {k: (None if v is None else round(v * 100, 2))
+                for k, v in benchmark_returns(m).items()}
+            for m in BENCHMARK
+        },
         "update_time": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "as_of": regime_info["as_of"],
         "data_version": None,
