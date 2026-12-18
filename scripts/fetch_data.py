@@ -26,7 +26,7 @@ Scoring model:
     The proxy quadrant is combined with a 14-bank consensus (BANK_CONSENSUS): when
     they agree the headline is that quadrant; when they disagree the headline is
     Divergent with 50/50 blended factor weights and blended gold guidance ranges.
-  - Events: live Yahoo news for benchmarks + top-5 names per market, plus the static
+  - Events: live Yahoo news for benchmarks + top-5 names per market, plus the auto-rolling
     macro calendar. No sentiment/impact is inferred — news items carry no impact field.
   - Integrity: top-level data_version (sha256 of the canonical result JSON, first 12 hex)
     and as_of (last SPY trading day).
@@ -336,16 +336,92 @@ SECTOR_PROFILES = {
 # Benchmark per market for backtest comparison.
 BENCHMARK = {"us": "SPY", "ca": "XIC.TO", "eu": "IEUR", "gold": "GLD"}
 
-# Static macro calendar (unchanged). In the output JSON this list is the
-# "calendar" half of "events"; the other half is live Yahoo news.
-EVENTS = [
-    {"title": "Fed FOMC meeting & dot-plot", "date": "Scheduled", "impact": "neutral",
-     "source": "Jin10 calendar", "note": "Watch dot-plot and statement wording; real rates drive gold ETFs."},
-    {"title": "US CPI / PCE inflation release", "date": "Monthly", "impact": "neutral",
-     "source": "Jin10 calendar", "note": "Cooling CPI favors low-vol & gold; hot CPI favors value/financials."},
-    {"title": "BoC / ECB policy decision", "date": "Scheduled", "impact": "neutral",
-     "source": "Jin10 calendar", "note": "Rate path drives Canadian banks, European infrastructure & utilities valuation."},
+# Auto-rolling macro calendar (Dec 2026): dated schedule tables below;
+# build_event_calendar() emits only the NEXT upcoming occurrence of each
+# series relative to the run date, so expired meetings drop off on their
+# own and nothing shows a dateless "Scheduled" placeholder. In the output
+# JSON this list is the "calendar" half of "events"; the other half is
+# live Yahoo news. Display only, never a factor input.
+# FOMC: Federal Reserve revised tentative 2027 schedule (12 Nov 2026).
+# sep=True meetings carry the Summary of Economic Projections (dot plot);
+# Oct 2027 is a strategy meeting with no policy decision.
+FOMC_SCHEDULE = [
+    ("2027-01-26", "2027-01-27", False, ""),
+    ("2027-03-16", "2027-03-17", True, ""),
+    ("2027-04-27", "2027-04-28", False, ""),
+    ("2027-06-08", "2027-06-09", True, ""),
+    ("2027-07-27", "2027-07-28", False, ""),
+    ("2027-09-14", "2027-09-15", True, ""),
+    ("2027-10-26", "2027-10-27", False, "strategy meeting, no policy decision"),
+    ("2027-11-16", "2027-11-17", True, ""),
+    ("2028-01-25", "2028-01-26", False, ""),
 ]
+# US CPI release dates 2027 (BLS schedule; 8:30am ET).
+CPI_SCHEDULE = ["2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13",
+                "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11",
+                "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"]
+# Bank of Canada policy-rate announcement dates 2027 (9:45am ET);
+# Jan/Apr/Jul/Oct come with a Monetary Policy Report.
+BOC_SCHEDULE = [("2027-01-27", True), ("2027-03-03", False),
+                ("2027-04-28", True), ("2027-06-02", False),
+                ("2027-07-21", True), ("2027-09-08", False),
+                ("2027-10-27", True), ("2027-12-08", False)]
+# ECB monetary-policy decision days 2027 (day 2 of each meeting);
+# Mar/Jun/Sep/Dec come with staff projections.
+ECB_SCHEDULE = [("2027-02-04", False), ("2027-03-18", True),
+                ("2027-04-29", False), ("2027-06-10", True),
+                ("2027-07-22", False), ("2027-09-09", True),
+                ("2027-10-28", False), ("2027-12-16", True)]
+
+
+def _next_on_or_after(dates, today):
+    """First ISO date string in `dates` that is >= today (ISO str), else None."""
+    for d in dates:
+        if d >= today:
+            return d
+    return None
+
+
+def build_event_calendar(today=None):
+    """Next upcoming FOMC / CPI / BoC / ECB events as of `today` (ISO date
+    str; defaults to the run date, UTC). Series whose table has run out
+    are omitted rather than shown stale."""
+    today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    out = []
+    for start, end, sep, extra in FOMC_SCHEDULE:
+        if end >= today:
+            title = "Fed FOMC meeting" + (" & dot-plot (SEP)" if sep else "")
+            note = ("Watch dot-plot and statement wording; real rates drive gold ETFs."
+                    if sep else
+                    "No dot-plot this meeting; watch statement wording — real rates drive gold ETFs.")
+            if extra:
+                note = extra.capitalize() + ". " + note
+            out.append({"title": title, "date": f"{start} to {end}",
+                        "impact": "neutral", "source": "Federal Reserve",
+                        "note": note})
+            break
+    cpi = _next_on_or_after(CPI_SCHEDULE, today)
+    if cpi:
+        out.append({"title": "US CPI inflation release", "date": cpi,
+                    "impact": "neutral", "source": "BLS",
+                    "note": "Cooling CPI favors low-vol & gold; hot CPI favors value/financials."})
+    for d, mpr in BOC_SCHEDULE:
+        if d >= today:
+            out.append({"title": "Bank of Canada policy decision"
+                        + (" & Monetary Policy Report" if mpr else ""),
+                        "date": d, "impact": "neutral",
+                        "source": "Bank of Canada",
+                        "note": "Rate path drives Canadian banks valuation."})
+            break
+    for d, proj in ECB_SCHEDULE:
+        if d >= today:
+            out.append({"title": "ECB policy decision"
+                        + (" & staff projections" if proj else ""),
+                        "date": d, "impact": "neutral", "source": "ECB",
+                        "note": "Rate path drives European infrastructure & utilities valuation."})
+            break
+    out.sort(key=lambda e: e["date"])
+    return out
 
 FACTOR_KEYS = ["value", "quality", "momentum", "low_vol"]
 ETF_TICKERS = {"GLD", "IAU", "GLDM", "GDX", "GDXJ"}
@@ -3030,7 +3106,7 @@ def main():
         "validation": {},
         "backtest": {},
         "backtest_events": [dict(e) for e in BACKTEST_EVENTS],
-        "events": {"news": [], "calendar": [dict(e) for e in EVENTS]},
+        "events": {"news": [], "calendar": build_event_calendar()},
         "finviz_check": {"status": "failed", "rows": [],
                          "note": "finviz check not run"},
         "reddit_hot": {"status": "unavailable", "rows": [],
@@ -3086,10 +3162,10 @@ def main():
     # Real news (benchmarks + top-5 per market by total_score); never fails the run.
     try:
         result["events"] = {"news": fetch_news(result["stocks"]),
-                            "calendar": [dict(e) for e in EVENTS]}
+                            "calendar": build_event_calendar()}
     except Exception as e:  # noqa: BLE001
         print(f"[warn] events build failed: {e}")
-        result["events"] = {"news": [], "calendar": [dict(e) for e in EVENTS]}
+        result["events"] = {"news": [], "calendar": build_event_calendar()}
 
     # Finviz spot-check (reuses yfinance values already fetched); never fails the run.
     try:
