@@ -396,6 +396,7 @@ is the third input that tells which side the plumbing supports.
 | Indicator | FRED series | Unit / frequency |
 |---|---|---|
 | HY OAS (ICE BofA US High Yield Index Option-Adjusted Spread) | `BAMLH0A0HYM2` | %, daily — level withheld, gauge points only (see licensing below) |
+| CCC OAS (ICE BofA CCC & Lower US HY) | `BAMLH0A3HYC` | %, daily — level withheld; scored from 2026-12-18, credit = max(HY, CCC) pts |
 | Funding spread = SOFR − 3m T-bill | `SOFR`, `DTB3` | pp, daily |
 | Fed net liquidity = WALCL − WTREGEN − RRPONTSYD × 1000 (all in $M) | `WALCL`, `WTREGEN`, `RRPONTSYD` | $M / $M / $B, weekly (Wed) / weekly (Wed) / daily |
 | VIX (context only, not scored) | yfinance `^VIX` | index, daily |
@@ -419,7 +420,8 @@ derived estimate, not an official Federal Reserve series.
 
 | Component | 0 pts | 1 pt | 2 pts |
 |---|---|---|---|
-| HY OAS (%) | < 3.0 | 3.0–5.0 | > 5.0 |
+| Credit = max(HY, CCC) pts — HY OAS (%) | < 3.0 | 3.0–5.0 | > 5.0 |
+| Credit = max(HY, CCC) pts — CCC OAS (%) | < 9.0 | 9.0–12.0 | > 12.0 |
 | Funding spread (pp) | < 0.25 | 0.25–0.75 | > 0.75 |
 | Net-liquidity 4-week change ($B) | > 0 | −100 to 0 | < −100 |
 

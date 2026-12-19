@@ -833,7 +833,7 @@
       const s = lq.series || {};
       const rows = [];
       if (s.hy_oas) rows.push({ label: 'HY OAS (ICE BofA)', sub: 'Level withheld — ICE licensing; gauge points only', value: s.hy_oas.points == null ? '—' : (s.hy_oas.points === 0 ? 'Low' : s.hy_oas.points === 1 ? 'Elevated' : 'High'), date: s.hy_oas.date, points: s.hy_oas.points });
-      if (s.ccc_oas) rows.push({ label: 'CCC OAS (ICE BofA)', sub: 'Level withheld — ICE licensing; display only, not scored' + (s.ccc_oas.diverges_from_hy ? '; diverges from HY' : ''), value: s.ccc_oas.points == null ? '—' : (s.ccc_oas.points === 0 ? 'Low' : s.ccc_oas.points === 1 ? 'Elevated' : 'High'), date: s.ccc_oas.date, points: s.ccc_oas.points });
+      if (s.ccc_oas) rows.push({ label: 'CCC OAS (ICE BofA)', sub: 'Level withheld — ICE licensing; credit = max(HY, CCC)' + (s.ccc_oas.diverges_from_hy ? '; diverges from HY' : ''), value: s.ccc_oas.points == null ? '—' : (s.ccc_oas.points === 0 ? 'Low' : s.ccc_oas.points === 1 ? 'Elevated' : 'High'), date: s.ccc_oas.date, points: s.ccc_oas.points });
       if (s.funding_spread) {
         const c = s.funding_spread.components || {};
         const sub = (c.sofr && c.sofr.value != null && c.dtb3 && c.dtb3.value != null)
