@@ -1283,6 +1283,11 @@ FLOW_METHOD = ("Estimated from daily shares-outstanding snapshots (yfinance) x a
 # Sources: FRED API v1 (free key via FRED_API_KEY env, 120 req/min) + yfinance
 # VIX. Series verified against FRED before coding (2026-12-01):
 #   BAMLH0A0HYM2  ICE BofA US High Yield Index OAS, daily, %
+#   BAMLH0A3HYC   ICE BofA CCC & Lower US HY OAS, daily, % (display only,
+#                 2026-12-18: 2023-12..2026-12 validation showed no lead
+#                 over HY OAS (lag corr ~0) and an unresolved CCC/HY
+#                 divergence since 2026-10, so it is NOT scored in the
+#                 gauge; shown as a divergence check beside HY)
 #   SOFR          Secured Overnight Financing Rate, daily, % (New York Fed)
 #   DTB3          3-Month Treasury Bill, secondary market, discount basis, daily, % (H.15)
 #   WALCL         Federal Reserve total assets, weekly (Wednesday, H.4.1), $M
@@ -1317,6 +1322,9 @@ LIQ_ICE_NOTICE = ("ICE BofA index data (c) ICE Data Indices, LLC — provided fo
 # (low, high) cut points: value < low -> 0; low <= value <= high -> 1; value > high -> 2.
 LIQ_THRESHOLDS = {
     "hy_oas_pct": (3.0, 5.0),
+    # CCC OAS display-only bands (initial, unvalidated; 2023-12..2026-12
+    # median ~9.1%, p90 ~10.6%): <9 Low, 9-12 Elevated, >12 High.
+    "ccc_oas_pct": (9.0, 12.0),
     "funding_spread_pp": (0.25, 0.75),
     # Net-liquidity 4-week change, $B: > 0 -> 0; -100..0 -> 1; < -100 -> 2.
     "net_liquidity_4w_usd_b": (0.0, -100.0),
@@ -1583,13 +1591,14 @@ def _liquidity_stale(prev, note):
         out["status"] = "stale"
         out["note"] = note
         # Never republish a withheld OAS level from an older block.
-        _hy = (out.get("series") or {}).get("hy_oas")
-        if isinstance(_hy, dict) and _hy.get("value") is not None:
-            _hy = dict(_hy)
-            _hy["value"] = None
-            _hy["level_withheld"] = True
-            out["series"] = dict(out["series"])
-            out["series"]["hy_oas"] = _hy
+        for _k in ("hy_oas", "ccc_oas"):
+            _v = (out.get("series") or {}).get(_k)
+            if isinstance(_v, dict) and _v.get("value") is not None:
+                _v = dict(_v)
+                _v["value"] = None
+                _v["level_withheld"] = True
+                out["series"] = dict(out["series"])
+                out["series"][_k] = _v
         # Scrub an old-style reason that printed the OAS level.
         if isinstance(out.get("gauge_reason"), str):
             out["gauge_reason"] = re.sub(
@@ -1647,6 +1656,7 @@ def build_liquidity(as_of):
              - timedelta(days=FRED_LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     try:
         hy = _fred_observations("BAMLH0A0HYM2", api_key, start, 10)
+        ccc = _fred_observations("BAMLH0A3HYC", api_key, start, 10)
         sofr = _fred_observations("SOFR", api_key, start, 10)
         dtb3 = _fred_observations("DTB3", api_key, start, 10)
         walcl = _fred_observations("WALCL", api_key, start, 20)
@@ -1661,6 +1671,8 @@ def build_liquidity(as_of):
 
     hy_v = hy[0][1] if hy else None
     hy_d = hy[0][0] if hy else None
+    ccc_v = ccc[0][1] if ccc else None
+    ccc_d = ccc[0][0] if ccc else None
     sofr_v = sofr[0][1] if sofr else None
     sofr_d = sofr[0][0] if sofr else None
     dtb3_v = dtb3[0][1] if dtb3 else None
@@ -1676,6 +1688,7 @@ def build_liquidity(as_of):
     change_4w_b = (change_4w_m / 1000.0) if change_4w_m is not None else None
 
     hy_pts = _liq_points(hy_v, *LIQ_THRESHOLDS["hy_oas_pct"])
+    ccc_pts = _liq_points(ccc_v, *LIQ_THRESHOLDS["ccc_oas_pct"])  # display only, not scored
     fund_pts = _liq_points(funding_v, *LIQ_THRESHOLDS["funding_spread_pp"])
     res_pts = _liq_points_reserves(change_4w_b)
     points = [hy_pts, fund_pts, res_pts]
@@ -1695,7 +1708,10 @@ def build_liquidity(as_of):
     if gauge is not None:
         # ICE licensing (decided 2026-12-01): the OAS level is never
         # published — the reason carries points only, no value.
-        reason = (f"HY OAS ({hy_pts} pt); "
+        ccc_txt = ("n/a" if ccc_pts is None else
+                   f"{ccc_pts} pt, display only"
+                   + (", diverges from HY" if ccc_pts != hy_pts else ""))
+        reason = (f"HY OAS ({hy_pts} pt); CCC OAS ({ccc_txt}); "
                   f"funding spread {funding_v:+.2f}pp ({fund_pts} pt); "
                   f"net liquidity {change_4w_b:+.1f}B over 4 weeks ({res_pts} pt).")
     else:
@@ -1715,6 +1731,13 @@ def build_liquidity(as_of):
                    "series_id": "BAMLH0A0HYM2",
                    "value": None, "level_withheld": True,
                    "date": hy_d, "points": hy_pts},
+        "ccc_oas": {"label": "ICE BofA CCC & Lower US High Yield OAS",
+                    "series_id": "BAMLH0A3HYC",
+                    "value": None, "level_withheld": True,
+                    "date": ccc_d, "points": ccc_pts,
+                    "scored": False,
+                    "diverges_from_hy": (ccc_pts is not None and hy_pts is not None
+                                         and ccc_pts != hy_pts)},
         "funding_spread": {"label": "SOFR minus 3-month T-bill",
                            "series_ids": ["SOFR", "DTB3"],
                            "value": round(funding_v, 2) if funding_v is not None else None,
