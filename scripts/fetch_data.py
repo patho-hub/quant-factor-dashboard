@@ -1283,11 +1283,12 @@ FLOW_METHOD = ("Estimated from daily shares-outstanding snapshots (yfinance) x a
 # Sources: FRED API v1 (free key via FRED_API_KEY env, 120 req/min) + yfinance
 # VIX. Series verified against FRED before coding (2026-12-01):
 #   BAMLH0A0HYM2  ICE BofA US High Yield Index OAS, daily, %
-#   BAMLH0A3HYC   ICE BofA CCC & Lower US HY OAS, daily, % (display only,
-#                 2026-12-18: 2023-12..2026-12 validation showed no lead
-#                 over HY OAS (lag corr ~0) and an unresolved CCC/HY
-#                 divergence since 2026-10, so it is NOT scored in the
-#                 gauge; shown as a divergence check beside HY)
+#   BAMLH0A3HYC   ICE BofA CCC & Lower US HY OAS, daily, % (scored from
+#                 2026-12-18 by owner decision: 2023-12..2026-12 validation
+#                 showed no lead over HY OAS (lag corr ~0), only amplitude,
+#                 and CCC/HY have diverged since 2026-10; credit component
+#                 = max(HY pts, CCC pts) so the tail can tighten the gauge
+#                 without double-counting one credit signal)
 #   SOFR          Secured Overnight Financing Rate, daily, % (New York Fed)
 #   DTB3          3-Month Treasury Bill, secondary market, discount basis, daily, % (H.15)
 #   WALCL         Federal Reserve total assets, weekly (Wednesday, H.4.1), $M
@@ -1299,7 +1300,8 @@ FLOW_METHOD = ("Estimated from daily shares-outstanding snapshots (yfinance) x a
 # SOFR-era successor. Net liquidity = WALCL - WTREGEN - RRPONTSYD x 1000
 # (all in $M) — the standard formula; RRP is in $B, hence the x1000.
 #
-# Gauge: three 0/1/2 component scores, total 0-6 -> Loose (0-1) / Neutral
+# Gauge: three 0/1/2 component scores (credit = max(HY, CCC) pts, funding,
+# reserves), total 0-6 -> Loose (0-1) / Neutral
 # (2-3) / Tight (4-6). Thresholds are INITIAL values, not validated: FRED
 # serves only a trailing ~3 years of the ICE BofA series (since April 2026),
 # so percentile history is too short to calibrate from; the levels below are
@@ -1313,8 +1315,8 @@ FRED_TIMEOUT_S = 30
 FRED_LOOKBACK_DAYS = 90
 LIQ_GAUGE_MAX = 6
 LIQ_METHOD = ("FRED daily/weekly series (free API key); funding spread = SOFR - 3m T-bill; "
-              "net liquidity = Fed assets - TGA - ON RRP; gauge = sum of three 0/1/2 "
-              "component scores (max 6). Display only — never a factor input, never feeds "
+              "net liquidity = Fed assets - TGA - ON RRP; gauge = credit "
+              "(max of HY/CCC OAS points) + funding + reserves, each 0/1/2 (max 6). Display only — never a factor input, never feeds "
               "factor weights or the regime blend. Thresholds are initial values, not validated.")
 LIQ_SOURCE = "Federal Reserve Bank of St. Louis, FRED; ICE BofA data via FRED"
 LIQ_ICE_NOTICE = ("ICE BofA index data (c) ICE Data Indices, LLC — provided for internal use only; "
@@ -1322,7 +1324,7 @@ LIQ_ICE_NOTICE = ("ICE BofA index data (c) ICE Data Indices, LLC — provided fo
 # (low, high) cut points: value < low -> 0; low <= value <= high -> 1; value > high -> 2.
 LIQ_THRESHOLDS = {
     "hy_oas_pct": (3.0, 5.0),
-    # CCC OAS display-only bands (initial, unvalidated; 2023-12..2026-12
+    # CCC OAS bands (initial, unvalidated; 2023-12..2026-12
     # median ~9.1%, p90 ~10.6%): <9 Low, 9-12 Elevated, >12 High.
     "ccc_oas_pct": (9.0, 12.0),
     "funding_spread_pp": (0.25, 0.75),
@@ -1688,10 +1690,13 @@ def build_liquidity(as_of):
     change_4w_b = (change_4w_m / 1000.0) if change_4w_m is not None else None
 
     hy_pts = _liq_points(hy_v, *LIQ_THRESHOLDS["hy_oas_pct"])
-    ccc_pts = _liq_points(ccc_v, *LIQ_THRESHOLDS["ccc_oas_pct"])  # display only, not scored
+    ccc_pts = _liq_points(ccc_v, *LIQ_THRESHOLDS["ccc_oas_pct"])
+    # Credit component: worst of HY/CCC (no double-count); either alone if
+    # the other series is missing this run.
+    credit_pts = max((p for p in (hy_pts, ccc_pts) if p is not None), default=None)
     fund_pts = _liq_points(funding_v, *LIQ_THRESHOLDS["funding_spread_pp"])
     res_pts = _liq_points_reserves(change_4w_b)
-    points = [hy_pts, fund_pts, res_pts]
+    points = [credit_pts, fund_pts, res_pts]
     if all(p is not None for p in points):
         total = sum(points)
         gauge = _liq_gauge(total)
@@ -1709,13 +1714,14 @@ def build_liquidity(as_of):
         # ICE licensing (decided 2026-12-01): the OAS level is never
         # published — the reason carries points only, no value.
         ccc_txt = ("n/a" if ccc_pts is None else
-                   f"{ccc_pts} pt, display only"
+                   f"{ccc_pts} pt"
                    + (", diverges from HY" if ccc_pts != hy_pts else ""))
-        reason = (f"HY OAS ({hy_pts} pt); CCC OAS ({ccc_txt}); "
+        reason = (f"credit {credit_pts} pt = max(HY OAS {hy_pts} pt, "
+                  f"CCC OAS {ccc_txt}); "
                   f"funding spread {funding_v:+.2f}pp ({fund_pts} pt); "
                   f"net liquidity {change_4w_b:+.1f}B over 4 weeks ({res_pts} pt).")
     else:
-        missing = [n for n, p in (("HY OAS", hy_pts), ("funding spread", fund_pts),
+        missing = [n for n, p in (("credit OAS", credit_pts), ("funding spread", fund_pts),
                                   ("net liquidity trend", res_pts)) if p is None]
         reason = f"Gauge not computed — missing: {', '.join(missing)}."
     note = ("Thresholds are initial values, not validated (see README). "
@@ -1735,7 +1741,7 @@ def build_liquidity(as_of):
                     "series_id": "BAMLH0A3HYC",
                     "value": None, "level_withheld": True,
                     "date": ccc_d, "points": ccc_pts,
-                    "scored": False,
+                    "scored": True,
                     "diverges_from_hy": (ccc_pts is not None and hy_pts is not None
                                          and ccc_pts != hy_pts)},
         "funding_spread": {"label": "SOFR minus 3-month T-bill",
