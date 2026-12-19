@@ -248,9 +248,9 @@
       "ret_20d": -0.36
     }
   },
-  "update_time": "2026-12-19 02:43 UTC",
+  "update_time": "2026-12-19 02:54 UTC",
   "as_of": "2026-12-18",
-  "data_version": "6133d677f39e",
+  "data_version": "f03116c6e7b2",
   "stocks": {
     "us": [
       {
@@ -6535,7 +6535,7 @@
         },
         {
           "date": "2024-10",
-          "port": 2.6634,
+          "port": 2.6633,
           "bench": 1.8992
         },
         {
@@ -7545,34 +7545,34 @@
     "rows": [
       {
         "ticker": "MU",
-        "mentions": 695,
-        "mentions_24h_ago": 974,
-        "change_24h_pct": -28.6,
-        "upvotes": 1487,
+        "mentions": 694,
+        "mentions_24h_ago": 977,
+        "change_24h_pct": -29.0,
+        "upvotes": 1479,
+        "in_universe": true
+      },
+      {
+        "ticker": "NVDA",
+        "mentions": 359,
+        "mentions_24h_ago": 761,
+        "change_24h_pct": -52.8,
+        "upvotes": 1133,
         "in_universe": true
       },
       {
         "ticker": "SPY",
         "mentions": 359,
-        "mentions_24h_ago": 450,
-        "change_24h_pct": -20.2,
+        "mentions_24h_ago": 449,
+        "change_24h_pct": -20.0,
         "upvotes": 753,
         "in_universe": false
       },
       {
-        "ticker": "NVDA",
-        "mentions": 357,
-        "mentions_24h_ago": 763,
-        "change_24h_pct": -53.2,
-        "upvotes": 1135,
-        "in_universe": true
-      },
-      {
         "ticker": "QQQ",
         "mentions": 165,
-        "mentions_24h_ago": 167,
-        "change_24h_pct": -1.2,
-        "upvotes": 252,
+        "mentions_24h_ago": 169,
+        "change_24h_pct": -2.4,
+        "upvotes": 251,
         "in_universe": false
       },
       {
@@ -7580,7 +7580,7 @@
         "mentions": 80,
         "mentions_24h_ago": 14,
         "change_24h_pct": 471.4,
-        "upvotes": 209,
+        "upvotes": 213,
         "in_universe": true
       },
       {
@@ -7588,15 +7588,15 @@
         "mentions": 63,
         "mentions_24h_ago": 12,
         "change_24h_pct": 425.0,
-        "upvotes": 153,
+        "upvotes": 156,
         "in_universe": false
       },
       {
         "ticker": "GOOGL",
         "mentions": 56,
-        "mentions_24h_ago": 31,
-        "change_24h_pct": 80.6,
-        "upvotes": 173,
+        "mentions_24h_ago": 30,
+        "change_24h_pct": 86.7,
+        "upvotes": 171,
         "in_universe": true
       },
       {
@@ -7618,15 +7618,15 @@
       {
         "ticker": "GOOG",
         "mentions": 43,
-        "mentions_24h_ago": 37,
-        "change_24h_pct": 16.2,
-        "upvotes": 240,
+        "mentions_24h_ago": 35,
+        "change_24h_pct": 22.9,
+        "upvotes": 247,
         "in_universe": false
       }
     ],
     "note": "Mentions only — no sentiment. Display only; not a factor input.",
     "source": "ApeWisdom (reddit mentions, 24h)",
-    "as_of": "2026-12-19 02:47 UTC"
+    "as_of": "2026-12-19 02:58 UTC"
   },
   "reddit_hot_set": {
     "status": "ok",
@@ -8152,11 +8152,11 @@
   "liquidity": {
     "status": "ok",
     "as_of": "2026-12-16",
-    "gauge": "Loose",
-    "gauge_points": 1,
+    "gauge": "Neutral",
+    "gauge_points": 2,
     "gauge_max": 6,
-    "gauge_reason": "HY OAS (1 pt); CCC OAS (2 pt, display only, diverges from HY); funding spread -0.12pp (0 pt); net liquidity +65.6B over 4 weeks (0 pt).",
-    "method": "FRED daily/weekly series (free API key); funding spread = SOFR - 3m T-bill; net liquidity = Fed assets - TGA - ON RRP; gauge = sum of three 0/1/2 component scores (max 6). Display only — never a factor input, never feeds factor weights or the regime blend. Thresholds are initial values, not validated.",
+    "gauge_reason": "credit 2 pt = max(HY OAS 1 pt, CCC OAS 2 pt, diverges from HY); funding spread -0.12pp (0 pt); net liquidity +65.6B over 4 weeks (0 pt).",
+    "method": "FRED daily/weekly series (free API key); funding spread = SOFR - 3m T-bill; net liquidity = Fed assets - TGA - ON RRP; gauge = credit (max of HY/CCC OAS points) + funding + reserves, each 0/1/2 (max 6). Display only — never a factor input, never feeds factor weights or the regime blend. Thresholds are initial values, not validated.",
     "source": "Federal Reserve Bank of St. Louis, FRED; ICE BofA data via FRED",
     "ice_notice": "ICE BofA index data (c) ICE Data Indices, LLC — provided for internal use only; reproduction requires prior written permission of ICE Data Indices. See README.",
     "series": {
@@ -8175,7 +8175,7 @@
         "level_withheld": true,
         "date": "2026-12-17",
         "points": 2,
-        "scored": false,
+        "scored": true,
         "diverges_from_hy": true
       },
       "funding_spread": {
@@ -9831,7 +9831,7 @@
         "signal": true,
         "status": "candidate",
         "in_universe": true,
-        "mentions": 695
+        "mentions": 694
       },
       {
         "ticker": "NVDA",
@@ -9844,7 +9844,7 @@
         "signal": false,
         "status": "insufficient",
         "in_universe": true,
-        "mentions": 357
+        "mentions": 359
       },
       {
         "ticker": "TSLA",
