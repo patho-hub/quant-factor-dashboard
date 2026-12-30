@@ -2448,14 +2448,32 @@ def fetch_one(stock: dict, market: str = None) -> dict:
     # Cache the yfinance fundamentals for the finviz spot-check (no re-fetch).
     _YF_FUNDAMENTALS[stock["ticker"]] = {"pe": pe, "pb": pb}
 
-    div_yield = safe_float(info.get("dividendYield"))
-    if div_yield is None:
-        div_yield = safe_float(info.get("trailingAnnualDividendYield"))
-    if div_yield is not None:
-        if div_yield > 1:
+    # Dividend yield: compute from dividendRate / price directly.
+    # yfinance's dividendYield unit is inconsistent (fraction for some
+    # tickers, percent for others — e.g. MU returns 0.08 meaning 0.08%,
+    # which the old ">1 means percent" guess read as 8%). Guessing units
+    # inflated every sub-0.2% yield quoted in percent by 100x.
+    _price_for_yield = safe_float(info.get("currentPrice")
+                                  or info.get("regularMarketPrice"))
+    if _price_for_yield is None and not hist.empty:
+        _price_for_yield = safe_float(hist["Close"].iloc[-1])
+    _div_rate = safe_float(info.get("dividendRate"))
+    if _div_rate is None:
+        _div_rate = safe_float(info.get("trailingAnnualDividendRate"))
+    div_yield = None
+    if _div_rate is not None and _price_for_yield:
+        div_yield = _div_rate / _price_for_yield
+    else:
+        # Fallback only when no rate is available: dividendYield /
+        # trailingAnnualDividendYield with the legacy unit guess,
+        # bounded by the sane-range check below.
+        div_yield = safe_float(info.get("dividendYield"))
+        if div_yield is None:
+            div_yield = safe_float(info.get("trailingAnnualDividendYield"))
+        if div_yield is not None and div_yield > 1:
             div_yield = div_yield / 100.0
-        if div_yield < 0 or div_yield > DIV_YIELD_MAX:
-            div_yield = None
+    if div_yield is not None and (div_yield < 0 or div_yield > DIV_YIELD_MAX):
+        div_yield = None
 
     roe = safe_float(info.get("returnOnEquity"))
     roa = safe_float(info.get("returnOnAssets"))
