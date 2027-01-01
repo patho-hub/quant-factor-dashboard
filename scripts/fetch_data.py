@@ -1271,9 +1271,21 @@ FLOW_HISTORY_DAYS = 45
 FLOW_5D_OFFSET_DAYS = 7
 FLOW_30D_OFFSET_DAYS = 30
 FLOW_SLEEP_S = 0.5
+# Source tagging (2027-01-01 fix): Yahoo intermittently omits
+# sharesOutstanding, and the totalAssets/navPrice fallback is a different
+# definition (EEM: 752.4M vs ~488M), so subtracting across sources produced
+# fake flows (EEM 5d +$14.9B). Snapshots are now [date, shares, source] with
+# source "shares" or "aum_nav"; flows only compare same-source snapshots.
+# Legacy 2-element snapshots have unknown source and are never compared.
+# Guards: a >5% step between consecutive same-source snapshots, or a segment
+# of >=4 identical values (stale Yahoo field, e.g. SPY/EWZ/GLD constant all
+# Dec 2026), makes the window unavailable instead of showing a fake number.
+FLOW_MAX_STEP = 0.05
+FLOW_STALE_MIN_SNAPSHOTS = 4
 FLOW_METHOD = ("Estimated from daily shares-outstanding snapshots (yfinance) x average close; "
-               "NOT official flow data. Region signal sits alongside the regime call; "
-               "it does not change individual stock scores.")
+               "same-source snapshots only, jump/stale-guarded, unavailable when the "
+               "data cannot be trusted. NOT official flow data. Region signal sits "
+               "alongside the regime call; it does not change individual stock scores.")
 
 
 # ---------------------------------------------------------------------------
@@ -1382,21 +1394,64 @@ def fetch_reddit_hot(universe_tickers):
                 "source": "ApeWisdom (reddit mentions, 24h)", "as_of": None}
 
 
-def _flows_base_snapshot(hist_list, snap_date, offset_days):
-    """Latest [date, shares] snapshot dated <= snap_date - offset_days, or None."""
+def _flows_entry(entry):
+    """Normalize a history entry to (date, shares, source) or None.
+
+    Legacy [date, shares] entries get source None (unknown definition) and
+    are excluded from flow comparisons.
+    """
+    if not isinstance(entry, (list, tuple)) or len(entry) not in (2, 3):
+        return None
+    shares = safe_float(entry[1])
+    if shares is None or shares <= 0 or not isinstance(entry[0], str):
+        return None
+    source = entry[2] if len(entry) == 3 and entry[2] in ("shares", "aum_nav") else None
+    return (entry[0], shares, source)
+
+
+def _flows_base_snapshot(hist_list, snap_date, offset_days, source):
+    """Latest same-source snapshot dated <= snap_date - offset_days, or None.
+
+    The base must also be no more than 4 days older than the target date, so
+    a sparse same-source series cannot silently stretch the window.
+    """
     try:
-        target = (datetime.strptime(snap_date, "%Y-%m-%d") - timedelta(days=offset_days)).strftime("%Y-%m-%d")
+        target_dt = datetime.strptime(snap_date, "%Y-%m-%d") - timedelta(days=offset_days)
     except (TypeError, ValueError):
         return None
+    target = target_dt.strftime("%Y-%m-%d")
+    earliest = (target_dt - timedelta(days=4)).strftime("%Y-%m-%d")
     base = None
     for entry in hist_list:
-        if not isinstance(entry, (list, tuple)) or len(entry) != 2:
+        norm = _flows_entry(entry)
+        if norm is None or norm[2] != source:
             continue
-        if entry[0] <= target:
-            base = entry
+        if norm[0] <= target:
+            base = norm
         else:
             break
+    if base is None or base[0] < earliest:
+        return None
     return base
+
+
+def _flows_window_trusted(hist_list, base_date, snap_date, source):
+    """False if the same-source segment base_date..snap_date looks polluted:
+    a >FLOW_MAX_STEP jump between consecutive snapshots (definition switch
+    or bad Yahoo value), or >=FLOW_STALE_MIN_SNAPSHOTS identical values
+    (stale field masquerading as zero flow)."""
+    segment = [norm for norm in (_flows_entry(e) for e in hist_list)
+               if norm is not None and norm[2] == source
+               and base_date <= norm[0] <= snap_date]
+    if len(segment) < 2:
+        return False
+    if (len(segment) >= FLOW_STALE_MIN_SNAPSHOTS
+            and len({norm[1] for norm in segment}) == 1):
+        return False
+    for prev, cur in zip(segment, segment[1:]):
+        if abs(cur[1] / prev[1] - 1.0) > FLOW_MAX_STEP:
+            return False
+    return True
 
 
 def _flows_signal(flow_usd):
@@ -1427,18 +1482,24 @@ def build_flows(as_of):
     for reg in FLOW_REGIONS:
         etf = reg["etf"]
         shares = None
+        shares_source = None
         closes = None
         try:
             info = yf.Ticker(etf).info or {}
             shares = safe_float(info.get("sharesOutstanding"))
-            if shares is None:
+            if shares is not None:
+                shares_source = "shares"
+            else:
                 # Yahoo omits sharesOutstanding for some ETFs (IEUR, INDA);
                 # derive it from total assets / NAV per share (documented
                 # approximation — AUM / NAV ~= shares outstanding for an ETF).
+                # Tagged "aum_nav": a different definition, never subtracted
+                # against "shares" snapshots.
                 nav = safe_float(info.get("navPrice"))
                 assets = safe_float(info.get("totalAssets"))
                 if nav and assets:
                     shares = assets / nav
+                    shares_source = "aum_nav"
         except Exception as e:  # noqa: BLE001
             print(f"[warn] flows info failed {etf}: {e}")
         time.sleep(FLOW_SLEEP_S)
@@ -1450,10 +1511,14 @@ def build_flows(as_of):
             print(f"[warn] flows history failed {etf}: {e}")
 
         hist_list = [list(x) for x in (prev.get(etf) or [])
-                     if isinstance(x, (list, tuple)) and len(x) == 2]
+                     if _flows_entry(x) is not None]
+        hist_list.sort(key=lambda x: x[0])
         if shares is not None:
-            if not hist_list or hist_list[-1][0] != snap_date:
-                hist_list.append([snap_date, shares])
+            entry = [snap_date, shares, shares_source]
+            if hist_list and hist_list[-1][0] == snap_date:
+                hist_list[-1] = entry  # same-day rerun: refresh, don't duplicate
+            else:
+                hist_list.append(entry)
         try:
             cutoff = (datetime.strptime(snap_date, "%Y-%m-%d") - timedelta(days=FLOW_HISTORY_DAYS)).strftime("%Y-%m-%d")
             hist_list = [x for x in hist_list if x[0] >= cutoff]
@@ -1462,7 +1527,7 @@ def build_flows(as_of):
         history[etf] = hist_list
 
         row = {"region": reg["region"], "etf": etf, "name": reg["name"],
-               "shares": shares,
+               "shares": shares, "shares_source": shares_source,
                "flow_5d_usd": None, "flow_30d_usd": None,
                "signal_5d": None, "signal_30d": None,
                "shares_5d_ago": None, "shares_30d_ago": None}
@@ -1470,12 +1535,12 @@ def build_flows(as_of):
             for offset, n_tail, flow_key, sig_key, sh_key in (
                     (FLOW_5D_OFFSET_DAYS, 5, "flow_5d_usd", "signal_5d", "shares_5d_ago"),
                     (FLOW_30D_OFFSET_DAYS, 21, "flow_30d_usd", "signal_30d", "shares_30d_ago")):
-                base = _flows_base_snapshot(hist_list, snap_date, offset)
+                base = _flows_base_snapshot(hist_list, snap_date, offset, shares_source)
                 if base is None:
                     continue
-                base_shares = safe_float(base[1])
-                if base_shares is None:
+                if not _flows_window_trusted(hist_list, base[0], snap_date, shares_source):
                     continue
+                base_shares = base[1]
                 avg_close = safe_float(closes.tail(n_tail).mean())
                 if avg_close is None:
                     continue
@@ -1489,12 +1554,14 @@ def build_flows(as_of):
     any_shares = any(r["shares"] is not None for r in rows)
     if any_flow:
         status = "ok"
-        note = ("Flows are estimated from shares-outstanding snapshots; "
-                "5d needs ~5 trading days of snapshots, 30d needs ~30 days.")
+        note = ("Flows are estimated from same-source shares-outstanding snapshots; "
+                "windows with definition switches, >5% jumps or stale constant "
+                "values are shown unavailable rather than as fake flows.")
     elif any_shares:
         status = "collecting"
-        note = ("Collecting shares-outstanding snapshots — 5d flows appear after "
-                "~5 trading days of daily runs, 30d flows after ~30 days.")
+        note = ("Collecting source-tagged shares-outstanding snapshots — flows "
+                "appear once enough same-source history exists (~5 trading days "
+                "for 5d, ~30 days for 30d) and pass jump/stale guards.")
     else:
         status = "unavailable"
         note = "No shares-outstanding data for any region ETF this run."
